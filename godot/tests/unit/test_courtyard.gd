@@ -1297,6 +1297,91 @@ func test_7_5_nobody_runs_through_a_burning_street_the_flames_throw_him_back_the
 		_end(r)
 
 
+func _alight(r: Run, w: WalkStep) -> bool:
+	return w._fire.has(r.scene.world.map.index(floori(r.scene.player.gx), floori(r.scene.player.gy)))
+
+
+## DECISIONS.md, "The fire never closes on him": it may take his own tile and every tile round him.
+func test_7_5_the_fire_that_closes_round_him_throws_him_out_of_it_even_if_he_does_nothing() -> void:
+	var r: Run = _begin()
+	var scene: LogScene = _scene(r, 5)
+	var w: WalkStep = _to_escort(r)
+	check(_drive(r, func() -> bool: return _walk(scene) == w and w._fire_on, 900, []), "the fire has started")
+	var map: GameMap = scene.world.map
+	var p: Zampano = scene.player
+	# Clear ground with a ring of fire round it: he stays while he stands there, and pushing at the flames gets him over them.
+	_put(r, 67.5, 46.5, 1)
+	w._fire_t = 1e9
+	for j: int in range(45, 48):
+		for i: int in range(66, 69):
+			if i != 67 or j != 46:
+				w._ignite(scene, i, j)
+	_stand(r)
+	for k: int in 120:
+		_step(r)
+	check(_count_of(_noticed(scene), "HOT!") == 0 and floori(p.gx) == 67 and floori(p.gy) == 46, "nothing while he stands clear")
+	var n: int = 0
+	while n < 300 and (p.gy > 45.0 or _alight(r, w)):
+		_steer(r, 67.5, 40.0, 1.0)
+		_step(r)
+		n += 1
+	check(n < 300, "out over the ring (%.2f, %.2f)" % [p.gx, p.gy])
+	check(p.gy < 45.0 and p.gx > 66.0 and p.gx < 69.0, "on the side he pushed to")
+	# The whole of what may burn alight, he in the middle of it, the phone on the table.
+	_put(r, 67.5, 49.5, 1)
+	for j: int in range(int(Ch7.FIRE_WITHIN[1]), int(Ch7.FIRE_WITHIN[3]) + 1):
+		for i: int in range(int(Ch7.FIRE_WITHIN[0]), int(Ch7.FIRE_WITHIN[2]) + 1):
+			w._ignite(scene, i, j)
+	check(_alight(r, w), "his own tile burns")
+	_stand(r)
+	n = 0
+	while n < 900 and _alight(r, w):
+		_step(r)
+		n += 1
+	check(n < 900, "out by himself (%.2f, %.2f after %.1f s)" % [p.gx, p.gy, n / 60.0])
+	check_eq(FireWay.clear_from(map, w._fire.tiles(), map.index(floori(w._goal.x), floori(w._goal.y)))[map.index(floori(p.gx), floori(p.gy))], 1,
+		"on ground that leads to the courtyard")
+	check(p.gy < 45.0, "up to the Mese, not over the flames that close the street (%.2f, %.2f)" % [p.gx, p.gy])
+	# And he goes on from there.
+	var hot: int = _count_of(_noticed(scene), "HOT!")
+	for k: int in 120:
+		_step(r)
+	check(not _alight(r, w) and _count_of(_noticed(scene), "HOT!") == hot, "and it is over")
+	_end(r)
+
+
+## However near the far side is: the flames laid across the Embolos (FIRE_START, and the marker the fire starts at) stay closed to him, also when
+## the fire has shut him in before them.
+func test_7_5_shut_in_before_the_flames_that_close_the_street_he_is_not_thrown_over_them() -> void:
+	# [where he stands, what has caught fire round him, the way he pushes, the way out]
+	for c: Array in [[65.4, 50.5, [[65, 49], [65, 51], [66, 50]], Vector2(-1, 0), Vector2(1, 0)], [67.5, 51.5, [[66, 51], [68, 51], [67, 50]], Vector2(0, 1), Vector2(0, -1)]]:
+		var r: Run = _begin()
+		var scene: LogScene = _scene(r, 5)
+		var w: WalkStep = _to_escort(r)
+		check(_drive(r, func() -> bool: return _walk(scene) == w and w._fire_on, 900, []), "the fire has started")
+		check(_drive(r, func() -> bool: return _walk(scene) == w, 900, []), "its card is read")
+		scene.pilot = null
+		w._fire_t = 1e9
+		_put(r, c[0], c[1], 1)
+		for q: Array in c[2]:
+			w._ignite(scene, q[0], q[1])
+		var p: Zampano = scene.player
+		var push: Vector2 = c[3]
+		for k: int in 300:
+			_steer(r, p.gx + push.x * 4.0, p.gy + push.y * 4.0, 1.0)
+			_step(r)
+			check(p.gx > 64.0 and p.gy < 53.0, "not through (%.2f, %.2f)" % [p.gx, p.gy])
+		check(_count_of(_noticed(scene), "HOT!") > 5, "it is hot")
+		push = c[4]
+		var n: int = 0
+		while n < 180 and JsMath.hypot(p.gx - float(c[0]), p.gy - float(c[1])) < 2.0:
+			_steer(r, p.gx + push.x * 4.0, p.gy + push.y * 4.0, 1.0)
+			_step(r)
+			n += 1
+		check(n < 180 and not _alight(r, w), "the other way he gets out (%.2f, %.2f)" % [p.gx, p.gy])
+		_end(r)
+
+
 func test_7_5_wherever_the_fire_is_a_way_home_is_open_and_the_mese_never_burns() -> void:
 	# However long he stands: a minute of the fire spreading, both streets burning.
 	var r: Run = _begin()

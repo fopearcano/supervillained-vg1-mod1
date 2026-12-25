@@ -1600,6 +1600,80 @@ func test_7_2_the_road_back_burns_and_the_way_is_by_the_tents() -> void:
 	_end(r)
 
 
+## DECISIONS.md, "The fire never closes on him": he may stand on the road's last rows as the stand by the banner ends.
+func test_7_2_the_road_lit_under_him_throws_him_clear_and_so_after_a_knock_down() -> void:
+	for y: float in [21.3, 21.9, 22.1, 22.7]:
+		var r: Run = _begin()
+		var scene: LogScene = _scene(r, 2, _knight_state())
+		var hold: WalkStep = _to_walk(r, HOLD, 20000, [])
+		var n: int = 0
+		while _walk(scene) == hold and n < 3000:
+			scene.player.set_grid_position(8.5, y)
+			_stand(r)
+			_step(r)
+			n += 1
+		scene.pilot = r.pilot_on
+		var carry: WalkStep = _to_walk(r, CARRY, 6000, [])
+		check(floori(scene.player.gy) == floori(y), "y %.1f: the way back begins where he stands" % y)
+		var map: GameMap = scene.world.map
+		var alight: Callable = func() -> bool: return carry._fire.has(map.index(floori(scene.player.gx), floori(scene.player.gy)))
+		_step(r)
+		_step(r)
+		check(alight.call(), "y %.1f: the road burns under him" % y)
+		n = 0
+		while n < 240 and alight.call():
+			_step(r)
+			n += 1
+		check(n < 240, "y %.1f: clear of it by himself (%.2f after %.1f s)" % [y, scene.player.gy, n / 60.0])
+		check((scene.player.gy < 21.0) == (y < 22.0), "y %.1f: by the nearer side (%.2f)" % [y, scene.player.gy])
+		if y == 22.1:
+			# Far off by now, he is knocked down and put back where the walk began, alight: out again, not toward where he was.
+			_put(r, 19.4, 17.6, 2)
+			carry._reset(scene)
+			check(alight.call(), "back on the burning road")
+			_stand(r)
+			n = 0
+			while n < 240 and alight.call():
+				_step(r)
+				n += 1
+			check(n < 240 and scene.player.gy > 23.0 and absf(scene.player.gx - 8.5) < 0.5, "straight out (%.2f, %.2f)" % [scene.player.gx, scene.player.gy])
+		_end(r)
+
+
+## A corner of a rock's tile: he fits in it, it never burns, and all round it does. It is not a place to be thrown back to.
+func test_7_2_who_stands_in_a_rock_s_corner_as_the_road_is_lit_gets_out_too() -> void:
+	# [where he stands, the way he pushes, the row he comes out on]
+	for c: Array in [[4.07, 22.07, 0.0, -1.0, 20], [11.93, 22.07, 1.0, 0.0, 23]]:
+		var r: Run = _begin()
+		var scene: LogScene = _scene(r, 2, _knight_state())
+		var hold: WalkStep = _to_walk(r, HOLD, 20000, [])
+		var n: int = 0
+		while _walk(scene) == hold and n < 3000:
+			scene.player.set_grid_position(c[0], c[1])
+			_stand(r)
+			_step(r)
+			n += 1
+		scene.pilot = r.pilot_on
+		var carry: WalkStep = _to_walk(r, CARRY, 6000, [])
+		_step(r)
+		_step(r)
+		var map: GameMap = scene.world.map
+		var p: Zampano = scene.player
+		check(floori(p.gx) == floori(c[0]) and floori(p.gy) == 22 and not map.is_walkable(floori(p.gx), 22), "in the rock's tile (%.2f, %.2f)" % [p.gx, p.gy])
+		check(carry._fire.has(map.index(floori(p.gx), 21)), "and the road burns")
+		n = 0
+		while n < 300 and p.gy >= 21.0 and p.gy < 23.0:
+			_steer(r, p.gx + float(c[2]) * 4.0, p.gy + float(c[3]) * 4.0, 1.0)
+			_step(r)
+			n += 1
+		check(n < 300, "pushing out of (%.2f, %.2f) he is out (%.2f, %.2f after %.1f s)" % [c[0], c[1], p.gx, p.gy, n / 60.0])
+		# Up from the camp's side into the rock's lower corner: the way he came is still the open ground below.
+		_put(r, 4.3, 23.4, 2)
+		_put(r, 4.07, 22.95, 2)
+		check(floori(p.gy) == 22 and carry._fire_safe != null and floori(carry._fire_safe.y) == 23, "he came from below (%.2f, %.2f)" % [carry._fire_safe.x, carry._fire_safe.y])
+		_end(r)
+
+
 func test_7_2_the_bolts_reach_to_the_tents_and_no_further_and_the_pilot_runs_through_them_to_the_camp() -> void:
 	# Among the tents nothing falls; above them it does.
 	var r: Run = _begin()

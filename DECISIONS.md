@@ -7312,3 +7312,17 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   words of 7.2 to 7.5 and 7.8 that stand above the first scene: unchanged, not recorded before).
 - **Pixel capture**: `story-7.1` differs by design (he starts elsewhere) and is **not recorded** here; it awaits the owner's OK.
 - **Pending**: whether a person sees that LOOK beside a man makes him look up, notices that the walls were empty before the roofs, reads the lines in time, and takes the man in front for the one the card names.
+
+## The fire never closes on him: 7.2 and 7.5 (2026-12-25; the owner's OK)
+
+- **The fault** (in 2.1, not in 2.0; since the fires of 7.5 and 7.2 that the scene lays): the flames threw him back to the last place he had stood clear. If that place burned by then, they threw him onto the fire again, for good: only RESTART
+  SCENE or SKIP SCENE got him out. In 7.5, off the way home, in the Embolos: standing still 45 s at (67.5, 49.5) held him in every run that finished (4 of 4), 12 s in 1 of 6. In 7.2, standing on the road's burning rows (y about 21.7 to 22.3) as the stand by the banner
+  ends. Found by reading before the APK of 2.1 went out, proved in the engine.
+- **The rule now**: he is thrown back the way he came, as before, while that place still leads to the walk's goal without crossing a flame. If it burns, or the fire has shut it in, he is thrown a tile at a time toward the nearest ground that does,
+  through the flames if there is no other way; he gets out even if nobody touches the stick. **Never over the flames the scene itself laid** (a walk's `lights` and the tile its fire starts from: they close a street) while there is another way, however near the
+  far side is; only shut in by them, as on 7.2's road lit under him, does he cross one. So a fire closes a street to him and never closes on him. After a knock-down the place he came from is forgotten. The corner of a rock's or a column's own tile, where he fits and which never burns, is no place he came from (behind the two rocks of 7.2's road he was held too). A fire no scene lays (no `lights`), and a walk with no goal, are as they were.
+- **Dropped on the way**: the nearest way out whichever flames it crossed. Pushing at the Embolos' flames from the Mese as the fire shut him in, he was thrown over them in 10 of 48 runs of 12 s, straight onto the short way home, and the burning streets never came up. With the rule above, none of 64.
+- **Where**: `systems/story/fire_way.gd` (`FireWay`, pure: `clear_from`, `next`, `back`), `WalkStep._fire_back`. The ground is searched only as he is burned, and again only once the fire has grown (8 ms here on the city's map).
+- **Tests**: `test_fire_way.gd`; 7.5 in `test_courtyard.gd` (a ring of fire round him, all that may burn alight, the stick let go; shut in before the flames that close the street, to the west and to the south), 7.2 in `test_pierre.gd` (four places on the road, the rocks' corners, the
+  knock-down), a walk with no goal in `test_walk_step.gd`; mutation-checked (all caught). Besides, random fires in the Embolos, tile by tile: about 660,000 starts, he always got out, never over the scene's flames.
+- **Pending**: whether a person thrown through the flames understands that this is the way out.

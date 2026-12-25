@@ -1084,6 +1084,22 @@ func test_fire_starts_spreads_with_two_draws_a_pick_and_knocks_him_back() -> voi
 	_end(r)
 
 
+## A fire the scene lays (`lights`) in a walk with no goal: back the way he came, whatever burns.
+func test_the_fire_of_a_walk_with_no_goal_throws_him_back_the_way_he_came() -> void:
+	var r: Run = _begin()
+	var w: WalkStep = _walk_scene(r, {"objective": "LOOK", "pickups": [{"at": "7", "kind": "coin"}], "forage": false,
+		"fire": {"still": true, "from": "5", "startAfter": func(_w: WalkStep.WalkState) -> bool: return true, "lights": func(_ctx: StoryScene, _w: WalkStep.WalkState) -> Array: return []}})
+	var p: Zampano = r.scene.player
+	_step_at(r, 13.5, 22.5)
+	_step_at(r, 13.5, 22.5)
+	check(w._fire_on and w._goal == null, "it burns, and there is no goal")
+	w._ignite(r.scene, 14, 22)
+	p.set_grid_position(14.2, 22.5)
+	w.update(DT, r.scene)
+	check(p.state == "hurt" and p.knock_x < 0.0 and absf(p.knock_y) < 1e-9, "back to the left (%.2f, %.2f)" % [p.knock_x, p.knock_y])
+	_end(r)
+
+
 # ------------------------------------------------------------------ the pointer
 
 func test_the_pointer_names_the_goal_the_nearest_spot_or_shard_or_the_scenes_own() -> void:

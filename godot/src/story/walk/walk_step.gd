@@ -193,6 +193,11 @@ var _fire_t: float = 0
 var _fire_on: bool = false
 ## Where he last stood clear of the flames.
 var _fire_safe: SvProjection.Vec2 = null
+## The tiles that still lead to the goal clear of the flames (FireWay.clear_from), and how many burned when they were found.
+var _fire_open: PackedByteArray = PackedByteArray()
+var _fire_open_at: int = -1
+## The tiles the scene set alight (its first one and its `lights`), by map index.
+var _fire_laid: Dictionary[int, bool] = {}
 var _passed: Dictionary = {}
 var _combat: Combat
 var _resumed: bool = false
@@ -466,6 +471,8 @@ func _reset(ctx: StoryScene, fell: bool = false) -> void:
 	if not (fell and (_truthy(_def.get("restartHere")) or _combat.forgives_knockdown)):
 		ctx.player.set_grid_position(_start0.x, _start0.y)
 		ctx.world.snap_camera()
+		# He did not walk here: no way he came to be thrown back along.
+		_fire_safe = null
 	for a: Actor in ctx.actors.values():
 		a.alert = 0
 	w.nerve = 1
@@ -733,6 +740,7 @@ func _update_fire(dt: float, ctx: StoryScene) -> void:
 		_fire_on = true
 		var at: SvProjection.Vec2 = ctx.marker(f["from"])
 		_ignite(ctx, floori(at.x), floori(at.y))
+		_fire_laid[map.index(floori(at.x), floori(at.y))] = true
 		if still:
 			return
 		ctx.interrupt([CardSteps.card("FIRE!", "A FIRE EATS A GREAT PART OF THE CITY. RUN!",
@@ -762,19 +770,35 @@ func _update_fire(dt: float, ctx: StoryScene) -> void:
 	if _truthy(lights):
 		for q: Array in lights.call(ctx, w):
 			_ignite(ctx, int(q[0]), int(q[1]))
+			_fire_laid[map.index(int(q[0]), int(q[1]))] = true
 	# The frame (0-2) from the time and the flame's screen x (Flames.animate).
 	_fire.animate(ctx.time)
 	var p: Zampano = ctx.player
 	var here: int = map.index(floori(p.gx), floori(p.gy))
-	if not _fire.has(here):
+	# (Not in the corner of a rock's or a column's own tile, where he fits: it never burns, and leads nowhere.)
+	if not _fire.has(here) and map.is_walkable(floori(p.gx), floori(p.gy)):
 		_fire_safe = SvProjection.Vec2.new(p.gx, p.gy)
 	if _fire.has(here) and p.state != "hurt":
-		# Back towards the start; where the scene lays fire across a street, back the way he came, never through it.
-		var back: SvProjection.Vec2 = _fire_safe if _truthy(lights) and _fire_safe != null else _start0
+		# Back towards the start; where the scene lays the fire, back the way he came.
+		var back: SvProjection.Vec2 = _fire_back(map, p) if _truthy(lights) else _start0
 		p.knockback(back.x - p.gx, back.y - p.gy, Config.STORY.FIRE.KNOCKBACK)
 		p.start_action("hurt", Config.STORY.FIRE.HURT_TIME)
 		ctx.notice("HOT!", Config.C.red)
 		ctx.game.audio.play("hurt")
+
+
+## Where the flames of a fire the scene lays throw him: back the way he came, never through them. But that place may burn by now, or the fire
+## have shut it in: then by the next tile toward the nearest clear ground that still leads to the goal (FireWay.back).
+func _fire_back(map: GameMap, p: Zampano) -> SvProjection.Vec2:
+	var came: SvProjection.Vec2 = _fire_safe if _fire_safe != null else _start0
+	if _goal == null:
+		return came
+	var burning: Dictionary[int, Sprite2D] = _fire.tiles()
+	if _fire_open_at != burning.size():
+		_fire_open_at = burning.size()
+		_fire_open = FireWay.clear_from(map, burning, map.index(floori(_goal.x), floori(_goal.y)))
+	var out: SvProjection.Vec2 = FireWay.back(map, _fire_open, _fire_laid, floori(came.x), floori(came.y), floori(p.gx), floori(p.gy))
+	return out if out != null else came
 
 
 func _ignite(ctx: StoryScene, i: int, j: int) -> void:

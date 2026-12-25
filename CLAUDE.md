@@ -348,7 +348,8 @@ is snake_case; a ported one keeps the TS file's place (`src/a/bCd/eFg.ts` was po
   Soissons' bridge, `sack_race.gd` the sacks running for the ships; the other mini-games' pure rules: `rhythm.gd` the beat
   games (4.1, 4.3), `beat_score.gd`, `ladders.gd` (5.2), `tug.gd` (7.1, 7.7), `boat.gd` (4.2), `letter.gd` (5.4),
   `rumour.gd` (6.2); `mini_grade.gd` how a result pays; `follow.gd` following someone past a guard (3.4); `forage.gd`
-  the story's treats and where a kit piece hides; `funk_loop.gd` the band's loop), `campaign/` (`model.gd`
+  the story's treats and where a kit piece hides; `funk_loop.gd` the band's loop;
+  `fire_way.gd` the way out of a spreading fire: 7.2, 7.5), `campaign/` (`model.gd`
   (`CampaignModel`: the campaign state, version 3), `rules.gd` (`CampaignRules`: meters, costs, `fade_sentiment`,
   `grace_tier`, `ending`), `costumes.gd`, `progression.gd` (the saved story at a glance for COUCH), `band.gd` (the One-Dog
   Band: instruments, finds, the radiator), `kit.gd` (the knight's kit, twelve pieces found in the errands), `belly.gd`
