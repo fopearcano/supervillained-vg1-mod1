@@ -11,7 +11,7 @@
 ## or the origin changes.
 ##
 ## Style: a Dictionary with the TS PixelTextStyle's keys in snake_case (`color, scale, outline, outline_width, glow,
-## glow_alpha, shadow, align, max_width, line_gap, letter_spacing, justify_last`); colours are the TS CSS strings, null
+## glow_alpha, shadow, align, max_width, line_gap, letter_spacing, justify_last`, and `snug`, not the TS's); colours are the TS CSS strings, null
 ## for none, `glow` may be "self". An unknown key logs an error (a TS type error). Content: a String or an Array of
 ## span Dictionaries `{"text": String, "color": String}` (`color` absent or null: the style's colour).
 ##
@@ -45,6 +45,8 @@ const DEFAULT_TEXT_STYLE: Dictionary = {
 	"letter_spacing": 0.0,
 	## With align 'justify': also stretch the last line of each paragraph (the video does).
 	"justify_last": false,
+	## Not the TS's: the letters set close, by their shapes (PixelFont.snug_step), for a word too wide for its room at its size. Left or centred.
+	"snug": false,
 }
 
 ## A character and its colour (the TS `Glyph`).
@@ -204,6 +206,18 @@ func set_origin(ox: float, oy: float = NAN) -> PixelText:
 	_update_pivot()
 	return self
 
+## A `snug` line's letters at scale `s`: where each one's cell starts, the first one's ink at 0, then the line's width (its ink).
+static func snug_xs(line: Array[Glyph], s: float) -> Array[float]:
+	var font: PixelFont = PixelFont.pixel_font()
+	var out: Array[float] = []
+	var x: float = -font.ink_columns(line[0].ch)[0] * s if line.size() > 0 else 0.0
+	for k: int in line.size():
+		out.push_back(x)
+		x += font.snug_step(line[k].ch, line[k + 1].ch, s) if k + 1 < line.size() else (font.ink_columns(line[k].ch)[1] + 1) * s
+	out.push_back(x)
+	return out
+
+
 func _update_pivot() -> void:
 	pivot_x = JsMath.round(_pad + text_width * _origin_x)
 	pivot_y = JsMath.round(_pad + text_height * _origin_y)
@@ -230,8 +244,9 @@ func _redraw() -> void:
 	var lines: Array[Line] = PixelText.layout_lines(glyphs, max_chars)
 	# Math.max(0, ...widths)
 	var natural_w: float = 0.0
+	var snug: bool = st["snug"]
 	for l: Line in lines:
-		natural_w = JsMath.max(natural_w, l.line.size() * adv - (letter_spacing if l.line.size() else 0.0))
+		natural_w = JsMath.max(natural_w, PixelText.snug_xs(l.line, s)[-1] if snug else l.line.size() * adv - (letter_spacing if l.line.size() else 0.0))
 	var body_w: float = JsMath.max(natural_w, max_width) if align == "justify" and max_width > 0 else natural_w
 	var body_h: float = lines.size() * line_h + JsMath.max(0.0, lines.size() - 1) * line_gap
 	var glow_r: float = 1.0 if PixelText._truthy(st["glow"]) else 0.0
@@ -260,7 +275,8 @@ func _redraw() -> void:
 	for li: int in lines.size():
 		var line: Array[Glyph] = lines[li].line
 		var last: bool = lines[li].last
-		var line_w: float = line.size() * adv - (letter_spacing if line.size() else 0.0)
+		var xs: Array[float] = PixelText.snug_xs(line, s) if snug else ([] as Array[float])
+		var line_w: float = xs[-1] if snug else line.size() * adv - (letter_spacing if line.size() else 0.0)
 		var x: float = 0.0
 		var extra_per_gap: Array[float] = []
 		if align == "center":
@@ -277,6 +293,11 @@ func _redraw() -> void:
 					extra_per_gap.push_back(floorf((extra * (k + 1)) / gaps) - floorf((extra * k) / gaps))
 		var gap: int = 0
 		var y: float = li * (line_h + line_gap)
+		if snug:
+			for k: int in line.size():
+				if line[k].ch != " ":
+					placed.push_back(Placed.new(line[k], pad_now + x + xs[k], pad_now + y))
+			continue
 		for g: Glyph in line:
 			if g.ch != " ":
 				placed.push_back(Placed.new(g, pad_now + x, pad_now + y))

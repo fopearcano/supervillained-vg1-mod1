@@ -308,3 +308,61 @@ func test_canvas_compositing() -> void:
 	check_eq(Canvas2D.alpha_byte(0.3), 77)
 	check_eq(Canvas2D.alpha_byte(0.25), 64)
 	check_eq(Canvas2D.alpha_byte(0.3 * 0.35), 27)
+
+
+# ------------------------------------------------------------------ snug (not the TS's)
+
+func test_snug_letters_stand_one_pixel_clear_and_no_further() -> void:
+	var font: PixelFont = PixelFont.pixel_font()
+	for s: float in [1.0, 2.0, 3.0]:
+		for pair: String in ["Co", "st", "ti", "pl", "le", "WI", "AV", "LT", "o.", "ll"]:
+			var step: float = font.snug_step(pair[0], pair[1], s)
+			# The nearest two inked pixels of the letters drawn so, in a row or corner to corner: exactly 1 px clear.
+			var nearest: float = INF
+			for y: int in 8:
+				for x: int in 8:
+					if not font.inked(pair[0], x, y):
+						continue
+					for y2: int in range(y - 1, y + 2):
+						for x2: int in 8:
+							if font.inked(pair[1], x2, y2):
+								nearest = minf(nearest, step + x2 * s - (x + 1) * s)
+			check_eq(nearest, 1.0, "%s at %.0fx" % [pair, s])
+	check_eq([font.snug_step(" ", "a", 2.0), font.snug_step("a", " ", 2.0)], [16.0, 16.0], "a blank keeps its cell")
+	check_eq([font.ink_columns("t"), font.ink_columns(" ")], [PackedInt32Array([1, 6]), PackedInt32Array([0, 7])], "the inked columns")
+
+
+func test_a_snug_text_is_as_wide_as_its_ink_and_the_others_are_as_they_were() -> void:
+	var t: PixelText = PixelText.new("Constantinople", {"scale": 2.0, "color": "#ffffff"})
+	check_eq(t.text_width, 224.0, "a cell a letter")
+	t.set_style({"snug": true})
+	check_eq(t.text_width, 193.0, "set close")
+	var lo: int = 9999
+	var hi: int = -1
+	for y: int in t.baked.get_height():
+		for x: int in t.baked.get_width():
+			if t.baked.get_pixel(x, y).a > 0.0:
+				lo = mini(lo, x)
+				hi = maxi(hi, x)
+	check_eq([lo, hi], [0, 192], "from its first inked column to its last")
+	# A first letter with a blank column before it (t) starts at the edge too.
+	t.set_text("ton")
+	lo = 9999
+	hi = -1
+	for y: int in t.baked.get_height():
+		for x: int in t.baked.get_width():
+			if t.baked.get_pixel(x, y).a > 0.0:
+				lo = mini(lo, x)
+				hi = maxi(hi, x)
+	check_eq([lo, hi], [0, int(t.text_width) - 1], "from its first inked column to its last")
+	# Two lines, centred: the shorter one in the middle of the longer.
+	t.set_style({"align": "center"})
+	t.set_text("Constantinople\nll")
+	check_eq(t.text_width, 193.0, "as wide as the longer")
+	t.set_style({"snug": false})
+	check_eq(t.text_width, 224.0, "and back")
+	t.set_text("")
+	t.set_style({"snug": true})
+	check_eq(t.text_width, 0.0, "no text")
+	t.free()
+

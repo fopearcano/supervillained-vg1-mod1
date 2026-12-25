@@ -7326,3 +7326,14 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
 - **Tests**: `test_fire_way.gd`; 7.5 in `test_courtyard.gd` (a ring of fire round him, all that may burn alight, the stick let go; shut in before the flames that close the street, to the west and to the south), 7.2 in `test_pierre.gd` (four places on the road, the rocks' corners, the
   knock-down), a walk with no goal in `test_walk_step.gd`; mutation-checked (all caught). Besides, random fires in the Embolos, tile by tile: about 660,000 starts, he always got out, never over the scene's flames.
 - **Pending**: whether a person thrown through the flames understands that this is the way out.
+
+## Constantinople whole on the card (2026-12-25; the owner asked: "Fix the cut-off Constantinople title")
+
+- **The fault**: upright, level 7's card draws its title at twice the font's size: 14 letters, 224 px. Most phones' views are 200 to 216 px wide, so its first and last letters were cut by the sides (in the TypeScript game too). Sideways a title too long
+  for its column has always been drawn smaller.
+- **What it does now**: a word of a card that would run off an upright view keeps its size and has its letters set close, by their shapes, 1 px clear of each other: 193 px, whole on every view from 197 px on. On a narrower one (none of the phones checked) it is drawn at the font's own size. No
+  other title of the story needs it, and every card and view that did not cut a word is drawn as it was.
+- **Tried first**: the font's own size (whole, but as small as the line under it), the cells 1 or 2 px closer (at the glass's edge, or the letters run together).
+- **Where**: `PixelText`'s style `snug` and `PixelFont.snug_step`; `StoryCardScene._upright_size`.
+- **Tests**: `test_story_card_layout.gd` (every card of the story on every width from 192 to 270 px; the title's own pixels at ten widths: inside the view, in the middle, every letter apart; the phone turned; over pages), `test_pixel_text.gd`, mutation-checked (12 changes,
+  all caught). The TS's scene fixture has one made-up line whose word ran off: named there (`SET_CLOSE`).

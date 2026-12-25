@@ -34,6 +34,9 @@ const SIDEWAYS_LINE_GAP: float = 3.0
 ## Sideways, the left column's texts at most this scale (LEVEL 5 is 3x upright).
 const SIDEWAYS_LEFT_SCALE: float = 2.0
 
+## Upright, a word at its size keeps at least this much of the view clear on each side (px).
+const WORD_EDGE: float = 2.0
+
 ## `/ {2,}/`.
 static var _DOUBLE_SPACE: RegEx = RegEx.create_from_string(" {2,}")
 ## `/\s+/`: JS's white space and line terminators.
@@ -194,6 +197,29 @@ static func _sideways_scale(l: Dictionary, width: float, left: bool, advance: fl
 	return scale
 
 
+## How a short block is drawn upright on a view `view_w` px wide, as PixelText's `scale` and `snug`: as its line says; but a word that would run off
+## the sides (CONSTANTINOPLE at 2x is 224 px wide, most phones' views 200 to 216) with its letters set close, and smaller only if that is not
+## enough. Its line keeps its height either way (upright_blocks measures the card at its own scales).
+static func _upright_size(l: Dictionary, view_w: float, advance: float) -> Dictionary:
+	var scale: float = StoryCardScene._or(l, "scale", 1.0)
+	var room: float = view_w - WORD_EDGE * 2
+	while scale > 1:
+		var wide: bool = false
+		var too_wide: bool = false
+		for word: String in StoryCardScene._split(StoryCardScene._joined(StoryCardScene._spans_of(l["text"])), _BLANKS):
+			if word.length() * advance * scale <= room:
+				continue
+			wide = true
+			var glyphs: Array[PixelText.Glyph] = []
+			for ch: String in word:
+				glyphs.push_back(PixelText.Glyph.new(ch, ""))
+			too_wide = too_wide or PixelText.snug_xs(glyphs, scale)[-1] > room
+		if not too_wide:
+			return {"scale": scale, "snug": wide}
+		scale -= 1
+	return {"scale": scale, "snug": false}
+
+
 static func _is_long(l: Dictionary) -> bool:
 	if StoryCardScene._portrait(l):
 		return false
@@ -346,6 +372,8 @@ var page_root: Node2D = Node2D.new()
 var plan: StoryCardLayout.CardPlan = null
 var sideways: bool = false
 var page: int = 0
+## The view's width, as last resized.
+var view_w: float = 0.0
 var turned_at: float = 0.0
 var game: Game
 var bg_color: int
@@ -379,24 +407,30 @@ func _init(p_game: Game, p_bg_color: int, p_lines: Array, p_on_done: Callable) -
 			items.push_back(CardItem.new(s, StoryCardScene._or(l, "gap", 8.0)))
 			root.add_child(s)
 			continue
-		var scale: float = StoryCardScene._or(l, "scale", 1.0)
 		var t: PixelText = PixelText.new(l["text"], {
 			"color": StoryCardScene._or(l, "color", C.white),
-			"scale": scale,
-			"outline": "#120818" if scale > 1 else null,
-			"shadow": null if scale > 1 else "#000000",
-			"glow": "self" if scale > 1 else null,
 			"glow_alpha": 0.3,
 			"align": StoryCardScene._or(l, "align", "center"),
 			"line_gap": LINE_GAP,
-		}).set_origin(0.5, 0)
+		}.merged(StoryCardScene._weight(StoryCardScene._or(l, "scale", 1.0)))).set_origin(0.5, 0)
 		items.push_back(CardItem.new(t, StoryCardScene._or(l, "gap", 8.0)))
 		root.add_child(t)
 	root.add_child(page_root)
 	root.add_child(tap)
 
 
+## A text's scale, with what goes with it: a big one is outlined and glows, a small one has a shadow.
+static func _weight(scale: float) -> Dictionary:
+	return {
+		"scale": scale,
+		"outline": "#120818" if scale > 1 else null,
+		"shadow": null if scale > 1 else "#000000",
+		"glow": "self" if scale > 1 else null,
+	}
+
+
 func resize(w: float, h: float) -> void:
+	view_w = w
 	bg.clear().rect(0, 0, w, h).fill(bg_color)
 	if Display.is_landscape(w, h):
 		_show_pages(StoryCardLayout.plan_sideways_card(_blocks(), w, h), true)
@@ -413,7 +447,8 @@ func resize(w: float, h: float) -> void:
 	for p: StoryCardLayout.CardPiece in (p_plan.pages[0] as Array[StoryCardLayout.CardPiece]):
 		var t: Node2D = items[p.block].t
 		if t is PixelText:
-			(t as PixelText).set_style({"max_width": p.width})
+			var size: Dictionary = StoryCardScene._upright_size(lines[p.block], w, font.advance)
+			(t as PixelText).set_style({"max_width": p.width, "snug": size["snug"]}.merged(StoryCardScene._weight(size["scale"])))
 		t.position = Vector2(JsMath.round(p.x + p.width / 2), p.y)
 	tap.position = Vector2(p_plan.tap_x, p_plan.tap_y)
 
@@ -470,8 +505,10 @@ func _show_page() -> void:
 			s.position = Vector2(JsMath.round(p.x + p.width / 2), p.y)
 			page_root.add_child(s)
 			continue
-		var scale: float = float(StoryCardScene._or(l, "scale", 1.0)) if p.lines != null or not sideways \
-			else StoryCardScene._sideways_scale(l, p.width, p.left, font.advance)
+		var size: Dictionary = {"scale": float(StoryCardScene._or(l, "scale", 1.0)), "snug": false} if p.lines != null \
+			else {"scale": StoryCardScene._sideways_scale(l, p.width, p.left, font.advance), "snug": false} if sideways \
+			else StoryCardScene._upright_size(l, view_w, font.advance)
+		var scale: float = size["scale"]
 		var max_chars: float = JsMath.max(1.0, floorf(p.width / (font.advance * scale)))
 		var content: Variant = l["text"] if StoryCardScene._is_long(l) or not sideways \
 			else StoryCardScene._sideways_spans(l, max_chars)
@@ -483,16 +520,13 @@ func _show_page() -> void:
 			justify_last = cut.ends_mid
 		var t: PixelText = PixelText.new(content, {
 			"color": StoryCardScene._or(l, "color", C.white),
-			"scale": scale,
-			"outline": "#120818" if scale > 1 else null,
-			"shadow": null if scale > 1 else "#000000",
-			"glow": "self" if scale > 1 else null,
+			"snug": size["snug"],
 			"glow_alpha": 0.3,
 			"align": StoryCardScene._or(l, "align", "center"),
 			"line_gap": SIDEWAYS_LINE_GAP if StoryCardScene._is_long(l) and sideways else LINE_GAP,
 			"max_width": p.width,
 			"justify_last": justify_last,
-		}).set_origin(0.5, 0)
+		}.merged(StoryCardScene._weight(scale))).set_origin(0.5, 0)
 		t.position = Vector2(JsMath.round(p.x + p.width / 2), p.y)
 		page_root.add_child(t)
 	var n: int = p_plan.pages.size()

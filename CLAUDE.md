@@ -284,7 +284,7 @@ is snake_case; a ported one keeps the TS file's place (`src/a/bCd/eFg.ts` was po
   Android Back button does on it; the stack `SvScene.SceneManager`), `transition.gd` (`ScreenTransition`, the glitch
   transition). `core/render/` — `filters/` (`GlitchFilter`, `TitleGlitchFilter`, `TextGlitchFilter`, `BlurFilter`,
   `CurveFilter` the curved world's ground, `FilterStack`: a list of filters over a container), `text/` (`PixelFont` +
-  `PixelText`: crisp bitmap text with glow/outline).
+  `PixelText`: crisp bitmap text with glow/outline; `snug` sets a word too wide for its room close).
 - `core/audio/` — `audio_engine.gd` (`AudioEngine`, a `Node` under `Game` stepped on the logic clock: the recorded sounds
   and music, the synthesized sounds baked; `locked` under tests and runners), `synth.gd`, `patches.gd` (the
   synthesized sounds, baked to WAV by `npm run sounds`), `medieval_music.gd`, `files.gd` (the recorded audio in

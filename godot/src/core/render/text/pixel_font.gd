@@ -92,6 +92,36 @@ func inked(ch: String, x: float, y: float) -> bool:
 		return false
 	return _ink[int(at)] == 1
 
+## The first and the last column of a character's cell with ink in them; the whole cell for a blank.
+func ink_columns(ch: String) -> PackedInt32Array:
+	var lo: int = -1
+	var hi: int = -1
+	for x: int in int(advance):
+		for y: int in int(cell_h):
+			if inked(ch, x, y):
+				lo = x if lo < 0 else lo
+				hi = x
+	return PackedInt32Array([0, int(advance) - 1]) if lo < 0 else PackedInt32Array([lo, hi])
+
+var _steps: Dictionary[String, float] = {}
+
+## How far apart (px) the cells of two letters start, drawn at scale `s` and set close (PixelText's `snug`): as near as they go with 1 px clear
+## between any inked pixel of the one and of the other, in a row or corner to corner. A blank keeps its whole cell.
+func snug_step(a: String, b: String, s: float) -> float:
+	var key: String = "%s%s%d" % [a, b, int(s)]
+	if not _steps.has(key):
+		var step: float = -1.0
+		for y: int in int(cell_h):
+			for x: int in int(advance):
+				if not inked(a, x, y):
+					continue
+				for y2: int in range(y - 1, y + 2):
+					for x2: int in int(advance):
+						if inked(b, x2, y2):
+							step = JsMath.max(step, (x + 1 - x2) * s + 1.0)
+		_steps[key] = step if step > 0.0 else advance * s
+	return _steps[key]
+
 ## Atlas x of a character (unknown characters map to '?').
 func glyph_x(ch: String) -> float:
 	var extra_at: int = extra.find(ch)

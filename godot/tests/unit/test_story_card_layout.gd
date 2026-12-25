@@ -1076,6 +1076,20 @@ static func _free_scene(scene: StoryCardScene, seen: Array) -> void:
 	scene.root.free()
 
 
+## The made-up card's line whose word (14 letters at 2x) ran off the sides upright in the TS; set close or smaller now, on purpose (DECISIONS.md,
+## "Constantinople whole on the card"). What it says, where it stands and whether it shows are the TS's still.
+const SET_CLOSE: Dictionary = {"synthetic 1": [5]}
+
+
+func _check_set_close(n: Node2D, want: Array, at: String, w: float) -> void:
+	var t: PixelText = n as PixelText
+	_pos(t.position.x, want[3], at + ": x")
+	_pos(t.position.y, want[4], at + ": y")
+	check_eq(t.visible, want[9], at + ": visible")
+	if t.visible:
+		check(t.text_width <= w - 4.0, "%s: whole on the view (%.0f of %.0f px)" % [at, t.text_width, w])
+
+
 func test_fixture_the_scene_draws_turns_its_pages_and_finishes_as_the_ts() -> void:
 	var f: Dictionary = Fixtures.load("story_cards/scene")
 	var contents: Array = f["contents"]
@@ -1125,7 +1139,10 @@ func test_fixture_the_scene_draws_turns_its_pages_and_finishes_as_the_ts() -> vo
 			var items: Array = full[1]
 			check_eq(scene.items.size(), items.size(), at + ": items")
 			for j: int in mini(scene.items.size(), items.size()):
-				_check_node(scene.items[j].t, items[j][0], contents, "%s: item %d" % [at, j])
+				if (SET_CLOSE.get(name, []) as Array).has(j):
+					_check_set_close(scene.items[j].t, items[j][0], "%s: item %d" % [at, j], scene.view_w)
+				else:
+					_check_node(scene.items[j].t, items[j][0], contents, "%s: item %d" % [at, j])
 				check_bits(scene.items[j].gap, items[j][1], "%s: item %d gap" % [at, j])
 			var page: Array = full[2]
 			var children: Array[Node] = scene.page_root.get_children()
@@ -1152,4 +1169,122 @@ func test_fixture_the_scene_draws_turns_its_pages_and_finishes_as_the_ts() -> vo
 		_free_scene(scene, seen)
 	check(fulls >= 50, "%d full states" % fulls)
 	game.input.clear_pending()
+	_end(game)
+
+
+# ------------------------------------------------------------------ a word too wide for the view
+
+## Every card the story shows.
+func _story_cards() -> Array:
+	var out: Array = [["the notice", StoryCards.notice_card("dream-rewritten")], ["the level 1 notice", StoryCards.notice_card("level1")]]
+	for ch: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
+		out.append(["level %s" % ch.number, StoryCards.level_card(ch)])
+		out.append(["the Professor after level %s" % ch.number, StoryCards.professor_card(ch)])
+		for sub: CampaignTypes.SubLevelDef in ch.sub_levels:
+			for with_chapter: bool in [false, true]:
+				out.append([sub.id, StoryCards.sub_level_card(ch, sub, not with_chapter, with_chapter)])
+	for oath: bool in [true, false]:
+		var st: Dictionary = CampaignRules.new_campaign()
+		st["flags"]["oath"] = oath
+		out.append(["the ending", StoryCards.ending_card(st)])
+	return out
+
+
+func test_no_word_of_any_card_runs_off_an_upright_view_and_only_a_word_that_would_is_set_close() -> void:
+	var font: PixelFont = PixelFont.pixel_font()
+	var close: Dictionary = {}
+	for c: Array in _story_cards():
+		for lv: Variant in c[1]:
+			var l: Dictionary = lv
+			if StoryCardScene._portrait(l):
+				continue
+			var own: float = StoryCardScene._or(l, "scale", 1.0)
+			for w: int in range(int(Config.DISPLAY.MIN_WIDTH), int(Config.DISPLAY.MAX_WIDTH) + 1):
+				var size: Dictionary = StoryCardScene._upright_size(l, w, font.advance)
+				var ran_off: bool = false
+				for word: String in StoryCardScene._split(StoryCardScene._joined(StoryCardScene._spans_of(l["text"])), StoryCardScene._BLANKS):
+					var glyphs: Array[PixelText.Glyph] = []
+					for ch: String in word:
+						glyphs.push_back(PixelText.Glyph.new(ch, ""))
+					var wide: float = word.length() * font.advance * float(size["scale"])
+					if size["snug"] and word != "":
+						wide = PixelText.snug_xs(glyphs, size["scale"])[-1]
+					ran_off = ran_off or word.length() * font.advance * own > w - 4
+					if wide > w - 4:
+						check(false, "%s: %s is %.0f px wide on a view of %d" % [c[0], word, wide, w])
+				if not ran_off and (size["snug"] or size["scale"] != own):
+					check(false, "%s: %s changed for nothing on a view of %d" % [c[0], str(l["text"]), w])
+				if ran_off:
+					close[l["text"]] = true
+	check_eq(close.keys(), ["Constantinople"], "the one title that needs it")
+
+
+func _level_7(w: float, h: float, game: Game) -> StoryCardScene:
+	var ch: CampaignTypes.ChapterDef = Chapters.CHAPTERS[6]
+	var scene: StoryCardScene = StoryCardScene.new(game, 0x120818, StoryCards.sub_level_card(ch, ch.sub_levels[0], false, true), func() -> void: pass)
+	scene.resize(w, h)
+	return scene
+
+
+## [the first and the last column of the view with a pixel of the title's own colour, the number of its separate shapes].
+func _title_ink(t: PixelText) -> Array:
+	var im: Image = t.baked
+	var green: Color = Color(Config.C.green)
+	var left: Dictionary = {}
+	for y: int in im.get_height():
+		for x: int in im.get_width():
+			if im.get_pixel(x, y).is_equal_approx(green):
+				left[Vector2i(x, y)] = true
+	var lo: int = 9999
+	var hi: int = -1
+	var shapes: int = 0
+	while not left.is_empty():
+		shapes += 1
+		var todo: Array = [left.keys()[0]]
+		left.erase(todo[0])
+		while not todo.is_empty():
+			var q: Vector2i = todo.pop_back()
+			lo = mini(lo, q.x)
+			hi = maxi(hi, q.x)
+			for dy: int in [-1, 0, 1]:
+				for dx: int in [-1, 0, 1]:
+					var n: Vector2i = q + Vector2i(dx, dy)
+					if left.has(n):
+						left.erase(n)
+						todo.append(n)
+	var at: float = t.position.x - t.pivot_x
+	return [at + lo, at + hi, shapes]
+
+
+func test_constantinople_is_whole_big_and_every_letter_apart_on_the_phones_there_are() -> void:
+	var game: Game = _begin()
+	# [the view's width, the title's scale, set close]
+	for c: Array in [[240.0, 2.0, false], [234.0, 2.0, false], [225.0, 2.0, true], [216.0, 2.0, true], [210.0, 2.0, true], [205.0, 2.0, true], [200.0, 2.0, true], [197.0, 2.0, true], [196.0, 1.0, false], [192.0, 1.0, false]]:
+		var w: float = c[0]
+		var scene: StoryCardScene = _level_7(w, 468.0, game)
+		var t: PixelText = scene.items[1].t
+		check_eq([str((t.content[0] as Dictionary)["text"]), t.style["scale"], t.style["snug"], t.visible], ["Constantinople", c[1], c[2], true], "%.0f px" % w)
+		check_eq([t.style["outline"] != null, t.style["shadow"] != null], [c[1] > 1.0, c[1] == 1.0], "%.0f px: dressed for its size" % w)
+		var ink: Array = _title_ink(t)
+		check(ink[0] >= 1.0 and ink[1] <= w - 2.0, "%.0f px: its ink from %.0f to %.0f" % [w, ink[0], ink[1]])
+		check(absf(ink[0] - (w - 1.0 - ink[1])) <= 3.0, "%.0f px: in the middle (%.0f, %.0f)" % [w, ink[0], w - 1.0 - ink[1]])
+		# Fourteen letters, the i's dot.
+		check_eq(ink[2], 15, "%.0f px: no letter touches the next" % w)
+		check_eq((scene.items[0].t as PixelText).style["snug"], false, "LEVEL 7 is as it was")
+		_free_scene(scene, [])
+	# The phone turned on its side and back.
+	var turned: StoryCardScene = _level_7(216.0, 468.0, game)
+	turned.resize(468.0, 216.0)
+	turned.resize(205.0, 445.0)
+	check_eq([(turned.items[1].t as PixelText).style["snug"], (turned.items[1].t as PixelText).visible], [true, true], "turned back")
+	_free_scene(turned, [])
+	# A card so long that it goes on over pages (none of the story's with this title does).
+	var long: Array = StoryCards.level_card(Chapters.CHAPTERS[6])
+	long.append({"text": "A STREET AND ANOTHER STREET. ".repeat(30), "color": Config.C.white})
+	var paged: StoryCardScene = StoryCardScene.new(game, 0x120818, long, func() -> void: pass)
+	paged.resize(205.0, 300.0)
+	check(paged.plan != null and not paged.sideways, "over pages")
+	var titles: Array = paged.page_root.get_children().filter(func(n: Node) -> bool: return n is PixelText and str(((n as PixelText).content[0] as Dictionary)["text"]) == "Constantinople")
+	check_eq(titles.map(func(n: PixelText) -> Array: return [n.style["snug"], n.style["scale"], n.text_width]), [[true, 2.0, 193.0]], "set close there too")
+	_free_scene(paged, paged.page_root.get_children())
 	_end(game)
