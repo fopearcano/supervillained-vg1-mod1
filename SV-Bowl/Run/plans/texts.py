@@ -83,9 +83,9 @@ p('6.3', 'island', 'On their knees at Corfu: the camp', 'Follow Pierre the long 
 p('6.3', 'corfu', 'On their knees at Corfu: the stores', 'Load 20 stores out of 22: water from the springs, biscuit from the town.',
   'The walk pulls to the wood and the town, and the route hardly touches the shore where the fleet lies. Jack and Watson each spoil one area.',
   'bring the stores to the boats in loads instead of all at the end, so the shore comes into play.')
-p('7.1', 'city', 'Looking both ways', 'Three sights of Constantinople, then row the young Alexios along the walls.',
-  'The first sight of the biggest map in the game happens in one corner: 69 tiles, near 14% of the ground.',
-  'place the three sights further apart, on the wall walk, so he crosses the edge of the city to see it.')
+p('7.1', 'city', 'Looking both ways', 'Look at three sights of Constantinople along the quay, then row the young Alexios along the walls.',
+  'It used to happen in one corner. Now he lands at the far end of the quay and crosses the edge of the city to see it. Four of our own men stand along the way, busy, and none of them has looked up. Each has a word as he passes. If he LOOKs beside one, the man turns to the city and says what he sees: the yellow labels are those lines. The Venetian looks up by himself at the great walls. At the city of roofs it turns round: people come out on the walls and roofs, the yellow dots, and watch him wherever he goes. None of it scores, and nothing chases him. All four men stand on his way, so the bot takes the same time whether it stops to LOOK or not. I would leave it as it is until someone has played it.',
+  cook='A cook')
 p('7.2', 'field', 'The Doge’s banner', 'Follow the Doge’s banner ashore while the towers shoot, hold beside it, then carry word to the camp by way of the tents.',
   'The way up and the way back are two different walks now. Red rings are where bolts fell in this run. Yellow circles are the banner’s cover at each volley: nothing falls there, so the treats beside the road mean stepping out between two volleys. Then the straight road burns, and he comes back through the camp on the right. The bot keeps to its edge; the arrow in the game leads between the tents. I would leave it as it is until someone has played it.', fire='Road that burns')
 p('7.3', 'plain', 'Stay beside Pierre', 'Ride level with Pierre at the pace he calls, round two pools, up to the great canal.',
@@ -119,5 +119,5 @@ p('8.4', 'longWayRound', 'At Santina’s gate, again', 'The long way round with 
   'bring back one thing from each dream level along the way, so the last lap feels like an ending.')
 json.dump({'plans': P,
  'verdict': 'Constantinople has the most ground left, then the plain of 7.3 and Jerusalem in 2.1. In those, new things to do would need no new map. Fourteen maps are already passed near on 90% or more; there, what is missing is change along the way, not space. 1.0 is left out because the bot does not play it.',
- 'method': json.load(open(HERE + '/page/plans.json'))['method'].replace('hardly reads, so a person takes longer.', 'hardly reads, so a person takes longer. 2.1, 2.2, 6.3, 7.2, 7.3, 7.4, 7.5, 7.6 and 7.8 were timed again after their reworks; 2.1, 7.4 and 7.8 were played both ways; the diagram shows 2.1 by the road, 7.4 without the bread and 7.8 straight to the two sights.')}, open(sys.argv[1], 'w'), ensure_ascii=False, indent=0)
+ 'method': json.load(open(HERE + '/page/plans.json'))['method'].replace('hardly reads, so a person takes longer.', 'hardly reads, so a person takes longer. 2.1, 2.2, 6.3, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6 and 7.8 were timed again after their reworks; 2.1, 7.4 and 7.8 were played both ways; the diagram shows 2.1 by the road, 7.4 without the bread and 7.8 straight to the two sights.')}, open(sys.argv[1], 'w'), ensure_ascii=False, indent=0)
 print(len(P))

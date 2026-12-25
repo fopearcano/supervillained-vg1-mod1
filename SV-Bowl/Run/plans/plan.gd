@@ -66,12 +66,12 @@ func run() -> bool:
 				drawn[id] = true
 				for n: Node2D in [sc.ui_layer, sc.world.fx_layer]:
 					n.visible = false
-				leg["image"] = await _draw(sc.world, id)
+				leg["image"] = await _draw(sc.world, id, sc)
 				if sc.sub.id == _p("bare", "none"):          # --bare=2.1: the same stage with nobody and nothing on it, for the board
 					for e: Entity in sc.world.entities:
 						if not e is PropEntity:
 							e.visibility_layer = 0
-					leg["bare"] = await _draw(sc.world, "bare-" + id)
+					leg["bare"] = await _draw(sc.world, "bare-" + id, sc)
 					for e: Entity in sc.world.entities:
 						e.visibility_layer = 1
 				for n: Node2D in [sc.ui_layer, sc.world.fx_layer]:
@@ -90,6 +90,10 @@ func run() -> bool:
 		var men: Stragglers = walk.w.data.get("stragglers") as Stragglers          # 6.3: where a man turned back, how far he got, and where Pierre stopped
 		if men != null:
 			_men(sc, men, leg)
+		var eyes: Lookers = walk.w.data.get("lookers") as Lookers          # 7.1: our men with their words, who looked up, and the city's people once they are out
+		if eyes != null:
+			leg["eyes"] = {"near": Config.STORY.LOOKERS.NEAR, "men": eyes.men.map(func(m: Lookers.Man) -> Array: return [m.def["at"][0], m.def["at"][1], m.def["busy"], m.def["looks"], m.heard, m.looks]),
+				"people": eyes.people.map(func(q: RoofWatcher) -> Array: return [q.gx, q.gy, q.z]), "seen": eyes.seen.duplicate()}
 		if sc.visor - float(leg.get("visor", sc.visor)) > 0.3:          # 2.1: the helmet dropped all at once, a column
 			leg["knocks"] = int(leg.get("knocks", 0)) + 1
 		leg["visor"] = sc.visor
@@ -193,7 +197,8 @@ func _maps() -> bool:
 
 
 ## The whole stage drawn in tiles of one view each, put together: saved as <name>.png; [x0, y0] is the picture's corner in screen space.
-func _draw(world: World, name_: String) -> Dictionary:
+## `sc`: the story scene, whose bleach (7.1) must follow the camera too, as its own render has it do.
+func _draw(world: World, name_: String, sc: StoryScene = null) -> Dictionary:
 	var cam: Camera = world.camera
 	var keep: Array = [cam.x, cam.y, cam.prev_x, cam.prev_y, cam.bounds, cam.shake_x, cam.shake_y, cam.clamped_x, cam.clamped_y, world.camera_target]
 	var vw: int = int(cam.view_w)
@@ -216,6 +221,8 @@ func _draw(world: World, name_: String) -> Dictionary:
 			cam.prev_x = cam.x
 			cam.prev_y = cam.y
 			world.render(1.0, 0.0)
+			if sc != null:
+				sc._effects.follow_bleach()
 			await tree_of().process_frame
 			await RenderingServer.frame_post_draw
 			var im: Image = game.logical_view.get_texture().get_image()
