@@ -1,7 +1,7 @@
 # What to test on the phone
 
 The game is the Godot one (the TypeScript game's apps are gone: tag `web-ts-final`). Two Android apps, both built
-into `build/apk/` and signed with the repository's key (`godot/keystores/port-debug.keystore`), version 180 "2.0":
+into `build/apk/` and signed with the repository's key (`godot/keystores/port-debug.keystore`), version 181 "2.1":
 
 | App | Id | The APK to hand out | The test build |
 |---|---|---|---|
