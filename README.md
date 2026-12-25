@@ -153,7 +153,7 @@ and the other way round.
 
 Every APK is signed with the key committed in the repository, `godot/keystores/port-debug.keystore` (a debug key, not
 a secret; a store release would need a private key kept out of the repository), so each new APK installs over the last
-and keeps that app's saves. One version for every app: `scripts/godot/version.json` (now 181, "2.1"), set with
+and keeps that app's saves. One version for every app: `scripts/godot/version.json` (now 182, "2.1.1"), set with
 `python3 -I scripts/godot/app_version.py --set <code> <name>`.
 
 ### Install
