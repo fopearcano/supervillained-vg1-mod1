@@ -6,13 +6,14 @@
 ##
 ## The places are the scene's (its level data, `def`): `bars` ({name, x: [from, to], y: [from, to], dx: how far beside him along the line}),
 ## `posts` ({name, at: [x, y], late: he joins only when the player has left the first room}), `ways` ({at, label: what the pointer shows,
-## back: where a stopped player starts again, past_x / past_y: the line beyond which the next way counts}) and `beside` (the player's own people,
-## put back beside him). The numbers are STORY.AXE_MEN. The scene's walk holds it through its hooks; it holds nothing of the scene.
+## back: where a stopped player starts again, past_x / past_y: the line beyond which the next way counts, left_y: the line above which the arrow
+## shows this way again}), `hall` ([x, y]: left of x is the throne room; there the first way is the one, or below y, beyond the bars, the last) and
+## `beside` (the player's own people, put back beside him). The numbers are STORY.AXE_MEN. The scene's walk holds it through its hooks; it holds nothing of the scene.
 class_name AxeMen
 extends RefCounted
 
 var def: Dictionary
-## Which of the `ways` he is on.
+## The farthest of the `ways` he has come to: where he starts again. (What the pointer shows goes by where he is: `pointer`.)
 var way: int = 0
 var _on: bool = false
 ## Seconds since he set out (again).
@@ -63,10 +64,18 @@ func update(ctx: StoryScene, dt: float) -> void:
 			_go(a, SvProjection.Vec2.new(p.gx, p.gy), Config.STORY.AXE_MEN.SPEED * _pace)
 
 
-## What the pointer shows: the next way.
-func pointer() -> Dictionary:
-	var here: Dictionary = def["ways"][way]
-	return {"at": _vec(here["at"]), "label": here["label"]}
+## What the pointer shows: the way on from the room he is in, also when he was put back or has turned back. (Straight on to the farthest he had
+## come to, it led through a wall to an opening they bar.)
+func pointer(p: Entity) -> Dictionary:
+	var ways: Array = def["ways"]
+	var k: int = way
+	if p.gx < float(def["hall"][0]):
+		k = 0 if p.gy <= float(def["hall"][1]) else ways.size() - 1
+	else:
+		# Well back in the room before, not at a step over the line: he dodges them in the doorways too.
+		while k > 0 and p.gy < float(ways[k - 1].get("left_y", 0.0)):
+			k -= 1
+	return {"at": _vec(ways[k]["at"]), "label": ways[k]["label"]}
 
 
 ## Stopped, or seen running: back at the last doorway, everyone at his post.

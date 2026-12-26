@@ -7337,3 +7337,13 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
 - **Where**: `PixelText`'s style `snug` and `PixelFont.snug_step`; `StoryCardScene._upright_size`.
 - **Tests**: `test_story_card_layout.gd` (every card of the story on every width from 192 to 270 px; the title's own pixels at ten widths: inside the view, in the middle, every letter apart; the phone turned; over pages), `test_pixel_text.gd`, mutation-checked (12 changes,
   all caught). The TS's scene fixture has one made-up line whose word ran off: named there (`SET_CLOSE`).
+
+## The arrow goes by the room he is in: 7.6 (2026-12-26; the owner asked: "Fix the arrow in 7.6")
+
+- **The fault** (since the long way out, 2026-12-23): the arrow showed the way on from the farthest he had come to. Stopped or seen running on the last stretch, he starts again at the far hall's doorway, and there it still said THE DOOR, straight through the hall's
+  wall and into the opening an axe-man bars. Made-up players who follow it and steer round the axe-men were stopped 7 more times, or 16 times in 100 s and never got out. Turning back by himself into an earlier room did the same.
+- **What it does now**: it shows the way on from the room he is in. He still starts again at the last doorway he came through. In a doorway, a step or two back round one of them, it stays as it is; well back in the room before, it names that room's way again. The same players are now
+  stopped 0 to 2 more times and get out. Nothing else of the scene is changed, nor its way for who is not put back.
+- **Where**: `AxeMen.pointer`, `Ch7.WAY_OUT` (`left_y`, `hall`).
+- **Tests**: `test_courtyard.gd` (put back from the last stretch, both ways, and out by the arrow; every room turned back to; the arrow's line from every place of the side rooms, never through the wall to a barred opening), mutation-checked (11 changes, all caught). Fixture: `npm run
+  record-chapters` (`literals/ch7.json`: line numbers only).

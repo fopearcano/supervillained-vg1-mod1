@@ -1706,7 +1706,12 @@ func test_7_6_the_pointer_names_the_rooms_and_the_pilot_walks_through_them_witho
 				break
 			if _walk(scene) == w:
 				var label: String = str(((w._def["pointer"] as Callable).call(scene, w.w) as Dictionary)["label"])
-				if names.is_empty() or names[-1] != label:
+				if names.has(label) and names[-1] != label:
+					# Again only when they had driven him well back into the room before.
+					var left: float = (Ch7.WAY_OUT["ways"][names.find(label)] as Dictionary)["left_y"]
+					check(scene.player.gy < left, "%s: %s again at (%.1f, %.1f)" % [level, label, scene.player.gx, scene.player.gy])
+					names.resize(names.find(label) + 1)
+				elif not names.has(label):
 					names.append(label)
 				for d: Dictionary in Ch7.WAY_OUT["posts"]:
 					var b: Dictionary = scene.actor(d["name"]).behavior
@@ -1726,6 +1731,83 @@ func test_7_6_the_pointer_names_the_rooms_and_the_pilot_walks_through_them_witho
 		check(_caught(r) <= 2, "%s: stopped %d times" % [level, _caught(r)])
 		check_eq(_count_of(_noticed(scene), "THE CARPET IS SHUT. BY THE SIDE DOOR!"), 1, "%s: told once" % level)
 		_end(r)
+
+
+## What the arrow shows now: [its name, where].
+func _arrow(r: Run, w: WalkStep) -> Array:
+	var q: Dictionary = (w._def["pointer"] as Callable).call(r.scene, w.w)
+	return [q["label"], [q["at"].x, q["at"].y]]
+
+
+## DECISIONS.md, "The arrow goes by the room he is in: 7.6". The farthest he had come to stays where he starts again; the arrow does not.
+func test_7_6_put_back_from_the_last_stretch_the_arrow_leads_round_again_and_out() -> void:
+	# [how he is put back, how far a careful player sees, how slowly he thinks again]
+	for c: Array in [["ran", 3.0, 12], ["stopped", 2.2, 18]]:
+		var r: Run = _begin()
+		var w: WalkStep = _way_out(r)
+		var scene: LogScene = r.scene
+		for q: Array in [[15.5, 4.5], [18.5, 13.0], [18.5, 21.0], [16.5, 27.6]]:
+			_put(r, q[0], q[1], 2)
+		check_eq(_arrow(r, w), ["THE DOOR", [7.5, 28.5]], "%s: on the last stretch, the door" % c[0])
+		if c[0] == "stopped":
+			scene.actor("b2").set_grid_position(scene.player.gx + 0.2, scene.player.gy)
+		for k: int in 90:
+			if c[0] == "ran":
+				_push(r, scene.player.gx - 3.0, scene.player.gy, true)
+			_step(r)
+			if _walk(scene) != w:
+				break
+		check_eq([scene.metrics["ran"], _caught(r)], [1.0, 0] if c[0] == "ran" else [0.0, 1], "%s" % c[0])
+		_stand(r)
+		_drive(r, func() -> bool: return _walk(scene) == w, 600, [])
+		check(JsMath.hypot(scene.player.gx - 18.5, scene.player.gy - 20.0) < 0.5, "%s: back at the last doorway" % c[0])
+		check_eq(_arrow(r, w), ["THE DOOR", [16.0, 27.5]], "%s: and the arrow with him, round by the open end" % c[0])
+		var had: int = _caught(r)
+		var out: int = _player_out(r, w, c[1], c[2])
+		check(out >= 0 and out - had <= 3, "%s: he follows it round them and out (stopped %d more times)" % [c[0], out - had])
+		_end(r)
+
+
+func test_7_6_wherever_he_turns_back_the_arrow_shows_the_way_on_from_there_and_never_an_opening_they_bar() -> void:
+	var r: Run = _begin()
+	var w: WalkStep = _way_out(r)
+	var p: Zampano = r.scene.player
+	check_eq(_arrow(r, w)[0], "THE SIDE DOOR", "on the carpet")
+	for q: Array in [[15.5, 4.5], [18.5, 13.0], [18.5, 21.0], [16.5, 27.6]]:
+		_put(r, q[0], q[1], 2)
+	# He had come to the last stretch. [where he is, the way on]
+	for c: Array in [[[7.5, 8.5], "THE SIDE DOOR"], [[13.5, 4.5], "THE SIDE DOOR"], [[13.5, 11.0], "THE SIDE DOOR"], [[15.5, 4.5], "THE GARDEN"], [[21.0, 10.0], "THE GARDEN"], [[18.5, 13.0], "THE FAR HALL"],
+			[[15.2, 18.0], "THE FAR HALL"], [[18.5, 21.0], "THE DOOR"], [[15.2, 25.0], "THE DOOR"]]:
+		p.set_grid_position(c[0][0], c[0][1])
+		check_eq(_arrow(r, w)[0], c[1], "turned back to %s" % str(c[0]))
+		check(_arrow(r, w)[1] != [7.5, 28.5], "%s: not straight to the door" % str(c[0]))
+	for q: Array in [[16.0, 27.5], [14.5, 28.0], [12.0, 27.5], [12.0, 22.0], [3.0, 13.0]]:
+		p.set_grid_position(q[0], q[1])
+		check_eq(_arrow(r, w), ["THE DOOR", [7.5, 28.5]], "in the hall beyond the bars, or by its open end: the door (%s)" % str(q))
+	# A step or two back over a doorway's line, round one of them: the arrow stays.
+	for c: Array in [[[18.5, 11.2], "THE FAR HALL"], [[18.5, 19.4], "THE DOOR"]]:
+		p.set_grid_position(c[0][0], c[0][1])
+		check_eq(_arrow(r, w)[0], c[1], "still in the doorway at %s" % str(c[0]))
+	p.set_grid_position(16.0, 26.3)
+	check_eq(_arrow(r, w), ["THE DOOR", [7.5, 28.5]], "nor by the open end")
+	# Straight along the arrow from anywhere in the side rooms: not through the hall's wall, but by its open end (slipping down the wall the last
+	# bit, below the opening they bar).
+	var map: GameMap = r.scene.world.map
+	var tried: int = 0
+	for j: int in map.height:
+		for i: int in range(15, map.width):
+			if not map.is_walkable(i, j):
+				continue
+			for d: Array in [[0.1, 0.1], [0.9, 0.1], [0.5, 0.5], [0.1, 0.9], [0.9, 0.9]]:
+				p.set_grid_position(i + d[0], j + d[1])
+				var at: Array = _arrow(r, w)[1]
+				tried += 1
+				if at[0] < 14.5:
+					var y: float = p.gy + (at[1] - p.gy) * (p.gx - 14.5) / (p.gx - at[0])
+					if y < 26.0:
+						check(false, "from (%.1f, %.1f) the arrow leads through the wall at y %.1f" % [p.gx, p.gy, y])
+	check(tried > 600, "%d places" % tried)
+	_end(r)
 
 
 func test_7_6_the_light_stick_hint_comes_once_per_walk_on_touch_with_a_stick_run_and_never_on_keys() -> void:

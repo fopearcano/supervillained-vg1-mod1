@@ -1257,11 +1257,12 @@ const WAY_OUT: Dictionary = {
 	],
 	"ways": [
 		{"at": [15.5, 4.5], "label": "THE SIDE DOOR", "back": [7.5, 8.5], "past_x": 14.8},
-		{"at": [18.5, 13.0], "label": "THE GARDEN", "back": [15.5, 4.5], "past_y": 12.5},
-		{"at": [18.5, 21.0], "label": "THE FAR HALL", "back": [18.5, 11.0], "past_y": 20.5},
-		{"at": [16.0, 27.5], "label": "THE DOOR", "back": [18.5, 20.0], "past_y": 26.8},
+		{"at": [18.5, 13.0], "label": "THE GARDEN", "back": [15.5, 4.5], "past_y": 12.5, "left_y": 10.5},
+		{"at": [18.5, 21.0], "label": "THE FAR HALL", "back": [18.5, 11.0], "past_y": 20.5, "left_y": 19.0},
+		{"at": [16.0, 27.5], "label": "THE DOOR", "back": [18.5, 20.0], "past_y": 26.8, "left_y": 26.0},
 		{"at": [7.5, 28.5], "label": "THE DOOR", "back": [18.5, 20.0]},
 	],
+	"hall": [14.0, 12.0],
 }
 
 
@@ -1313,8 +1314,8 @@ static func script_7_6() -> Array[Step]:
 			"caughtText": "THE AXES CROSS",
 			"caughtBack": func(_ctx: StoryScene, _w: WalkStep.WalkState) -> String: return "BACK TO THE LAST DOORWAY. KEEP WALKING.",
 			"onReset": func(ctx: StoryScene, _w: WalkStep.WalkState) -> void: guards.back(ctx),
-			"pointer": func(_ctx: StoryScene, _w: WalkStep.WalkState) -> Variant: return guards.pointer(),
-			"pilot": func(_ctx: StoryScene, _w: WalkStep.WalkState, _pl: Autopilot) -> Variant: return {"target": guards.pointer()["at"], "walk": true},
+			"pointer": func(ctx: StoryScene, _w: WalkStep.WalkState) -> Variant: return guards.pointer(ctx.player),
+			"pilot": func(ctx: StoryScene, _w: WalkStep.WalkState, _pl: Autopilot) -> Variant: return {"target": guards.pointer(ctx.player)["at"], "walk": true},
 			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
 				if not WalkStep._truthy(w.data.get("shut")):
 					w.data["shut"] = true
