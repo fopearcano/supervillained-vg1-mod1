@@ -188,6 +188,52 @@ func test_every_speaker_s_name_and_line_stay_in_the_box() -> void:
 		box.free()
 
 
+## All a player sees of the box: where each part stands, its text's width, height and room, and the choices' buttons.
+func _seen(box: DialogueBox) -> Array:
+	var out: Array = [box._box_x, box._box_w, box._box_h, box.open_top, box._portrait.position, box._more.position]
+	for t: PixelText in [box._speaker_text, box._text]:
+		out.append([t.content[0]["text"] if t.content.size() > 0 else "", t.position, t.style["max_width"], t.text_width, t.text_height])
+	for b: DialogueBox.ChoiceButton in box._choice_list.buttons:
+		out.append([b.box_x, b.box_y, b.box_w, b.box_h, b._text.position, b._text.text_width, b._text.text_height])
+	return out
+
+
+## DECISIONS.md, "A turned phone's dialogue": whichever way the phone was held before, the box is the one it would be had it always been held so
+## (7.5's long name kept the upright view's room sideways, and its second line lay over the first words of her line).
+func test_a_turned_box_is_the_one_laid_out_there_for_every_speaker() -> void:
+	_make_portraits()
+	const LINE: String = "I CANNOT SEE MY STREET. YOU WALKED IT. TAKE ME BACK TO THE COURTYARD."
+	var options: Array = [{"label": "YES."}, {"label": "NOT WITHOUT THE OTHERS, AND NOT BEFORE THE FIRE IS OUT."}, {"label": "NO."}]
+	# The ways it was held, the last one last.
+	for held: Array in [[[216.0, 468.0], [468.0, 216.0]], [[468.0, 216.0], [216.0, 468.0]], [[205.0, 445.0], [445.0, 205.0], [205.0, 445.0]], [[192.0, 320.0], [320.0, 198.0]], [[240.0, 533.0], [341.0, 211.0], [642.0, 270.0]]]:
+		var now: Array = held[-1]
+		for key: String in Speakers.SPEAKERS:
+			var fresh: DialogueBox = DialogueBox.new()
+			fresh.layout(now[0], now[1])
+			fresh.show_line(key, LINE)
+			fresh.finish()
+			fresh.set_choices(options)
+			# Turned with the line and the choices up, and turned before they came.
+			var during: DialogueBox = DialogueBox.new()
+			during.layout(held[0][0], held[0][1])
+			during.show_line(key, LINE)
+			during.finish()
+			during.set_choices(options)
+			var before: DialogueBox = DialogueBox.new()
+			for v: Array in held:
+				during.layout(v[0], v[1])
+				before.layout(v[0], v[1])
+			before.show_line(key, LINE)
+			before.finish()
+			before.set_choices(options)
+			var want: Array = _seen(fresh)
+			check_eq(_seen(during), want, "%s, turned while speaking %s" % [key, str(held)])
+			check_eq(_seen(before), want, "%s, turned before speaking %s" % [key, str(held)])
+			check(during._speaker_text.position.y + during._speaker_text.text_height <= during._text.position.y, "%s: the line under the name %s" % [key, str(held)])
+			for b: DialogueBox in [fresh, during, before]:
+				b.free()
+
+
 func test_fixture_box() -> void:
 	var f: Dictionary = Fixtures.load("story_ui/box")
 	var views: Array = f["views"]

@@ -229,6 +229,8 @@ func _redraw_sideways() -> void:
 	Retro.retro_box(_bg, x, top, box.w, _box_h, C.yellow, C.red, 0.78)
 	_portrait.position = Vector2(x + 5, top + StoryLayout.SIDEWAYS_DIALOGUE.PORTRAIT_TOP)
 	_speaker_text.position = Vector2(x + 5 if _PORTRAIT_TEXTURE_NULL else x + 49, top + StoryLayout.SIDEWAYS_DIALOGUE.NAME_TOP)
+	# Every name fits on one line here: not in the room the upright box gave it (_fit_name), should the phone have been turned.
+	_speaker_text.set_style({"max_width": 0.0})
 	_text.position = Vector2(x + 49, top + StoryLayout.SIDEWAYS_DIALOGUE.TEXT_TOP)
 	_text.set_style({"max_width": text_w})
 	_more.position = Vector2(x + box.w - 11, top + _box_h - 11)

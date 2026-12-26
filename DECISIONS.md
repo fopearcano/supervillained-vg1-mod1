@@ -7347,3 +7347,11 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
 - **Where**: `AxeMen.pointer`, `Ch7.WAY_OUT` (`left_y`, `hall`).
 - **Tests**: `test_courtyard.gd` (put back from the last stretch, both ways, and out by the arrow; every room turned back to; the arrow's line from every place of the side rooms, never through the wall to a barred opening), mutation-checked (11 changes, all caught). Fixture: `npm run
   record-chapters` (`literals/ch7.json`: line numbers only).
+
+## A turned phone's dialogue: 7.5's long name (2026-12-26; the owner asked: "Fix the long name in 7.5")
+
+- **The fault** (since the long name goes on over two lines upright, prompt 14): the room the upright box gives a name stayed on it when the phone was turned on its side. A WOMAN OF THE HOUSEHOLD (7.5) then stood on two lines there too, the second one over the first words of her line. Of all
+  the speakers only she has a name that long.
+- **What it does now**: sideways a name has one line, as it always had for who started the scene sideways. Upright nothing is changed.
+- **Where**: `DialogueBox._redraw_sideways`.
+- **Tests**: `test_story_ui.gd`: for every speaker, a box turned while a line and its choices are up, or before they come, is in every part the one laid out there from the start (five ways of turning it); red without the change.
