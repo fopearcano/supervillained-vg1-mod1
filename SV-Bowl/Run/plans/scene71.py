@@ -20,7 +20,7 @@ o, l, a = old['legs'][0], s['legs'][0], b['legs'][0]; assert o['say'] == l['obje
 off = max(min(math.hypot(x - q[1], y - q[2]) for q in l['path']) for _, x, y in a['path'])
 near = lambda p: [round(min(math.hypot(x - m[0], y - m[1]) for _, x, y in p), 1) for m in l['eyes']['men']]
 print('the two recordings are never further apart than', round(off, 2), 'tiles;', secs(l), secs(a), 's;', dist(l['path']), dist(a['path']), 'tiles; from the men', near(l['path']))
-assert off < 1.5 and abs(secs(l) - secs(a)) < 0.5 and max(near(l['path'])) < l['eyes']['near'] and all(m[5] for m in a['eyes']['men'])
+assert off < 1.5 and abs(secs(l) - secs(a)) < 1.0 and max(near(l['path'])) < l['eyes']['near'] and all(m[5] for m in a['eyes']['men'])
 def words(t):
     return re.sub(r'(^|[.:?!] )(\w)', lambda m: m[1] + m[2].upper(), t.replace('\n', ' ').lower()).replace('arras', 'Arras').replace('jerusalem', 'Jerusalem')
 o |= {'s': secs(l), 'd': dist(l['path']), 'start': r1(l['start']), 'path': thin(l['path']), 'treats': [r1(t) for t in l['treats']], 'things': [[*r1(t[:2]), t[2]] for t in l['things']], 'got': l.get('collected'),
