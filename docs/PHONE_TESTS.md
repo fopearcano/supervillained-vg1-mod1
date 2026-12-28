@@ -57,6 +57,9 @@ says otherwise. In a browser the sound starts after the first tap.
 - **A resting thumb**: put your thumb on the joystick's side and keep it quite still for a second, then push: he walks. Lift
   it, push again: he walks. The same in the band's fright half way: bark with the other thumb while the first one rests
   on the joystick, then push (in 2.1.4 and before, nothing moved him any more, even after SKIP SCENE).
+- **A thumb put down during a card**: pick something up and, while its card shows, lift your thumb and put it back; or rest it
+  on the joystick's side while the other thumb taps a scene's first lines away. When the walk is on, push without lifting:
+  he walks. With RUN: HOLD (CONTROLS), RUN held through a card still runs after it.
 - Walk behind a tree: the tree turns semi-transparent. Camera follows with a slight lag and sway.
 - No pinch-zoom, no page scroll, no long-press menu. Text and pixels look crisp (not blurry).
 
@@ -77,6 +80,8 @@ says otherwise. In a browser the sound starts after the first tap.
 - Title (glitch entrance, disco lights: coloured beams sweeping, mirror-ball specks, a flash on
   every beat of the title music once it plays: at once in the app, after the first tap in a browser) → tap → briefing → tap → play. MENU (top right): resume, restart,
   sound, music, sounds, quit. Switch app / lock the screen during play: it comes back paused.
+- With a saved story, tap NEW GAME twice, fast: NEW GAME? shows and stays, the story is still there (NO). The same on SKIP
+  SCENE in the pause: the question stays.
 - Walk through the EXIT gate (top of the map, two posts under an iron rail): stars pop one by one, bonuses, NEXT/RETRY; best score
   shows on the title. Starve twice → GAME OVER → RETRY.
 
@@ -297,6 +302,8 @@ Play each one upright, then again with the phone held sideways (OPTIONS > LANDSC
   Anything cut off, overlapping or hard to reach with the thumbs? Note the screen.
 - Turn the phone in the middle of a walk, a dialogue and a mini-game: nothing is lost, the
   controls still answer.
+- On a phone with a camera hole (Android 15 or later): held sideways, turn it end for end to the other sideways without
+  stopping upright: within a second the game stands clear of the hole on its new side, with no black strip on the old one.
 - On a 320-px phone at a pixel ratio of 1.75 the game is 270 px wide at 2x with thin bars at the
   sides, and 270 tall held sideways. On an old 384-px Android at 1.5 it is unchanged upright (192
   wide at 3x) and 270 tall at 2x held sideways, with thin bars above and below. Where the view
@@ -311,6 +318,9 @@ bar, the screen kept on, the logo on white at launch. QUIT shows the goodbye car
 Then the checks above that are not Android's own (Back is Android's).
 
 ## The web builds
+
+During a walk, switch to another tab or another app, wait, come back: the music stopped meanwhile, and the walk is PAUSED. On a
+computer, hold an arrow and click another window: PAUSED too, and he does not walk on by himself.
 
 Both are installable pages (a PWA): in Chrome on Android, the menu's "Install app" (or "Add to Home screen") puts the
 game on the home screen, full screen; on an iPhone, Safari's Share > Add to Home Screen. Installing needs a secure page:

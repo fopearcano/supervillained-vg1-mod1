@@ -36,6 +36,11 @@
  * should have changed it, or the list did not come back. The waits are wall-clock time (no hook in the page): the loss
  * is shot PARADE_LOST ms after the board opens, past the beats, the end's hold and STORY.MINI.RETRY_DELAY.
  *
+ * In the edition's run too (2026-12-28): what the page tells the game that Godot's web layer does not (Game._hear_page):
+ * the walk pauses when the canvas loses the focus (another window in front) and when the page is hidden (another tab,
+ * another app), and a touch the browser cancels on OPTIONS (a page of its own, with a touch screen) opens nothing, where
+ * a tap there does. A pause is told by the screen's light: its menu lies over the dimmed park.
+ *
  * Phase 17 (docs/godot-port/phases/17-platforms-release.md, step D), in the edition's run and in the full game's:
  *  - the PWA: the export has index.manifest.json, index.service.worker.js and index.offline.html, the page links the
  *    manifest and registers the service worker; loaded once more, it holds the files, and the page then starts with the
@@ -83,6 +88,8 @@ const DEBUG_BUILD = BAND || PARADE;
 const PARADE_FIRST_BEAT = 2600;
 const PARADE_BEAT = 60000 / 72;
 const PARADE_LOST = 19000;
+/** The middle of the edition's OPTIONS row on a 400 x 860 page (the title's 200 x 430 layout: 285 + 9, twice its size). */
+const OPTIONS_ROW_Y = 588;
 const DEFAULT_DIST = DEBUG_BUILD ? 'build/web-debug' : FULL ? 'build/web' : 'build/web-greenzone';
 const distArg = process.argv.indexOf('--dist');
 const dist = resolve(ROOT, distArg >= 0 ? process.argv[distArg + 1] ?? DEFAULT_DIST : DEFAULT_DIST);
@@ -202,6 +209,14 @@ const changed = (a, b) => {
   }
   return n / (a.w * a.h);
 };
+
+/** The mean light of a screenshot (0 to 255), and whether `s` is lit like `a` rather than like `b`. */
+const light = (s) => {
+  let sum = 0;
+  for (let i = 0; i < s.px.length; i += 4) sum += s.px[i] + s.px[i + 1] + s.px[i + 2];
+  return sum / (s.w * s.h * 3);
+};
+const litLike = (s, a, b) => Math.abs(light(s) - light(a)) < Math.abs(light(s) - light(b));
 
 /** Godot's shell hides its status overlay once the engine has started (or removes it). */
 const engineStarted = (page, timeout = 120000) =>
@@ -396,6 +411,40 @@ async function pwaAndImport(browser, withCampaign) {
   check(errs.length === 0, `no page or console error in the import's pages${errs.length ? `:\n  ${errs.slice(0, 12).join('\n  ')}` : ''}`);
 }
 
+/** A touch the browser takes away (a system gesture, an alert) on the title's OPTIONS: nothing opens; a tap there does. */
+async function cancelledTouch(browser) {
+  // OPTIONS, the edition's middle row, on a 400 x 860 page (a 200 x 430 view at twice its size).
+  const at = { x: 200, y: OPTIONS_ROW_Y };
+  const context = await browser.newContext({ viewport: { width: 400, height: 860 }, deviceScaleFactor: 1, hasTouch: true });
+  try {
+    const page = await context.newPage();
+    await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'load' });
+    await engineStarted(page);
+    const cdp = await context.newCDPSession(page);
+    const touch = async (end) => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] });
+      await wait(200);
+      await cdp.send('Input.dispatchTouchEvent', { type: end, touchPoints: [] });
+    };
+    const shot = async (name, ms) => {
+      await wait(ms);
+      const buf = await page.screenshot();
+      writeFileSync(join(OUT, `${name}.png`), buf);
+      return decodePng(buf);
+    };
+    const title = await shot('touch-title', 5000);
+    await touch('touchCancel');
+    const cancelled = await shot('touch-cancelled', 2000);
+    await touch('touchEnd');
+    const options = await shot('touch-options', 2000);
+    const lights = `light ${light(title).toFixed(1)}, then ${light(cancelled).toFixed(1)}; OPTIONS ${light(options).toFixed(1)}`;
+    check(light(title) - light(options) > 10, `a tap on OPTIONS opens it (${lights})`);
+    check(litLike(cancelled, title, options), `a touch the browser cancels there opens nothing (${lights})`);
+  } finally {
+    await context.close();
+  }
+}
+
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const errors = [];
 const failed = [];
@@ -557,9 +606,34 @@ try {
     await press('Escape');
     const pause = await shot('pause', 1500);
     check(changed(walk, pause) > 0.02, `Escape pauses the walk (${(changed(walk, pause) * 100).toFixed(1)} % changed)`);
+    // What the page tells the game: the focus lost, then the page hidden, each over the walk going on again (Escape, unless
+    // the case before failed to pause it).
+    let last = pause;
+    for (const [name, what, away, home] of [
+      ['blurred', 'the focus lost', () => document.activeElement.blur(), () => document.querySelector('canvas').focus()],
+      ['hidden', 'the page hidden', () => {
+        Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+        document.dispatchEvent(new Event('visibilitychange'));
+      }, () => {
+        delete document.hidden;
+        document.dispatchEvent(new Event('visibilitychange'));
+      }],
+    ]) {
+      if (litLike(last, pause, walk)) await press('Escape');
+      const going = await shot(`${name}-walk`, 1500);
+      check(litLike(going, walk, pause), `Escape goes on with the walk (light ${light(going).toFixed(1)})`);
+      await page.evaluate(away);
+      const gone = await shot(name, 1500);
+      check(litLike(gone, pause, walk), `${what} pauses the walk (light ${light(gone).toFixed(1)}: paused ${light(pause).toFixed(1)}, walking ${light(walk).toFixed(1)})`);
+      await page.evaluate(home);
+      const back = await shot(`${name}-back`, 800);
+      check(litLike(back, pause, walk), `and it is still paused when he comes back (light ${light(back).toFixed(1)})`);
+      last = back;
+    }
     check(errors.length === 0, `no page or console error${errors.length ? `:\n  ${errors.slice(0, 12).join('\n  ')}` : ''}`);
     check(failed.length === 0, `no failed request${failed.length ? `:\n  ${failed.join('\n  ')}` : ''}`);
     check(bad.length === 0, `no 404 nor HTML for a file${bad.length ? `:\n  ${bad.join('\n  ')}` : ''}`);
+    await cancelledTouch(browser);
     // Phase 17: the PWA and the import of the TS edition's saves (its settings, records and coins).
     await pwaAndImport(browser, false);
     console.log(`websmoke: screenshots in ${relative(ROOT, OUT)}/ (${Date.now() - t0} ms)`);

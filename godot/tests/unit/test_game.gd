@@ -148,6 +148,55 @@ func test_set_world_look_and_difficulty_are_saved() -> void:
 	_end(game)
 
 
+## Both focus notifications: the apps' (Android, a desktop) and the window's, the only one the web sends.
+func test_the_focus_lost_lets_go_of_the_keys_and_says_so() -> void:
+	for what: int in [Node.NOTIFICATION_APPLICATION_FOCUS_OUT, Node.NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
+		var game: Game = _begin()
+		var blurs: Array[int] = [0]
+		game.window_blur.connect(func() -> void: blurs[0] += 1)
+		var key: InputEventKey = InputEventKey.new()
+		key.physical_keycode = KEY_UP
+		key.pressed = true
+		game._input(key)
+		game.input.update(1.0 / 60.0)
+		check(game.input.move.y < 0.0, "%d: he walks" % what)
+		game.notification(what)
+		game.input.update(1.0 / 60.0)
+		check_bits(game.input.move.y, 0.0, "%d: the key is let go" % what)
+		check_eq(blurs[0], 1, "%d: the flow is told (it pauses)" % what)
+		_end(game)
+
+
+## A phone turned end for end: the camera hole on the other side, the window's size as it was.
+func test_the_safe_area_moved_lays_the_view_out_again_and_only_then() -> void:
+	var game: Game = _begin()
+	var events: Array[String] = []
+	var probe: Probe = Probe.new(events, "p", game.input)
+	game.scenes.push(probe)
+	events.clear()
+	game.follow_insets(Game.INSETS_EVERY)
+	check_eq(events, [] as Array[String], "the safe area as it was: nothing")
+	# From one look to the next: the clock starts again at each.
+	game._insets_clock = 0.0
+	for side: int in 4:
+		var v: Array[float] = [0.0, 0.0, 0.0, 0.0]
+		v[side] = 44.0
+		game._insets = Display.Insets.new(v[0], v[1], v[2], v[3])
+		events.clear()
+		var frames: int = 0
+		while events.is_empty() and frames < 120:
+			game.follow_insets(1.0 / 60.0)
+			frames += 1
+		check_eq(events, ["p resize 200x430"] as Array[String], "side %d moved: laid out again" % side)
+		check(frames >= 29 and frames <= 31, "side %d: within half a second, not at every frame (%d)" % [side, frames])
+	for k: int in 90:
+		game.follow_insets(1.0 / 60.0)
+	check_eq(events.size(), 1, "and once")
+	game.scenes.pop()
+	probe.root.free()
+	_end(game)
+
+
 func test_landscape_lays_the_view_out_again_when_it_changes() -> void:
 	var game: Game = _begin()
 	Game.window_override = Vector2i(860, 400)

@@ -7375,3 +7375,13 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
 - **Not changed**: a finger put down on RUN's or the shield's place while the card is up (they are hidden then) still has to be lifted and pressed again.
 - **Where**: `PointerDevice` (`PointerTrack.waits`, `resume_held`, `resume_buttons`), `TouchControls.set_enabled`.
 - **Tests**: `test_input.gd`, `test_touch_controls.gd`; and by made-up thumbs in four scenes (1.2, 3.2, 4.2, 5.1): no tile in any direction before, a walk after.
+
+## The web page tells the game what Godot does not (2026-12-28; found by the same check)
+
+- **The faults** (the web builds): "auto-pause on `visibilitychange` and window `blur`" (M3) had been lost with the Godot game, whose web layer passes on neither as the app's. With another window in front, the walk went on by itself, and a key held as it lost the focus stayed down. In a hidden tab the music played on, and the
+  walk went on at once on return. And a touch the browser takes away (a system gesture, an alert) reached the game as a finger that lifts: a tap on whatever was under it.
+- **What it does now**: the canvas losing the focus pauses, and lets go of every key and finger; the page hidden pauses and silences the music, as the apps do in the background; a cancelled touch picks nothing (that finger alone is let go of).
+- **And in the apps**: a phone turned end for end, sideways to the other sideways, moves the camera hole to the other side while the window's size stays, and no event says so: the view stayed laid out for the old side. The apps now look at the safe area twice a second and lay the view out again when it moved. (Android 15 and later, where
+  the window reaches under the hole, as read in Godot's Android layer; seen only with a made-up safe area.)
+- **Where**: `Game` (`_hear_page`, `follow_insets`, `_notification`).
+- **Tests**: `test_game.gd`; `test_input.gd` (the cancelled finger); the lost focus, the hidden page and the cancelled touch in `npm run smoke:greenzone` (Chromium), each red without its own part of the change. That the music stops was heard only by a meter on the page's sound, by hand. **Pending**: a phone's browser, and a phone with a camera hole (`docs/PHONE_TESTS.md`).

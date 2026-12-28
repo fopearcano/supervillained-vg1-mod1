@@ -23,6 +23,9 @@ signal visibility_changed(hidden: bool)
 ## draws. The window around the view (the page) is black: project.godot's default clear colour.
 const BACKGROUND: Color = Color(0x0c / 255.0, 0x3a / 255.0, 0x10 / 255.0)
 
+## How often the apps look whether the safe area moved (seconds; follow_insets).
+const INSETS_EVERY: float = 0.5
+
 ## The window size automation imposes (`--size=WxH`; headless Godot reports a 64 x 64 window and ignores
 ## `--resolution`), standing for the harness's fixed browser window; (0, 0): the platform's own.
 static var window_override: Vector2i = Vector2i.ZERO
@@ -55,6 +58,12 @@ var _background: ColorRect = ColorRect.new()
 ## OPTIONS > LANDSCAPE as the last settings change left it (the TS closure's `let landscape`; GDScript lambdas
 ## capture by value: godot/CLAUDE.md, rule 7).
 var _landscape_setting: bool = false
+## The safe area the view is laid out in (resize), and how long since it was last looked at (follow_insets).
+var _insets: Display.Insets = Display.Insets.new()
+var _insets_clock: float = 0.0
+## The page's listeners (_hear_page): a JavaScript callback lives as long as it is held.
+var _on_page_hidden: JavaScriptObject = null
+var _on_page_cancel: JavaScriptObject = null
 
 
 func _init() -> void:
@@ -105,7 +114,35 @@ func _ready() -> void:
 	# The view's texture exists once the SubViewport is in the tree.
 	present.texture = logical_view.get_texture()
 	get_tree().root.size_changed.connect(resize)
+	_hear_page()
 	resize()
+
+
+## The web page's own events that Godot's web layer does not pass on (4.8), or passes on as something else: the page
+## hidden or shown again (another tab, another app, a locked phone) goes down the tree as the apps' PAUSED and RESUMED,
+## so the walk pauses and the music stops; a touch the browser takes away (`touchcancel`: a system gesture, an alert)
+## reaches Godot as a finger that lifts, so it is let go of just before and no tap comes of it.
+func _hear_page() -> void:
+	if not OS.has_feature("web"):
+		return
+	var page: JavaScriptObject = JavaScriptBridge.get_interface("document")
+	_on_page_hidden = JavaScriptBridge.create_callback(_page_hidden)
+	page.addEventListener("visibilitychange", _on_page_hidden)
+	_on_page_cancel = JavaScriptBridge.create_callback(_page_cancel)
+	# In the capture phase: before the canvas's own listener, Godot's.
+	page.addEventListener("touchcancel", _on_page_cancel, true)
+
+
+func _page_hidden(_args: Array) -> void:
+	var hidden: bool = JavaScriptBridge.get_interface("document").hidden
+	get_tree().root.propagate_notification(NOTIFICATION_APPLICATION_PAUSED if hidden else NOTIFICATION_APPLICATION_RESUMED)
+
+
+func _page_cancel(args: Array) -> void:
+	var fingers: JavaScriptObject = (args[0] as JavaScriptObject).changedTouches
+	for k: int in int(fingers.length):
+		# Godot's `index` of a finger is the page's `identifier`.
+		input.cancel_touch(int(fingers.item(k).identifier), Time.get_ticks_usec() / 1e6)
 
 
 func _on_landscape_setting(st: Settings) -> void:
@@ -197,6 +234,7 @@ func resize() -> void:
 	var h: float = _window_height()
 	# Inside the safe area (notch, rounded corners, home indicator).
 	var ins: Display.Insets = Display.safe_area_insets()
+	_insets = ins
 	var v: Display.SvViewport = Display.compute_viewport(
 		maxf(1.0, w - ins.left - ins.right),
 		maxf(1.0, h - ins.top - ins.bottom),
@@ -246,6 +284,21 @@ func _window_height() -> float:
 
 func _process(delta: float) -> void:
 	loop.tick(delta)
+	if Native.is_native_app():
+		follow_insets(delta)
+
+
+## A phone turned end for end (sideways to the other sideways) moves the camera hole to the other side and the window's size
+## stays: no size_changed comes, nor Android's change of orientation. So the apps look at the safe area every INSETS_EVERY s,
+## and lay the view out again when it moved.
+func follow_insets(delta: float) -> void:
+	_insets_clock += delta
+	if _insets_clock < INSETS_EVERY:
+		return
+	_insets_clock = 0.0
+	var now: Display.Insets = Display.safe_area_insets()
+	if now.top != _insets.top or now.right != _insets.right or now.bottom != _insets.bottom or now.left != _insets.left:
+		resize()
 
 
 func _input(event: InputEvent) -> void:
@@ -256,8 +309,9 @@ func _notification(what: int) -> void:
 	match what:
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			back_requested.emit()
-		NOTIFICATION_APPLICATION_FOCUS_OUT:
-			# The TS Input listens to the window's 'blur': every key and pointer let go.
+		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+			# The TS Input listens to the window's 'blur': every key and pointer let go. (The web sends the window's alone; where
+			# both come, the second changes nothing.)
 			input.release_all()
 			window_blur.emit()
 		NOTIFICATION_APPLICATION_PAUSED:
