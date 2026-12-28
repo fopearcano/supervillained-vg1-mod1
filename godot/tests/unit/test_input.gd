@@ -633,6 +633,129 @@ func test_godot_a_finger_down_again_without_its_release_lets_go_of_the_old_press
 	check(not input.joystick.active, "lifted")
 	check_eq(_pairs(input.peek_taps()), [], "no tap made up on the way")
 
+## A thumb put down where the joystick is while a card, a line or a mini-game's end is up (the joystick off): it drives him
+## as soon as the controls are back, from where it went down. (A finger that went down there stayed a tap until it lifted:
+## he stood still however far it pushed.)
+func test_godot_a_thumb_put_down_while_a_card_is_up_drives_him_once_the_controls_are_back() -> void:
+	var input: SvInput = _keyboard_input()
+	input.joystick_zone = InputTypes.Zone.new(0.0, 0.0, 100.0, 400.0)
+	input.joystick_enabled = false
+	input.handle_event(_touch(0, true, 50.0, 300.0), 1.0)
+	check_eq(_pairs(input.peek_presses()), [[50.0, 300.0]], "a press all the same: the card may read it")
+	input.update(1.0 / 60.0)
+	check(not input.joystick.active and input.move.x == 0.0 and input.move.y == 0.0, "nothing while the card is up")
+	# The card goes; the thumb rests: no push yet, nor for a hair's drift inside the dead zone.
+	input.joystick_enabled = true
+	input.update(1.0 / 60.0)
+	var hair: float = Config.INPUT.JOYSTICK_DEADZONE * Config.INPUT.JOYSTICK_RADIUS - 0.5
+	input.handle_event(_drag(0, 50.0, 300.0 - hair), 1.4)
+	input.update(1.0 / 60.0)
+	check(not input.joystick.active and input.move.y == 0.0, "a thumb that rests takes nothing")
+	input.handle_event(_drag(0, 50.0, 278.0), 1.5)
+	input.update(1.0 / 60.0)
+	check(input.joystick.active, "the joystick is the thumb's")
+	check_bits(input.move.y, -1.0, "it drives him")
+	check_bits(input.joystick.base_y, 300.0, "from where it went down")
+	input.clear_pending()
+	input.handle_event(_touch(0, false, 50.0, 278.0), 1.6)
+	input.update(1.0 / 60.0)
+	check(not input.joystick.active and input.move.y == 0.0, "lifted: he stops")
+	check_eq(_pairs(input.peek_taps()), [], "and no tap comes of it")
+	# One that moved during the card pushes at once where it is, its base in reach (as a thumb dragged beyond the radius).
+	input.joystick_enabled = false
+	input.handle_event(_touch(0, true, 50.0, 300.0), 2.0)
+	input.handle_event(_drag(0, 50.0, 240.0), 2.1)
+	input.joystick_enabled = true
+	input.update(1.0 / 60.0)
+	check_bits(input.move.y, -1.0, "it pushes at once")
+	check_bits(input.joystick.base_y, 240.0 + Config.INPUT.JOYSTICK_RADIUS, "the base followed")
+	check_bits(input.joystick.knob_y, 240.0)
+
+## Upright the joystick's side reaches past the middle of the screen, where the other thumb taps the lines away: one that still
+## rests there as the card goes must not hold the joystick. The thumb that pushes has it, whether it came down after the card or
+## during it, before the resting one or after.
+func test_godot_a_finger_that_rests_when_a_card_goes_leaves_the_joystick_to_the_thumb_that_pushes() -> void:
+	for case: String in ["after the card", "during it, first", "during it, second"]:
+		var input: SvInput = _keyboard_input()
+		input.joystick_zone = InputTypes.Zone.new(0.0, 0.0, 124.0, 400.0)
+		input.joystick_enabled = false
+		if case == "during it, first":
+			input.handle_event(_touch(1, true, 40.0, 340.0), 0.9)
+		input.handle_event(_touch(0, true, 115.0, 330.0), 1.0)
+		if case == "during it, second":
+			input.handle_event(_touch(1, true, 40.0, 340.0), 1.1)
+		input.joystick_enabled = true
+		input.update(1.0 / 60.0)
+		if case == "after the card":
+			input.handle_event(_touch(1, true, 40.0, 340.0), 1.2)
+		input.handle_event(_drag(1, 40.0, 318.0), 1.3)
+		input.update(1.0 / 60.0)
+		check_bits(input.move.y, -1.0, "%s: the thumb that pushes drives him" % case)
+		# The resting one drifts, the other lifts: he stops, and does not walk after the drift.
+		input.handle_event(_drag(0, 115.0, 322.0), 1.4)
+		input.handle_event(_touch(1, false, 40.0, 318.0), 1.5)
+		input.update(1.0 / 60.0)
+		check(not input.joystick.active and input.move.x == 0.0 and input.move.y == 0.0, "%s: he stops" % case)
+		# And the next thumb finds the joystick free.
+		input.handle_event(_touch(1, true, 40.0, 340.0), 1.6)
+		input.handle_event(_drag(1, 62.0, 340.0), 1.7)
+		input.update(1.0 / 60.0)
+		check_bits(input.move.x, 1.0, "%s: and goes on with the next push" % case)
+
+## The web's cancelled touch (Game._page_cancel): that finger alone is let go of, and the lift that Godot sends after it is no
+## tap; the thumb on the joystick goes on.
+func test_godot_a_cancelled_touch_lets_go_of_that_finger_alone_and_makes_no_tap() -> void:
+	var input: SvInput = _keyboard_input()
+	input.joystick_zone = InputTypes.Zone.new(0.0, 0.0, 100.0, 400.0)
+	input.joystick_enabled = true
+	input.set_button("bark", "action", 150.0, 300.0, 15.0, true)
+	input.handle_event(_touch(0, true, 50.0, 300.0), 1.0)
+	input.handle_event(_drag(0, 50.0, 278.0), 1.1)
+	input.handle_event(_touch(1, true, 150.0, 300.0), 1.2)
+	input.handle_event(_touch(2, true, 150.0, 60.0), 1.3)
+	input.cancel_touch(1, 1.4)
+	input.cancel_touch(2, 1.4)
+	input.cancel_touch(7, 1.4)
+	check(not input.buttons["bark"].pressed, "the button let go of")
+	input.handle_event(_touch(1, false, 150.0, 300.0), 1.4)
+	input.handle_event(_touch(2, false, 150.0, 60.0), 1.4)
+	check_eq(_pairs(input.peek_taps()), [], "no tap")
+	input.update(1.0 / 60.0)
+	check_bits(input.move.y, -1.0, "the thumb still drives him")
+
+## Only that thumb: a finger outside the joystick's side, one that went down with the joystick on (the second beside the
+## thumb that drives), and one put down beside a thumb that kept the joystick through the card stay taps for good.
+func test_godot_no_other_finger_takes_the_joystick_when_a_card_goes() -> void:
+	var input: SvInput = _keyboard_input()
+	input.joystick_zone = InputTypes.Zone.new(0.0, 0.0, 100.0, 400.0)
+	input.joystick_enabled = false
+	input.handle_event(_touch(0, true, 150.0, 300.0), 1.0)
+	input.joystick_enabled = true
+	input.handle_event(_drag(0, 128.0, 300.0), 1.1)
+	input.update(1.0 / 60.0)
+	check(not input.joystick.active, "a finger that pushes on the other side")
+	input.handle_event(_touch(1, true, 50.0, 300.0), 2.0)
+	input.handle_event(_touch(2, true, 60.0, 200.0), 2.1)
+	input.handle_event(_touch(1, false, 50.0, 300.0), 2.2)
+	input.handle_event(_drag(2, 82.0, 200.0), 2.3)
+	input.update(1.0 / 60.0)
+	check(not input.joystick.active, "the second finger, pushing once the first lifts")
+	input.handle_event(_touch(2, false, 60.0, 200.0), 2.3)
+	# The thumb on the joystick through the card keeps it; the one put down beside it meanwhile never takes it.
+	input.handle_event(_touch(1, true, 50.0, 300.0), 3.0)
+	input.joystick_enabled = false
+	input.joystick.active = false
+	input.handle_event(_touch(2, true, 60.0, 200.0), 3.1)
+	input.joystick_enabled = true
+	input.update(1.0 / 60.0)
+	input.handle_event(_drag(2, 90.0, 200.0), 3.2)
+	input.handle_event(_drag(1, 50.0, 278.0), 3.2)
+	input.update(1.0 / 60.0)
+	check(input.move.x == 0.0 and input.move.y == -1.0, "the first thumb drives him")
+	input.handle_event(_touch(1, false, 50.0, 278.0), 3.3)
+	input.update(1.0 / 60.0)
+	check(not input.joystick.active, "lifted: nobody drives him")
+
 func _mouse(button: MouseButton, pressed: bool, x: float, y: float) -> InputEventMouseButton:
 	var e: InputEventMouseButton = InputEventMouseButton.new()
 	e.button_index = button

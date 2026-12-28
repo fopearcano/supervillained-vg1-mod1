@@ -216,6 +216,46 @@ func test_controls_changed_mid_walk_the_pause_menu_hold_brings_the_button_back_p
 	check_eq(_words(controls), ["BARK"])
 	_free_made()
 
+## Godot-only: RUN held (RUN: HOLD), or the round button (a shield up), through a card or a line: held again once the
+## controls are back, as the thumb on the joystick drives him again; nothing is triggered a second time.
+func test_godot_a_button_held_through_a_card_is_held_again_once_the_controls_are_back() -> void:
+	var s: Array = _story_controls(true, true, 3)
+	var input: SvInput = s[0]
+	var controls: TouchControls = s[1]
+	input.apply_controls(_switch_run_bark("hold"))
+	controls.update()
+	for id: String in ["run", "bark"]:
+		var b: InputTypes.VirtualButton = input.buttons[id]
+		input._pointer.on_pointer_down(3, "touch", b.x, b.y, 1.0)
+		check(b.pressed, "%s held" % id)
+		input.consume_any(["run", "action"])
+		controls.set_enabled(false)
+		check(not b.pressed, "%s: not while the card is up" % id)
+		controls.set_enabled(true)
+		check(b.pressed, "%s: held again" % id)
+		check(not input.consume_any(["run", "action"]), "%s: not a second press" % id)
+		check(input.run_held if id == "run" else input.action_held, "%s: he runs, or holds the shield" % id)
+		input._pointer.on_pointer_up(3, 1.5, false)
+		check(not b.pressed, "%s lifted" % id)
+		controls.set_enabled(false)
+		controls.set_enabled(true)
+		check(not b.pressed, "%s: lifted, not held by the next card's end" % id)
+		# Lifted while the card was up: not held.
+		input._pointer.on_pointer_down(3, "touch", b.x, b.y, 2.0)
+		controls.set_enabled(false)
+		input._pointer.on_pointer_up(3, 2.5, false)
+		controls.set_enabled(true)
+		check(not b.pressed, "%s: lifted during the card" % id)
+	# Taken away meanwhile (PUSH STICK chosen in the pause): not held.
+	var run: InputTypes.VirtualButton = input.buttons["run"]
+	input._pointer.on_pointer_down(3, "touch", run.x, run.y, 3.0)
+	controls.set_enabled(false)
+	input.apply_controls(_switch_run_bark("stick"))
+	controls.update()
+	controls.set_enabled(true)
+	check(not input.buttons["run"].pressed and not input.run_held, "no RUN button any more")
+	_free_made()
+
 func test_a_walking_pace_walk_keeps_run_hidden_in_every_mode_the_controls_off_take_it_away_too() -> void:
 	for run: String in ["stick", "hold", "toggle"]:
 		var w: Array = _story_controls(null, false)

@@ -7365,3 +7365,13 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
 - **Where**: `SvInput.handle_event`, `PointerDevice.on_pointer_down`. Only Android's layer was seen to send the event: the web's does not, iOS's was not looked at (the change covers it too).
 - **Tests**: `test_input.gd` (three: the joystick, a button and the bare screen, a finger down again without its release), and the smoke's `walk` group plays it in the fright, in both editions; all red without the change. The engine's side was read in Godot 4.8's own Android template (its Java and its native code), not on a phone.
 - **Pending**: the owner's phone (`docs/PHONE_TESTS.md`, "A resting thumb").
+
+## A thumb put down during a card drives him (2026-12-28; found by the check for other bugs the owner asked for)
+
+- **The fault**: a finger that goes down while the joystick is off (a card, a line, a mini-game's end) stayed a "tap" until it lifted. The left thumb resting on its side while the right one taps the lines away, or put back during a pickup's card, then moved nothing, however far it pushed, until it was
+  lifted and put down again: a short twin of the resting thumb's fault above. (A thumb that was on the joystick before the card goes on since "A thumb held through a card or a line drives him again".) The buttons had the gap that entry closed for the joystick: RUN (RUN: HOLD), or a shield held, through a card had to be pressed again.
+- **What it does now**: once the controls are back, a finger that went down on the joystick's side meanwhile takes the joystick as soon as it pushes, from the place where it went down. One that only rests takes nothing (upright that side reaches past the middle, where the other thumb taps the lines away): the thumb that pushes has the
+  joystick, whichever came first. A finger that never left RUN or the round button holds it again; nothing is triggered twice. In 7.6 a RUN still held after YOU RAN runs again at once, as a full push of the stick does.
+- **Not changed**: a finger put down on RUN's or the shield's place while the card is up (they are hidden then) still has to be lifted and pressed again.
+- **Where**: `PointerDevice` (`PointerTrack.waits`, `resume_held`, `resume_buttons`), `TouchControls.set_enabled`.
+- **Tests**: `test_input.gd`, `test_touch_controls.gd`; and by made-up thumbs in four scenes (1.2, 3.2, 4.2, 5.1): no tile in any direction before, a walk after.

@@ -268,6 +268,10 @@ func set_button(id: String, action: String, x: float, y: float, r: float, enable
 	var old: InputTypes.VirtualButton = buttons.get(id)
 	buttons[id] = InputTypes.VirtualButton.new(id, action, x, y, r, enabled, old.pressed if old != null else false)
 
+## The controls are back after a cut-in: the buttons a finger never left are held again (TouchControls.set_enabled).
+func resume_buttons() -> void:
+	_pointer.resume_buttons()
+
 func is_key_down(code: String) -> bool:
 	return _keyboard.keys.has(code)
 
@@ -284,6 +288,11 @@ const _MOUSE_BITS: Dictionary[int, int] = {
 	MOUSE_BUTTON_RIGHT: MOUSE_BUTTON_MASK_RIGHT,
 	MOUSE_BUTTON_MIDDLE: MOUSE_BUTTON_MASK_MIDDLE,
 }
+
+## A finger the system took away (the web's `touchcancel`, which Godot passes on as a finger that lifts): let go of as a
+## cancelled one, before that lift comes and makes a tap of it. `now` as handle_event's.
+func cancel_touch(index: int, now: float) -> void:
+	_pointer.on_pointer_up(index, now, true)
 
 ## One Godot input event to the devices, `now` its time in seconds (the TS event's timeStamp / 1000; Game passes
 ## Time.get_ticks_usec() / 1e6):

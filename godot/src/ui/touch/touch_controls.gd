@@ -215,7 +215,9 @@ func set_enabled(on: bool) -> void:
 			b.pressed = false
 	_sv_input.joystick_enabled = on
 	_sv_input.gestures_enabled = on
-	if not on:
+	if on:
+		_sv_input.resume_buttons()
+	else:
 		_sv_input.clear_run_latch()
 	_switch_btn.visible = _switch_shown
 

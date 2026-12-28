@@ -36,6 +36,9 @@ class PointerTrack extends RefCounted:
 	var start_at: float
 	## A gesture pointer that already fired (a swipe, or the second tap of a double tap).
 	var fired: bool
+	## Godot-only: a "tap" pointer that went down where the joystick is while the joystick was off (a card, a line, a
+	## mini-game's end): once the controls are back it takes the joystick as soon as it pushes (resume_held).
+	var waits: bool = false
 
 	func _init(p_kind: String, p_button_id: String, p_start_x: float, p_start_y: float, p_x: float, p_y: float,
 			p_start_at: float, p_fired: bool = false) -> void:
@@ -103,15 +106,10 @@ func on_pointer_down(id: int, pointer_type: String, cx: float, cy: float, at: fl
 		_pointers[id] = PointerTrack.new("gesture", "", p.x, p.y, p.x, p.y, at, second)
 		return
 	var z: InputTypes.Zone = _host.joystick_zone
-	if (
-		_host.joystick_enabled and
-		_joystick_pointer == null and
-		p.x >= z.x and
-		p.x <= z.x + z.w and
-		p.y >= z.y and
-		p.y <= z.y + z.h
-	):
+	var on_stick: bool = p.x >= z.x and p.x <= z.x + z.w and p.y >= z.y and p.y <= z.y + z.h
+	if _host.joystick_enabled and _joystick_pointer == null and on_stick:
 		_joystick_pointer = id
+		_nobody_waits()
 		var j: InputTypes.JoystickState = _host.joystick
 		j.active = true
 		j.base_x = p.x
@@ -120,7 +118,9 @@ func on_pointer_down(id: int, pointer_type: String, cx: float, cy: float, at: fl
 		j.knob_y = p.y
 		_pointers[id] = PointerTrack.new("joystick", "", p.x, p.y, p.x, p.y, at)
 		return
-	_pointers[id] = PointerTrack.new("tap", "", p.x, p.y, p.x, p.y, at)
+	var tap: PointerTrack = PointerTrack.new("tap", "", p.x, p.y, p.x, p.y, at)
+	tap.waits = on_stick and not _host.joystick_enabled
+	_pointers[id] = tap
 	_host.push_press(p.x, p.y)
 
 func on_pointer_move(id: int, cx: float, cy: float, at: float) -> void:
@@ -139,17 +139,21 @@ func on_pointer_move(id: int, cx: float, cy: float, at: float) -> void:
 			_host.fire_gesture(swipe, t.start_x, t.start_y)
 		return
 	if t.kind == "joystick":
-		var j: InputTypes.JoystickState = _host.joystick
-		j.knob_x = p.x
-		j.knob_y = p.y
-		# The base follows the thumb when dragged beyond the radius.
-		var dx: float = j.knob_x - j.base_x
-		var dy: float = j.knob_y - j.base_y
-		var length: float = JsMath.hypot(dx, dy)  # `len` in the TS: a GDScript global
-		var R: float = Config.INPUT.JOYSTICK_RADIUS
-		if length > R:
-			j.base_x = j.knob_x - (dx / length) * R
-			j.base_y = j.knob_y - (dy / length) * R
+		_push_to(p.x, p.y)
+
+## The joystick's knob under the thumb.
+func _push_to(x: float, y: float) -> void:
+	var j: InputTypes.JoystickState = _host.joystick
+	j.knob_x = x
+	j.knob_y = y
+	# The base follows the thumb when dragged beyond the radius.
+	var dx: float = j.knob_x - j.base_x
+	var dy: float = j.knob_y - j.base_y
+	var length: float = JsMath.hypot(dx, dy)  # `len` in the TS: a GDScript global
+	var R: float = Config.INPUT.JOYSTICK_RADIUS
+	if length > R:
+		j.base_x = j.knob_x - (dx / length) * R
+		j.base_y = j.knob_y - (dy / length) * R
 
 func on_pointer_up(id: int, at: float, cancelled: bool) -> void:
 	var t: PointerTrack = _pointers.get(id)
@@ -176,9 +180,41 @@ func on_pointer_up(id: int, at: float, cancelled: bool) -> void:
 ## A thumb still held on the joystick after the joystick was switched off (a card or a line cut
 ## in, then the walk handed the controls back): it drives again at once. The base and the knob
 ## kept following the thumb meanwhile (on_pointer_move), so the push carries on where it is.
+## Godot-only: so does a thumb that went down there meanwhile (`waits`), from the place where it went down, as soon as it
+## pushes past the dead zone: the TS left it a tap until it lifted, and he stood still however far it pushed. (One that only
+## rests takes nothing: upright the joystick's side reaches past the middle, where the other thumb taps the lines away, and
+## the thumb that comes down to walk must find the joystick free.)
 func resume_held() -> void:
-	if _joystick_pointer != null and _host.joystick_enabled and not _host.joystick.active:
+	if not _host.joystick_enabled:
+		return
+	for id: int in _pointers:
+		var t: PointerTrack = _pointers[id]
+		var pushed: float = JsMath.hypot(t.x - t.start_x, t.y - t.start_y) / Config.INPUT.JOYSTICK_RADIUS
+		if _joystick_pointer == null and t.waits and pushed >= Config.INPUT.JOYSTICK_DEADZONE:
+			t.kind = "joystick"
+			_joystick_pointer = id
+			var j: InputTypes.JoystickState = _host.joystick
+			j.base_x = t.start_x
+			j.base_y = t.start_y
+			_push_to(t.x, t.y)
+	if _joystick_pointer != null:
+		_nobody_waits()
 		_host.joystick.active = true
+
+## A thumb has the joystick: the fingers that rested on its side stay taps until they lift.
+func _nobody_waits() -> void:
+	for t: PointerTrack in _pointers.values():
+		t.waits = false
+
+## Godot-only: the twin of resume_held for the buttons: a finger still held on RUN (RUN: HOLD) or on the round button (a
+## shield up) when the controls went off holds it again once they are back. Nothing is triggered again.
+func resume_buttons() -> void:
+	for t: PointerTrack in _pointers.values():
+		if t.kind != "button":
+			continue
+		var b: InputTypes.VirtualButton = _host.buttons.get(t.button_id)
+		if b != null and b.enabled:
+			b.pressed = true
 
 ## Every pointer lifted (the window lost the focus): the joystick off, no button pressed.
 func release() -> void:
