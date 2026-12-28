@@ -566,6 +566,7 @@ static func script_2_3() -> Array[Step]:
 		Helpers.follow_leader({
 			"objective": "FOLLOW PIERRE TO VENICE.",
 			"leader": "pierre",
+			"waits": "PIERRE WAITS",
 			"path": ["7", "8", "9"],
 			"speed": 1.6,
 			"onReach": func(ctx: StoryScene, k: int) -> void:

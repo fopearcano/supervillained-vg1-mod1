@@ -7410,3 +7410,14 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
 - **What it does now**: every card shows, in any order (`Ch4.hold_last_card`, as in the other levels). Each of the three scenes is one card longer. No word, number or effect changes.
 - **Tests**: `test_vow_and_armour.gd`, `test_venice_debt.gd`, `test_homecoming.gd` (each thing last). Recorded again: `npm run record-chapters` (`skeleton/2.3.json`, `skeleton/3.1.json`; `literals/ch2.json`, `ch3.json` and `ch8.json`, line numbers only); `test_ch8_hooks.gd` names the walk's new note (`ADDED_DATA`); the
   playtests and their saves (`docs/baselines/README.md`).
+
+## The arrow back to who leads (2026-12-28; the owner asked: "add the arrow for follow scenes like in 6.3")
+
+- **Why**: in 1.2, 2.3, 3.1, 3.4, 5.2 and 7.2 he follows someone who waits when he is left 3.2 tiles behind, for as long as it takes; once out of sight nothing said where he stood (in 3.1 the quay runs 60 tiles the other way). 6.3 has its arrow, PIERRE WAITS, since it was reworked.
+- **What it does now**: when the leader has stood waiting for 0.6 s and cannot be seen, he is pointed at. Off the view, by the walks' yellow arrow at its edge with his name beside it; behind a house or a tree, by his name alone over the place (in 3.1 Pierre walks behind the houses for about a third of his way). In plain sight nothing is
+  drawn, so no name lies over him: the difference from 6.3, which names Pierre wherever he stands and is left as it was. Back within 3.2 tiles it goes at once. Who waits, when and how far is unchanged, and the autopilot does not read it.
+- **New words**: YOUR FATHER WAITS (1.2), PIERRE WAITS (2.3, 3.1; 6.3's), THE SELLER WAITS (3.4), THE CLOTH WAITS (5.2), THE DOGE WAITS (7.2).
+- **Tried first**: his name over him in plain sight too, as in 6.3: it covered the Professor's coat, the dogs' faces and the axe-men's rings in 7.2, and stood under [A BOLT OF RED CLOTH] in 5.2.
+- **Where**: `Helpers.follow_leader`'s option `waits` and `_waiting_pointer`, `STORY.LEAD.NAMED_AFTER`, a pointer's `quiet` in `WalkStep`.
+- **Tests**: `test_follow_leader.gd` (the moment, off the view, in plain sight upright and sideways, behind a house, a scene's own pointer first, every follow walk of the chapters names its leader, every name fits), mutation-checked (11 changes, all caught). New screenshots: the scenario `follow` (`c*-follow*`, upright and sideways). Recorded again:
+  `npm run record-config`, `npm run record-chapters` (`skeleton/{1.2,2.3,3.1,3.4,5.2,7.2}.json`, `literals/ch{1,2,3,5,7}.json`).

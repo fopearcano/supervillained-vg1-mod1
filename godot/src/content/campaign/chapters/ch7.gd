@@ -649,6 +649,7 @@ static func script_7_2() -> Array[Step]:
 		Helpers.follow_leader({
 			"objective": "FOLLOW THE DOGE'S BANNER ASHORE.",
 			"leader": "doge",
+			"waits": "THE DOGE WAITS",
 			"path": ["3", SvProjection.Vec2.new(8.5, 12.5), "1"],
 			"speed": 1.9,
 			"treatArcs": Ch7.RETURN_ARCS,

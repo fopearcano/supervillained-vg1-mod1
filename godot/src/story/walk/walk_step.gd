@@ -882,7 +882,9 @@ func _draw_goal(ctx: StoryScene) -> void:
 		elif own != null and own.has("reach") and t == own["at"]:
 			r.draw_reach(s, own["reach"], own["open"])
 		# Edge arrow when the target is off-screen or behind a band; its name.
-		var near: bool = JsMath.hypot(t.x - p.gx, t.y - p.gy) < Config.STORY.GOAL_POINTER.CAPTION_NEAR
+		# (`quiet`: a scene's own target that is seen well enough without its name.)
+		var near: bool = (JsMath.hypot(t.x - p.gx, t.y - p.gy) < Config.STORY.GOAL_POINTER.CAPTION_NEAR
+			or (own != null and _truthy(own.get("quiet"))))
 		# Where the target is shown: lower in the curved world (no change while flat).
 		var shown: SvProjection.Vec2 = SvProjection.Vec2.new(s.x, s.y + ctx.world.curve.drop_at(s.x, s.y))
 		_arrow.point_at(shown, ctx.world.camera, ctx.w, ctx.h, slit, near,

@@ -22,6 +22,9 @@ extends TestCase
 ## - the plan's rule elsewhere (the city): checkpoints off a wall's edge (room), out of hiding behind the houses and
 ##   clear of a guard's figure, each part of the rule shown to matter (the TS's rule written out here, each part
 ##   switchable off), a sighted leader no guard of his own way; the pilot's hint (a step behind him, held within 1.6);
+## - `waits` (2026-12-28): the leader who waits out of sight is pointed at after LEAD.NAMED_AFTER s, by the arrow and his name off
+##   the view and by his name alone behind a house; never in plain sight, never beside the dog; every follow walk of the chapters
+##   names its leader, and every name fits the arrow's caption;
 ## - lullWalk: its one draw at build time (the first phase), the noise said at the source every LULL.PHRASE_EVERY in
 ##   its colour and in turn, the HUD's mode (NOISE, then A LULL: NOW!) and objective, a bark too far (WOOF?, TOO FAR),
 ##   one under the noise (LOST UNDER THE NOISE), a good one in a lull (onGood with the count), a second in the same
@@ -331,6 +334,146 @@ func test_an_unplanned_follow_waits_for_him_reaches_each_point_once_and_ends_wit
 	scene.remove_actor("prof")
 	check(pilot.call(scene, walk.w, Autopilot.new()) == null, "no leader: no hint")
 	_end(r)
+
+
+## What the walk's pointer draws now: [an arrow at the view's edge, the name shown ("" for none)].
+static func _pointed(scene: StoryScene) -> Array:
+	var arrow: OffscreenArrow = _walk(scene)._arrow
+	var words: String = ""
+	if arrow._caption != null and arrow._caption.visible:
+		for span: Variant in arrow._caption.content:
+			words += str((span as Dictionary)["text"])
+	return [arrow._g.instructions.size() > 0, words]
+
+
+## Steps with the dog kept at (x, y) until the pointer shows (at most `limit`): how many steps it took, -1 for never.
+func _until_pointed(r: Run, x: float, y: float, limit: int) -> int:
+	for k: int in limit:
+		if _pointed(r.scene) != [false, ""]:
+			return k
+		r.scene.player.set_grid_position(x, y)
+		_step(r)
+	return -1
+
+
+## The follow of 1.2 with its name, the walk begun and the leader on his way: [the scene, the leader].
+func _named_follow(r: Run, more: Dictionary = {}) -> Array:
+	var o: Dictionary = {"objective": "FOLLOW YOUR FATHER.", "leader": "prof", "path": ["3", "7"], "speed": 1.4,
+		"waits": "YOUR FATHER WAITS"}.merged(more, true)
+	var steps: Array = [S.call_fn(_study_stage), Helpers.follow_leader(o)]
+	var scene: LogScene = _scene_of(r, 1, func() -> Array: return steps)
+	scene.enter()
+	for k: int in 3:
+		_step(r)
+	return [scene, scene.actor("prof")]
+
+
+func test_a_leader_who_waits_off_the_view_gets_the_arrow_and_his_name_after_a_moment() -> void:
+	var moment: float = LEAD.NAMED_AFTER * 60.0
+	var r: Run = _begin()
+	var f: Array = _named_follow(r)
+	var scene: LogScene = f[0]
+	var a: Actor = f[1]
+	check_eq(_pointed(scene), [false, ""], "beside him: nothing")
+	var n: int = _until_pointed(r, 2.5, 12.5, 200)
+	check(absf(n - moment) <= 2.0, "left behind: after %.1f s (%d steps)" % [LEAD.NAMED_AFTER, n])
+	check_eq(_pointed(scene), [true, "YOUR FATHER WAITS"], "the arrow and his name")
+	var own: Dictionary = (_walk(scene)._def["pointer"] as Callable).call(scene, _walk(scene).w)
+	_check_at(own["at"], a.gx, a.gy, "it points at him")
+	# Back within his patience: gone at once; and a moment again at the next time.
+	scene.player.set_grid_position(a.gx, a.gy + LEAD.WAIT_DISTANCE - 0.1)
+	_step(r)
+	check_eq(_pointed(scene), [false, ""], "with him again: nothing")
+	for k: int in 3:
+		n = _until_pointed(r, 2.5, 12.5, int(moment) - 6)
+		check_eq(n, -1, "left for less than that: nothing (%d)" % k)
+		scene.player.set_grid_position(a.gx, a.gy + 1.0)
+		_step(r)
+	n = _until_pointed(r, 2.5, 12.5, 200)
+	check(absf(n - moment) <= 2.0, "left behind once more: the moment again (%d steps)" % n)
+	scene.remove_actor("prof")
+	check_eq((_walk(scene)._def["pointer"] as Callable).call(scene, _walk(scene).w), null, "no leader: no pointer")
+	_end(r)
+
+
+func test_a_leader_who_waits_in_plain_sight_is_not_named() -> void:
+	for view: Array in [[216.0, 400.0], [480.0, 216.0]]:
+		var r: Run = _begin()
+		var f: Array = _named_follow(r)
+		var scene: LogScene = f[0]
+		var a: Actor = f[1]
+		scene.resize(view[0], view[1])
+		# On the open floor, 4 tiles from him along the screen's width.
+		var x: float = a.gx - 2.83
+		var y: float = a.gy + 2.83
+		check(scene.world.map.is_walkable(floori(x), floori(y)), "a free tile")
+		check_eq(_until_pointed(r, x, y, 150), -1, "%.0f x %.0f: he waits in the view, nothing over him" % view)
+		check_eq(a.behavior, {"kind": "idle", "face": "player"}, "and he does wait")
+		_end(r)
+
+
+## 3.1's Venice: he stands in the calle, a house in front of him.
+func test_a_leader_who_waits_behind_a_house_has_his_name_over_it() -> void:
+	var r: Run = _begin()
+	var stage: Callable = func(ctx: StoryScene) -> void:
+		ctx.set_stage("venice", {"at": "S"})
+		ctx.add_actor("sbrim", "sbrimbrulonKnight", _v(10.7, 18.2), {"kind": "idle", "face": "player"})
+	var steps: Array = [S.call_fn(stage), Helpers.follow_leader({"objective": "FOLLOW PIERRE.", "leader": "sbrim", "path": ["7"],
+		"waits": "PIERRE WAITS"})]
+	var scene: LogScene = _scene_of(r, 3, func() -> Array: return steps)
+	scene.enter()
+	scene.player.set_grid_position(10.5, 14.2)
+	_step(r)
+	var a: Actor = scene.actor("sbrim")
+	check(scene.world.hides_spot(a.gx, a.gy, a.cull_box, [a] as Array[Entity]), "a house hides him there")
+	check(_until_pointed(r, 10.5, 14.2, 200) > 0, "he is named")
+	check_eq(_pointed(scene), [false, "PIERRE WAITS"], "his name alone, no arrow: the place is in the view")
+	# Standing in the open campo instead, by the well: nothing.
+	a.set_grid_position(10.5, 14.2)
+	check(not scene.world.hides_spot(a.gx, a.gy, a.cull_box, [a] as Array[Entity]), "in the open")
+	for k: int in 90:
+		a.set_grid_position(10.5, 14.2)
+		scene.player.set_grid_position(10.7, 18.2)
+		_step(r)
+	check_eq(_pointed(scene), [false, ""], "looked at again where he stands now")
+	_end(r)
+
+
+## 6.3's own pointer (Pierre's men, and PIERRE WAITS wherever he is) comes instead of it.
+func test_a_scenes_own_pointer_comes_before_the_leaders_name() -> void:
+	var r: Run = _begin()
+	var f: Array = _named_follow(r, {"pointer": func(_ctx: StoryScene, _w: WalkStep.WalkState) -> Variant:
+		return {"at": _v(2.5, 2.5), "label": "THE SCENE'S"}})
+	for k: int in 90:
+		(f[0] as LogScene).player.set_grid_position(2.5, 12.5)
+		_step(r)
+	check_eq(_pointed(f[0])[1], "THE SCENE'S")
+	_end(r)
+
+
+## Every walk behind a leader says how he is named (or points by itself), and every name fits the caption in two lines.
+func test_every_follow_walk_of_the_chapters_names_its_leader() -> void:
+	var names: Array[String] = []
+	var walks: int = 0
+	for k: int in range(1, 9):
+		var src: String = FileAccess.get_file_as_string("res://src/content/campaign/chapters/ch%d.gd" % k)
+		var parts: PackedStringArray = src.split("Helpers.follow_leader({")
+		for i: int in range(1, parts.size()):
+			walks += 1
+			var def: String = parts[i].get_slice("\n\t\t})", 0)
+			var at: int = def.find("\"waits\": \"")
+			check(at >= 0 or def.contains("\"pointer\": "), "ch%d.gd: a follow walk with no name: %s" % [k, def.left(80)])
+			if at >= 0:
+				names.append(def.substr(at + 10).get_slice("\"", 0))
+	check_eq(walks, 7, "1.2, 2.3, 3.1, 3.4, 5.2, 6.3 and 7.2")
+	check_eq(names, ["YOUR FATHER WAITS", "PIERRE WAITS", "PIERRE WAITS", "THE SELLER WAITS", "THE CLOTH WAITS", "THE DOGE WAITS"]
+		as Array[String])
+	var arrow: OffscreenArrow = OffscreenArrow.new()
+	for words: String in names:
+		arrow.set_caption(words)
+		check(arrow._caption.text_width <= Config.STORY.GOAL_POINTER.CAPTION_MAX_W and arrow._caption.text_height <= 20.0,
+			"%s: %.0f x %.0f" % [words, arrow._caption.text_width, arrow._caption.text_height])
+	arrow.free()
 
 
 func test_caught_and_sent_back_the_leader_goes_home_and_sets_off_again_from_the_first_point() -> void:

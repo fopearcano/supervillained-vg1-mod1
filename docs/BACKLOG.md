@@ -125,12 +125,6 @@ the spot against walls, the facing flicker, the sideways view.
    camera sway. Move each into `godot/src/config/config.gd` when it is next tuned (then `npm run record-config`:
    the config lock's golden, named in the commit and in `DECISIONS.md`).
 
-- **The walks behind a leader show no way back to him** (2026-12-28; the owner's call, a new thing on the screen): in 1.2, 2.3, 3.1,
-  3.4, 5.2 and 7.2 he waits when he is left 3.2 tiles behind, for as long as it takes, and once he is out of the view nothing says
-  where he is (in 3.1 the quay runs 60 tiles the other way). Going back always works. 6.3 has an arrow, PIERRE WAITS
-  (`stragglers.gd`); the same could show in the others only while he waits. `Helpers.follow_leader`,
-  `godot/src/content/campaign/chapters/helpers.gd`.
-
 ## 2. Remaining structural problems
 
 None blocks work; fix each when the code around it is next changed.

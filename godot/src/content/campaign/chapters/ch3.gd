@@ -211,6 +211,7 @@ static func script_3_1() -> Array[Step]:
 			"objective": "FOLLOW PIERRE.",
 			"treatArcs": Ch3.QUAY_ARCS,
 			"leader": "sbrim",
+			"waits": "PIERRE WAITS",
 			# Inland from the squero: Campo Bragora, the calle to San Zaccaria, the canons' yard behind
 			# the church, the Piazza, the Piazzetta, then the Molo ('7'), where the fleet is moored.
 			"path": Ch3.VENICE_PLACES["LEAD"] + ["7"],
@@ -446,6 +447,7 @@ static func script_3_4() -> Array[Step]:
 			# for the guard's back (SV-Bowl prompt 04).
 			"treatClear": {"at": Ch3._along(Ch3._points([[60.5, 31.5], [57.5, 28.5], [38.5, 28.5], [38.5, 22.5], [35.0, 22.0], [51.5, 30.5], [51.5, 32.5]]), 2.5), "radius": 2.0},
 			"leader": "seller",
+			"waits": "THE SELLER WAITS",
 			# From the market up the camp's road, across the guard's beat, to the council awning. He
 			# knows the guard's beat: he waits on the road for him to turn his back, then crosses
 			# (`waitForGuards`). Seen, Zampano goes back to the last checkpoint the seller passed,

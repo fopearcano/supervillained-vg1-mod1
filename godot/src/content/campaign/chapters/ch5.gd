@@ -232,6 +232,7 @@ static func script_5_2() -> Array[Step]:
 		Helpers.follow_leader({
 			"objective": "FOLLOW THE RED CLOTH FROM THE HOUSE TO THE COMMON PILE.",
 			"leader": "porter",
+			"waits": "THE CLOTH WAITS",
 			"path": ["4", "6"],
 			"speed": 1.6,
 			"onUpdate": func(ctx: StoryScene, _w: WalkStep.WalkState, dt: float) -> void:

@@ -93,6 +93,9 @@ strangled January 1204) and Alexios V Mourtzouphlos (who takes the throne in 120
   fight again. Fights: Jack's lads and Pierre's squires (2.3), the Zara brawl, where a sword blow
   on a Christian costs Grace (5.3), the stand by the Doge's banner (7.2). The assault on the
   emperor's army (7.3) stays without a blow, and the breach (7.7) stays Aleaume's deed.
+- **Who leads waits**: where he follows someone (1.2, 2.3, 3.1, 3.4, 5.2, 6.3, 7.2), the leader stands and
+  waits when he is left behind, and is pointed at while he cannot be seen: YOUR FATHER WAITS, PIERRE
+  WAITS, THE SELLER WAITS, THE CLOTH WAITS, THE DOGE WAITS (`Helpers.follow_leader`).
 - **Jack cuts across** (adaptation; the owner's decision): in the dream errands where he is a foe
   (2.3 farms, 4.1 quays, 4.3 deck to deck, 5.3 Zara streets, 6.3 Corfu, 7.9 burned quarter) Jack
   does not only close in and swing. A few tiles off he stops, shouts ("NOT THIS WAY, SIGNOR!", as at

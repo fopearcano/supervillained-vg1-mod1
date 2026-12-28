@@ -89,6 +89,11 @@ class FollowState extends RefCounted:
 	var gate_wait: float = -1
 	## Waypoints the leader has reached, the one he stands at included (its checkpoint passed, announced).
 	var reached: int = 0
+	## `waits`: the scene's time when the dog was left behind (INF: he is with him), and whether the leader is hidden where he
+	## was last looked at.
+	var left_at: float = INF
+	var looked: SvProjection.Vec2 = null
+	var hidden: bool = false
 
 	func _init(p_o: Dictionary) -> void:
 		o = p_o
@@ -102,7 +107,9 @@ class FollowState extends RefCounted:
 ## checkpoint he passed. With `waitForGuards` he waits for a guard to turn his back before crossing his beat.
 ## (`o`: {objective, leader, path, speed?, onReach?: (ctx, index) -> void, action?, onAction?, pickups?, onUpdate?,
 ## caught?, caughtText?, noRun?, checkpoints?, waitForGuards?}; and, for 6.3's men: `stays` (ctx) -> bool, the leader stands
-## while it says so (no end of the walk either); `pilot` (ctx, p), a hint that comes before following him; `pointer`.)
+## while it says so (no end of the walk either); `pilot` (ctx, p), a hint that comes before following him; `pointer`.
+## `waits`: the words that name him while he waits out of sight, PIERRE WAITS (`_waiting_pointer`); a `pointer` of the scene's
+## own comes instead.)
 static func follow_leader(o: Dictionary) -> Step:
 	if S.is_recording():
 		S.note("followLeader", [o])
@@ -139,7 +146,31 @@ static func follow_leader(o: Dictionary) -> Step:
 	for k: String in ["treatArcs", "treatClear", "pointer"]:
 		if o.has(k):
 			walk[k] = o[k]
+	if o.has("waits") and not o.has("pointer"):
+		walk["pointer"] = func(ctx: StoryScene, _w: WalkStep.WalkState) -> Variant: return Helpers._waiting_pointer(st, ctx)
 	return S.walk(walk)
+
+
+## The walk's pointer to the leader once he has stood waiting for NAMED_AFTER s (the dog further behind than WAIT_DISTANCE):
+## the arrow and his name while he is off the view, his name alone over the place where a house or a tree hides him; in
+## plain sight nothing (`quiet`). null while the dog is with him.
+static func _waiting_pointer(st: FollowState, ctx: StoryScene) -> Variant:
+	const L := Config.STORY.LEAD
+	var a: Actor = ctx.actors.get(str(st.o["leader"]))
+	if a == null or JsMath.hypot(a.gx - ctx.player.gx, a.gy - ctx.player.gy) <= L.WAIT_DISTANCE:
+		st.left_at = INF
+		return null
+	st.left_at = JsMath.min(st.left_at, ctx.time)
+	if ctx.time - st.left_at < L.NAMED_AFTER:
+		return null
+	# Looked at once for each place he stands at (every tall thing of the stage is asked); the people move on.
+	if st.looked == null or st.looked.x != a.gx or st.looked.y != a.gy:
+		st.looked = SvProjection.Vec2.new(a.gx, a.gy)
+		var people: Array[Entity] = []
+		for e: Actor in ctx.actors.values():
+			people.append(e)
+		st.hidden = ctx.world.hides_spot(a.gx, a.gy, a.cull_box, people)
+	return {"at": SvProjection.Vec2.new(a.gx, a.gy), "label": st.o["waits"], "quiet": not st.hidden}
 
 
 static func _follow_plan(st: FollowState, ctx: StoryScene, a: Actor) -> Array[Follow.FollowWaypoint]:
