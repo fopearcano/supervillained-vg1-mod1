@@ -15,7 +15,8 @@ extends TestCase
 ## the sum of their keys, the arrow's caption, place and Graphics, the cones' and markers' Graphics, the forage's debug
 ## state, the metrics, his state / noRun / the action mode, the actors), the continuous values within 1e-6 (his place,
 ## w.time, w.nerve, w.thirst and his speedMul, the visor, the camera's place and shake, each actor's place and alert,
-## the mirage, each arrow's points summed; measured with EPS 0, every run comes out bit for bit). The runs
+## the mirage, each arrow's points summed; measured with EPS 0, every run comes out bit for bit). The arrow is the TsArrow:
+## the game's own stands elsewhere since 2026-12-28 (test_goal_pointer.gd). The runs
 ## (walk_step/run_*):
 ## - bucket: 1.1's walk on the neighborhood (a goal with the ivy landmark the walk itself places, noRun, the bucket's
 ##   onAction and onUpdate, the visor), still at first, treats eaten on the way (the digestion's warning, the hiding
@@ -373,7 +374,10 @@ static func _build(spec: Array, walks: Array) -> Step:
 			var v: float = a[0]
 			return S.call_fn(func(ctx: StoryScene) -> void: ctx.visor = v)
 		"walk":
-			var s: Step = S.walk(_walk_def(a[0]))
+			var s: WalkStep = S.walk(_walk_def(a[0]))
+			# Its arrow where the TS put it, so that every field of the run is still the TS's.
+			s._arrow.free()
+			s._arrow = TsArrow.new()
 			walks.append(s)
 			return s
 	push_error("no step %s" % str(spec[0]))

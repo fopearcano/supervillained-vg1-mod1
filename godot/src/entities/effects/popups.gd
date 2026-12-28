@@ -236,10 +236,9 @@ func update(dt: float) -> void:
 			p.sx = px
 			p.sy = py
 		elif p.keep and r != null:
-			# Origin is bottom-centre: keep the whole box between the sides and below the top.
-			var half: float = p.width() / 2
-			px = r.x + r.w / 2 if half * 2 >= r.w else JsMath.min(JsMath.max(px, r.x + half), r.x + r.w - half)
-			py = JsMath.max(py, r.y + p.height())
+			var at: SvProjection.Vec2 = Popups._inside(p, r, px, py)
+			px = at.x
+			py = at.y
 		p.obj.position = Vector2(JsMath.round(px), JsMath.round(py))
 		if p.pop:
 			# Pop-in with overshoot, settling on an integer scale.
@@ -261,6 +260,20 @@ func update(dt: float) -> void:
 			_place_kept(keep_in, both)
 		else:
 			_place_kept(keep_in, clear_list)
+
+## A kept popup at (px, py), its origin its bottom-centre: the whole box between the sides of `r` and below its top.
+static func _inside(p: PopupEntry, r: Depth.Rect, px: float, py: float) -> SvProjection.Vec2:
+	var half: float = p.width() / 2
+	return SvProjection.Vec2.new(r.x + r.w / 2 if half * 2 >= r.w else JsMath.min(JsMath.max(px, r.x + half), r.x + r.w - half),
+		JsMath.max(py, r.y + p.height()))
+
+## Godot-only: the box the letters of a kept popup stand in now, in the popups' coordinates (the story's rule: no `keep_clear`).
+func box_of(p: PopupEntry) -> Depth.Rect:
+	var at: SvProjection.Vec2 = SvProjection.Vec2.new(p.x, p.y + ground.drop_at(p.x, p.gy))
+	if keep_in != null:
+		at = Popups._inside(p, keep_in, at.x, at.y)
+	var sz: Size = p.size()
+	return Depth.Rect.new(at.x - sz.w / 2, at.y - sz.h, sz.w, sz.h)
 
 ## Held sideways: each kept popup, oldest first, off the rects to clear and off the ones before it.
 func _place_kept(area: Depth.Rect, clear_rects: Array[Depth.Rect]) -> void:

@@ -536,6 +536,33 @@ func test_5_2_the_cloth_is_said_while_he_is_with_it_and_named_when_he_is_not() -
 	_end(r)
 
 
+## In 3.1's Venice with OPTIONS > WORLD on each look: Pierre twenty-two tiles along a street that goes up to the right is pointed at from
+## the upper part of the view's side, never downwards (on the GLOBE the dome's drop, which grows with the square of the distance
+## sideways too, put the arrow low and turned it down).
+func test_on_a_curved_world_the_arrow_stands_high_for_a_leader_far_up_the_street() -> void:
+	for look: String in ["flat", "curved", "globe"]:
+		var r: Run = _begin()
+		r.game.world_look = look
+		var stage: Callable = func(ctx: StoryScene) -> void:
+			ctx.set_stage("venice", {"at": "S"})
+			ctx.add_actor("sbrim", "sbrimbrulonKnight", _v(10.5, 25.5), {"kind": "idle", "face": "player"})
+		var steps: Array = [S.call_fn(stage), Helpers.follow_leader({"objective": "FOLLOW PIERRE.", "leader": "sbrim", "path": ["7"],
+			"waits": "PIERRE WAITS"})]
+		var scene: LogScene = _scene_of(r, 3, func() -> Array: return steps)
+		scene.enter()
+		_step(r)
+		check(_until_pointed(r, 10.5, 47.5, 200) > 0, "%s: named" % look)
+		check(_pointed(scene)[0], "%s: by the arrow" % look)
+		var curve: WorldCurve = scene.world.curve
+		check((curve.drop_at(0, 0) != 0.0) == (look != "flat"), "%s: the world is so" % look)
+		# The arrow's first corner is its tip.
+		var arrow: OffscreenArrow = _walk(scene)._arrow
+		var tip: PackedFloat64Array = ((arrow._g.instructions[0] as SvGraphics.Fill).shapes[0] as SvGraphics.PolyShape).points
+		check(tip[1] < (tip[3] + tip[5]) / 2 + 0.5 and tip[0] > tip[2] and tip[0] > tip[4], "%s: right, not down (%s)" % [look, tip])
+		check(tip[1] < 120 and tip[0] > 190, "%s: high on that side (%s)" % [look, tip])
+		_end(r)
+
+
 ## 6.3's own pointer (Pierre's men, and PIERRE WAITS wherever he is) comes instead of it.
 func test_a_scenes_own_pointer_comes_before_the_leaders_name() -> void:
 	var r: Run = _begin()

@@ -125,12 +125,6 @@ the spot against walls, the facing flicker, the sideways view.
    camera sway. Move each into `godot/src/config/config.gd` when it is next tuned (then `npm run record-config`:
    the config lock's golden, named in the commit and in `DECISIONS.md`).
 
-- **The walks' arrow, small things** (2026-12-28; every walk's, seen as the follow walks got theirs): its direction is right from
-  the middle of the view, but it stands higher or lower on the edge than whoever is just off the side (its height is the sine of the
-  angle times the view's, then kept in: 3.1's Pierre 64 px under it); in 3.1 it can lie over the bell's CLONG.; with OPTIONS > WORLD:
-  GLOBE a target some twenty tiles up the screen gets an arrow that points down (the dome's drop is added to a place out of the
-  view). `godot/src/systems/story/goal_pointer.gd`, `WalkStep._draw_goal`, `godot/src/content/campaign/chapters/ch3.gd`.
-
 ## 2. Remaining structural problems
 
 None blocks work; fix each when the code around it is next changed.

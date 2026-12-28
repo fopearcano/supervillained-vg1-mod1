@@ -77,3 +77,33 @@ func test_without_a_voice_it_stays_where_it_is_upright_no_keep_clear_nothing_is_
 	up[1].update(DT)
 	check_eq(_placed_box(up[1], 16).y, 114.0, "upright")
 	_free(up)
+
+## Godot-only: box_of says where the letters of a kept popup stand, as update places it (upright and in the story: no keep_clear):
+## its own place, against each side, under the top, wider than the area, risen, and lower on a curved ground.
+func test_the_box_of_a_popup_is_where_its_letters_are_placed() -> void:
+	for dropped: bool in [false, true]:
+		var p: Popups = Popups.new()
+		if dropped:
+			p.ground = Sunk.new()
+		check(p.box_of(_said(p, "CLONG.", 200, 120)).y == 112 + (30 if dropped else 0), "no area yet: its own place")
+		p.clear()
+		p.keep_in = _area()
+		for q: Array in [["CLONG.", 200, 120, "in the middle"], ["CLONG.", -50, 120, "off the left"], ["CLONG.", 999, 120, "off the right"], ["CLONG.", 200, 10, "over the top"],
+				["A LINE OF MANY MORE WORDS THAN THE WHOLE AREA IS WIDE, SO IT IS SET IN ITS MIDDLE", 40, 120, "wider than it"]]:
+			var e: Popups.PopupEntry = _said(p, q[0], q[1], q[2])
+			for k: int in 20:
+				p.update(DT)
+			var b: Depth.Rect = p.box_of(e)
+			check(JsMath.round(b.x + b.w / 2) == e.obj.position.x and JsMath.round(b.y + b.h) == e.obj.position.y, "%s: %s, drawn at %s" % [q[3], _box_text(b), e.obj.position])
+			check_eq([b.w, b.h], [(q[0] as String).length() * 8.0, 8.0], "%s: the letters' size" % q[3])
+			p.clear()
+		p.free()
+
+class Sunk extends SvCurve.CurvedGround:
+	func drop_at(_x: float, y: float) -> float:
+		return 30.0 if y == 160 else 0.0
+
+## Words that rise, said over a place 40 px under them at y 160.
+static func _said(p: Popups, words: String, x: float, y: float) -> Popups.PopupEntry:
+	p.text(words, x, y, {"color": "#fff"}, 1.2, -16, true, 160)
+	return p.last

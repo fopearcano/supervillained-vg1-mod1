@@ -4,7 +4,10 @@
 ##
 ## A target is seen when it is inside the view's play area (below the HUD, above the bottom edge)
 ## and, while the visor is down, inside its slit. Otherwise an arrow points at it from the view's
-## edge, kept under the HUD, above the thumb buttons and inside the slit. The goal's name sits
+## edge, kept under the HUD, above the thumb buttons and inside the slit: from the place of that
+## edge nearest to the target (Godot-only, 2026-12-28; the TS put it where the target's direction
+## from the middle, times the view's size, fell: up to 96 px over or under who stood just off the
+## side). The goal's name sits
 ## above a target in view, or beside the arrow on the side toward the middle of the screen; held
 ## sideways, never on the thumb buttons or the resting joystick in the bottom corners.
 ##
@@ -41,7 +44,8 @@ class Limits extends RefCounted:
 ## The play area's limits for a `w` x `h` view: upright, under the HUD and above the thumb buttons
 ## (TOP, BOTTOM_CLEAR); held sideways (wider than tall) the HUD's band is short and the buttons sit
 ## in the bottom corners, so the LANDSCAPE_ limits, or under `hud_bottom` (the HUD's lowest line,
-## px) when a long objective and a mode bar take the band lower. Upright `hud_bottom` is not read.
+## px) when a long objective and a mode bar take the band lower. Upright `hud_bottom` is not read here (goal_pointer
+## keeps the arrow under it).
 static func _limits(w: float, h: float, hud_bottom: float) -> Limits:
 	return (
 		Limits.new(
@@ -80,7 +84,8 @@ class PointerPlace extends RefCounted:
 
 
 ## The pointer for a target at (`vx`, `vy`) on a `w` x `h` view; `slit` while the visor is down
-## (null otherwise); `hud_bottom` the HUD's lowest line (read sideways only).
+## (null otherwise); `hud_bottom` the HUD's lowest line. The arrow stands under it upright too (Godot-only, 2026-12-28), so that
+## the name beside it, now at its height, does not lie under a fight's HEALTH bar; what is seen reads it sideways only.
 static func goal_pointer(vx: float, vy: float, w: float, h: float, slit: Object,
 		hud_bottom: float = 0.0) -> PointerPlace:
 	var lim: Limits = GoalPointer._limits(w, h, hud_bottom)
@@ -88,25 +93,19 @@ static func goal_pointer(vx: float, vy: float, w: float, h: float, slit: Object,
 	var under_band: bool = slit != null and (vy < float(slit.get("top")) or vy > float(slit.get("bottom")))
 	if not off_view and not under_band:
 		return PointerPlace.new(true, vx, vy, 0.0)
-	var cx: float = w / 2
-	var cy: float = h / 2
-	var angle: float = JsMath.atan2(vy - cy, vx - cx)
-	var lo: float = lim.top
+	var lo: float = JsMath.max(lim.top, hud_bottom + P.SIZE + 2)
 	var hi: float = h - lim.bottom_clear
 	if slit != null:
 		var slit_top: float = float(slit.get("top"))
 		var slit_bottom: float = float(slit.get("bottom"))
-		lo = JsMath.max(lim.top, slit_top + P.SIZE)
+		lo = JsMath.max(lo, slit_top + P.SIZE)
 		hi = JsMath.min(h - lim.bottom_clear, slit_bottom - P.SIZE)
 		if hi < lo:
 			hi = slit_top + P.SIZE
 			lo = hi
-	return PointerPlace.new(
-		false,
-		JsMath.round(GoalPointer._clamp(cx + JsMath.cos(angle) * w, P.EDGE, w - P.EDGE)),
-		JsMath.round(GoalPointer._clamp(cy + JsMath.sin(angle) * h, lo, hi)),
-		angle,
-	)
+	var x: float = GoalPointer._clamp(vx, P.EDGE, w - P.EDGE)
+	var y: float = GoalPointer._clamp(vy, lo, hi)
+	return PointerPlace.new(false, JsMath.round(x), JsMath.round(y), JsMath.atan2(vy - y, vx - x))
 
 
 ## Godot-only: how much of a figure's `box` (view px) lies in the play area of a `w` x `h` view, from 0 to 1: below the HUD

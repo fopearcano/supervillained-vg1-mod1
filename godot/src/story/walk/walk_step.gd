@@ -47,6 +47,8 @@ class WalkState extends RefCounted:
 	var objective: String = ""
 	## Is this tile burning? (i, j) -> bool (a walk with `fire`).
 	var burning: Callable = func(_i: int, _j: int) -> bool: return false
+	## Godot-only: does the walk's pointer, its arrow or a name, lie over this box now? (Depth.Rect, view px) -> bool.
+	var pointer_over: Callable = func(_box: Depth.Rect) -> bool: return false
 
 
 ## The autopilot's fight (the TS interface PilotFight): the foe to go for, the shield, a step out of a cut-off's lane.
@@ -262,6 +264,7 @@ func start(ctx: StoryScene) -> void:
 			var l: float = _or1(JsMath.hypot(dx, dy))
 			_forward = SvProjection.Vec2.new(dx / l, dy / l)
 	w.spawn = _spawn
+	w.pointer_over = _arrow.lies_over
 	var pickups: Variant = _def.get("pickups")
 	for p: Variant in (pickups if pickups != null else []):
 		w.spawn.call(p)
@@ -884,7 +887,7 @@ func _draw_goal(ctx: StoryScene) -> void:
 		# Edge arrow when the target is off-screen or behind a band; its name.
 		var near: bool = JsMath.hypot(t.x - p.gx, t.y - p.gy) < Config.STORY.GOAL_POINTER.CAPTION_NEAR
 		# Where the target is shown: lower in the curved world (no change while flat).
-		var shown: SvProjection.Vec2 = SvProjection.Vec2.new(s.x, s.y + ctx.world.curve.drop_at(s.x, s.y))
+		var shown: SvProjection.Vec2 = SvProjection.Vec2.new(s.x, s.y + ctx.world.curve.drop_near(s.x, s.y, ctx.world.camera.view_rect()))
 		# (`top`: how tall a scene's own target stands, its name above it.)
 		var top: float = _goal_top if t == _goal and own == null else float(own.get("top", 0.0)) if own != null else 0.0
 		_arrow.point_at(shown, ctx.world.camera, ctx.w, ctx.h, slit, near, top, ctx.hud.bottom)

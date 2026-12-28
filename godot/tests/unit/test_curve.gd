@@ -96,6 +96,20 @@ func test_reach_says_how_far_above_the_view_the_top_corners_pull_the_ground_from
 
 # --- Port-only: the TS constants' Godot forms -------------------------------------------------------------------------
 
+## A dome whose drop is its point, to see which one was asked.
+class Asked extends SvCurve.CurvedGround:
+	func drop_at(x: float, y: float) -> float:
+		return x * 10000.0 + y
+
+## Godot-only: what lies off a side of the view is looked for by the drop at that side, at its own height.
+func test_the_drop_to_look_for_something_off_a_side_is_that_side_s() -> void:
+	var g: Asked = Asked.new()
+	var view: Depth.Rect = Depth.Rect.new(100, 200, 50, 80)
+	for q: Array in [[120, 230, 120, 230, "inside: its own"], [100, 280, 100, 280, "on its corner"], [90, 230, 100, 230, "off the left"],
+			[900, 230, 150, 230, "off the right"], [120, -50, 120, -50, "over the top: its own"], [120, 999, 120, 999, "under it: its own"], [-900, -900, 100, -900, "past a corner"]]:
+		check_bits(g.drop_near(q[0], q[1], view), g.drop_at(q[2], q[3]), q[4])
+	check_bits(SvCurve.FLAT_GROUND.drop_near(5000, -5000, view), 0, "flat: none")
+
 func test_flat_ground_and_the_config_shapes() -> void:
 	# FLAT_GROUND: the flat stage moves nothing.
 	check_bits(SvCurve.FLAT_GROUND.drop_at(123.5, -40.0), 0.0)

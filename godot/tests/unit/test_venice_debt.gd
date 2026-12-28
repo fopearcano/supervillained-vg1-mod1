@@ -526,6 +526,90 @@ func test_3_1_the_bell_is_captioned_over_the_tower_when_the_tower_is_in_view() -
 		_end(r)
 
 
+## The bell's words are never drawn under the arrow to Pierre or under his name, standing still or walking about, while the bell
+## keeps its time; clear of them they are read as ever.
+func test_3_1_the_bell_has_no_words_under_the_arrow_or_his_name() -> void:
+	for view: Array in VIEWS:
+		var r: Run = _begin()
+		var scene: LogScene = _scene(r, 1, {}, float(view[0]), float(view[1]))
+		check(_drive(r, func() -> bool: return _walk(scene) != null, 600), "the walk begins")
+		scene.pilot = null
+		_stand(r)
+		var w: WalkStep = _walk(scene)
+		var at: String = "%dx%d" % [int(view[0]), int(view[1])]
+		var worded: int = 0
+		var bare: int = 0
+		var under: int = 0
+		var most: int = 0
+		var rung: int = r.sounds.played.count("clang")
+		var steps: int = 0
+		# Pierre stays far up to the right: his arrow and his name are at the view's top right corner. The dog goes where the tower's
+		# words come from the middle of the view up to his name, stay, and go back (`off`: how far the tower is from there, 47 px
+		# under the name's middle: the words are said 40 px over it and rise 7).
+		var tower: SvProjection.Vec2 = SvProjection.grid_to_screen(BELL[0], BELL[1])
+		var off: SvProjection.Vec2 = SvProjection.Vec2.new(0, 0)
+		for leg: Array in [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0]]:
+			if leg[1] > leg[0]:
+				var cam: Depth.Rect = scene.world.camera.view_rect()
+				var name_at: Vector2 = w._arrow._caption.position
+				off = SvProjection.Vec2.new(name_at.x - (tower.x - cam.x), name_at.y + 47 - (tower.y - cam.y))
+			for k: int in 420:
+				var f: float = leg[0] + (leg[1] - leg[0]) * float(k) / 420.0
+				var g: SvProjection.Vec2 = SvProjection.screen_to_grid(tower.x - off.x * f, tower.y + 30 - off.y * f)
+				scene.player.set_grid_position(g.x, g.y)
+				var said: int = _count(scene.said, "CLONG.")
+				_step(r)
+				steps += 1
+				var up: Popups.PopupEntry = null
+				var many: int = 0
+				for p: Popups.PopupEntry in scene.popups._live:
+					if p.key.begins_with("CLONG."):
+						up = p
+						many += 1
+				most = maxi(most, many)
+				if _count(scene.said, "CLONG.") > said:
+					worded += int(up != null)
+					bare += int(up == null)
+				if up != null:
+					# The letters as drawn (their node's place), one step of the camera's to spare.
+					var v: Depth.Rect = scene.world.camera.view_rect()
+					var sz: Popups.Size = up.size()
+					under += int(w.w.pointer_over.call(Depth.Rect.new(up.obj.position.x - v.x - sz.w / 2 + 2, up.obj.position.y - v.y - sz.h + 2, sz.w - 4, sz.h - 4)))
+		check_eq(under, 0, "%s: steps with the words under it" % at)
+		check_eq(most, 1, "%s: one CLONG. up at a time" % at)
+		check(bare >= 1 and worded >= 1, "%s: rung without words %d times, with them %d" % [at, bare, worded])
+		var rings: int = r.sounds.played.count("clang") - rung
+		var due: int = int(steps / 60.0 / Config.STORY.BELL_EVERY)
+		check(rings >= due and rings <= due + 2, "%s: %d strokes in %d steps" % [at, rings, steps])
+		_end(r)
+
+
+## The stroke at the tower's first sight comes at once, the last one's words still up over the dog: they go as it is said (nobody
+## watched them any more, and PIERRE WAITS came up over them).
+func test_3_1_the_stroke_at_the_tower_s_first_sight_takes_the_last_one_s_words_away() -> void:
+	var r: Run = _begin()
+	var scene: LogScene = _scene(r, 1)
+	check(_drive(r, func() -> bool: return _walk(scene) != null, 600), "the walk begins")
+	scene.pilot = null
+	_stand(r)
+	var up: Callable = func() -> Array:
+		return scene.popups._live.filter(func(p: Popups.PopupEntry) -> bool: return p.key.begins_with("CLONG."))
+	while up.call().is_empty() and r.steps < 2000:
+		_step(r)
+	var first: Popups.PopupEntry = up.call()[0]
+	check(first.life > 1.0 and not _in_view(scene, BELL[0], BELL[1]), "just said over him, the tower far off")
+	# Beside the tower the next moment, Pierre with him (no arrow).
+	for k: int in 40:
+		scene.actor("sbrim").set_grid_position(13.5, 52.5)
+		scene.player.set_grid_position(13.5, 53.5)
+		_step(r)
+		check(up.call().size() <= 1, "step %d: one at a time" % k)
+		if first.life <= 0:
+			break
+	check(up.call().size() == 1 and up.call()[0] != first, "the tower's own words up, the first ones gone")
+	_end(r)
+
+
 ## The three stops in reverse order, the pulley skipped and then played: both reach the Book and the three empty berths.
 func test_3_1_any_order_of_piers_with_or_without_the_pulley_opens_the_book_and_reaches_the_berths() -> void:
 	for pulley: bool in [false, true]:

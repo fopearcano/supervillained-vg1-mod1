@@ -202,7 +202,7 @@ campaign's clock (`CampaignSave.clock`: `Runner.FIXED_NOW`, 1 January 2026, 12:0
   placeholder drawings (the last two baked once from the TS game: frozen, no tool remakes them).
 - `godot/tests/` — `run_tests.gd` (the runner), `test_case.gd`, `fixtures.gd`, `unit/test_*.gd` (the unit tests),
   `fixtures/` (frozen goldens, `INDEX.json`), `samples/`, and shared helpers (`campaign_cases.gd`, `errand_cases.gd`,
-  `stage_cases.gd`, `story_chapters.gd`, `png_pixels.gd`, `baked_pixels.gd`, `config_walk.gd`).
+  `stage_cases.gd`, `story_chapters.gd`, `png_pixels.gd`, `baked_pixels.gd`, `config_walk.gd`, `ts_arrow.gd`).
 - `godot/tools/` — headless tools (`godot --headless --path godot -s res://tools/<x>.gd`): `bake_sounds.gd`,
   `export_tools_data.gd`, `record_config.gd`, `write_licenses.gd`, `check_import.gd` (the importer's self-test on the
   game's loader).

@@ -4,9 +4,10 @@ extends TestCase
 ## then the fixtures of scripts/godot/dump/goal_pointer.dump.ts, computed by the TS over views upright (192..270 x
 ## 310..600) and sideways (320..642 x 198..270, and a short 300 x 140 whose corner names stop at the top margin), odd
 ## sizes among them, targets all round them (negative coordinates, far away, on the limits), visor slits and HUD bands:
-## - `goal_pointer/pointer`: goalPointer, every field exact except the angle (Math.atan2: check_near);
+## - `goal_pointer/pointer`: goalPointer: whether it is seen, and the place of what is seen, exact. Where an arrow stands and
+##   points is the game's own since 2026-12-28 (the place of its edge nearest to the target): checked by that rule, row by row;
 ## - `goal_pointer/caption`: captionCentre of each of those places, with text sizes and tops in turn.
-## An unseen pointer's place and its caption go through Math.cos and Math.sin before Math.round: a whole px that
+## An unseen pointer's caption goes through Math.cos and Math.sin before Math.round: a whole px that
 ## differs only because the TS's value before Math.round (the fixtures' `raw`) lies within check_near's tolerance of a
 ## half is a flip at a boundary (README, section 6), counted and listed; none occur in these fixtures (the tests check
 ## that count is 0, so a new one shows up).
@@ -63,6 +64,28 @@ func test_the_arrow_points_at_the_target_from_the_edge_right_up() -> void:
 	check_bits(up.x, w / 2, "up: x")
 	check_bits(up.y, P.TOP, "up: y")
 	check(absf(up.angle - -PI / 2) < CLOSE_6, "up: angle %s" % up.angle)
+
+## Godot-only (2026-12-28): the arrow stands at the place of its edge nearest to the target and points straight at it from there:
+## level with who is just off the side, under who is just off the top (it stood up to 96 px from there).
+func test_the_arrow_stands_level_with_who_is_just_off_the_side_and_points_straight_at_him() -> void:
+	for v: Array in [[200.0, 430.0], [216.0, 400.0], [430.0, 200.0], [480.0, 216.0]]:
+		var w: float = v[0]
+		var h: float = v[1]
+		var lo: float = P.LANDSCAPE_TOP if w > h else P.TOP
+		var hi: float = h - (P.LANDSCAPE_BOTTOM_CLEAR if w > h else P.BOTTOM_CLEAR)
+		var at: String = "%.0fx%.0f" % [w, h]
+		for off: float in [1.0, 12.0, 60.0]:
+			for vy: float in [lo, lo + 17, (lo + hi) / 2, hi]:
+				var left: GoalPointer.PointerPlace = GoalPointer.goal_pointer(-off, vy, w, h, null)
+				var right: GoalPointer.PointerPlace = GoalPointer.goal_pointer(w + off, vy, w, h, null)
+				check(not left.seen and left.x == P.EDGE and left.y == JsMath.round(vy) and absf(absf(left.angle) - PI) < CLOSE_6, "%s: %.0f off the left at %.0f: %s" % [at, off, vy, _place_text(left)])
+				check(not right.seen and right.x == w - P.EDGE and right.y == JsMath.round(vy) and absf(right.angle) < CLOSE_6, "%s: %.0f off the right at %.0f: %s" % [at, off, vy, _place_text(right)])
+			for vx: float in [P.EDGE, w * 0.3, w - P.EDGE]:
+				var up: GoalPointer.PointerPlace = GoalPointer.goal_pointer(vx, -off, w, h, null)
+				check(up.x == JsMath.round(vx) and up.y == lo and absf(up.angle + PI / 2) < CLOSE_6, "%s: %.0f over the top at %.0f: %s" % [at, off, vx, _place_text(up)])
+		# From a corner it points on at him, not as he lies from the middle.
+		var far: GoalPointer.PointerPlace = GoalPointer.goal_pointer(w + 300, lo - 100, w, h, null)
+		check(far.x == w - P.EDGE and far.y == lo and absf(far.angle - JsMath.atan2(-100, 300 + P.EDGE)) < CLOSE_6, "%s: from the corner: %s" % [at, _place_text(far)])
 
 func test_the_arrow_never_goes_under_the_hud_nor_down_among_the_thumb_buttons_run_at_h_80() -> void:
 	for v: Array in VIEWS:
@@ -306,8 +329,29 @@ func test_keeps_under_the_hud_band_when_a_long_objective_and_a_mode_bar_take_it_
 	check(_same_place(GoalPointer.goal_pointer(170, -300, tw, th, null, 50), GoalPointer.goal_pointer(170, -300, tw, th,
 		null)), "a short band")
 
+## Godot-only (2026-12-28): upright too the arrow, and the name beside it, stay under the HUD's lowest line (a fight's HEALTH bar at
+## 95 with a long objective): STILL STANDING level with a foe just off the side lay under the bar.
+func test_upright_the_arrow_and_its_name_stay_under_a_long_hud() -> void:
+	for hud: float in [55.0, 70.0, 85.0, 95.0]:
+		for size: Array in [[112.0, 8.0], [80.0, 18.0], [96.0, 8.0]]:
+			for k: int in 180:
+				for r: float in [130.0, 250.0, 500.0]:
+					var a: float = k * PI / 90
+					var p: GoalPointer.PointerPlace = GoalPointer.goal_pointer(100 + JsMath.cos(a) * r, 215 + JsMath.sin(a) * r, 200, 430, null, hud)
+					if p.seen:
+						continue
+					var c: SvProjection.Vec2 = GoalPointer.caption_centre(p, size[0], size[1], 200, 430, 0, hud)
+					if p.y - P.SIZE < hud or p.y < P.TOP or c.y - size[1] / 2 < hud:
+						check(false, "hud %s, %s, %d deg at %s: %s, its name at %s" % [hud, size, k * 2, r, _place_text(p), c.y])
+						return
+	var level: GoalPointer.PointerPlace = GoalPointer.goal_pointer(-30, 88, 200, 430, null, 95)
+	check(level.y == 105 and level.angle < 0, "at the bar's height: under it, pointing up a little (%s)" % _place_text(level))
+	# The visor just coming down: its slit still reaches over the bar.
+	check_eq(GoalPointer.goal_pointer(100, -300, 200, 430, _slit(60, 400), 95).y, 105.0, "in a slit that starts over the bar")
+	check_eq(GoalPointer.goal_pointer(100, -300, 200, 430, _slit(120, 260), 95).y, 128.0, "in one that starts under it")
+
 func test_upright_ignores_the_hud_band_every_place_as_it_always_was() -> void:
-	for t: Array in [[-200.0, -300.0], [900.0, 400.0], [100.0, 75.0]]:
+	for t: Array in [[900.0, 400.0], [100.0, 75.0]]:
 		check(_same_place(GoalPointer.goal_pointer(t[0], t[1], 216, 430, null, 120),
 			GoalPointer.goal_pointer(t[0], t[1], 216, 430, null)), "(%s, %s): the place" % [t[0], t[1]])
 		var p: GoalPointer.PointerPlace = GoalPointer.goal_pointer(t[0], t[1], 216, 430, null)
@@ -324,13 +368,15 @@ static func _px(got: float, want: float, raw: float) -> String:
 	var half: float = floorf(raw) + 0.5
 	return "flip" if TestCase.near(raw, half) and absf(got - want) == 1 else "differs"
 
+## What is seen is the TS's, row by row; where an arrow stands and points is not (2026-12-28): each is checked by the rule itself, the
+## place of the arrow's edge nearest to the target.
 func test_fixture_pointer_over_views_targets_slits_and_bands() -> void:
 	var rows: Array = Fixtures.load("goal_pointer/pointer")
 	check(rows.size() > 1500, "rows: %d" % rows.size())
 	var bad: int = 0
-	var flips: PackedStringArray = []
 	var seen: int = 0
 	var slits: int = 0
+	var moved: int = 0
 	for row: Array in rows:
 		var w: float = Fixtures.num(row[0])
 		var h: float = Fixtures.num(row[1])
@@ -352,24 +398,27 @@ func test_fixture_pointer_over_views_targets_slits_and_bands() -> void:
 					and _same(p.angle, Fixtures.num(want[3]))):
 				why.append("seen place")
 		else:
-			if not TestCase.near(p.angle, Fixtures.num(want[3])):
-				why.append("angle %s vs %s" % [p.angle, Fixtures.num(want[3])])
-			var raw: Array = row[7]
-			for k: int in 2:
-				var got: float = p.x if k == 0 else p.y
-				var px: String = _px(got, Fixtures.num(want[1 + k]), Fixtures.num(raw[k]))
-				if px == "flip":
-					flips.append("%sx%s (%s, %s) %s: %s" % [w, h, vx, vy, "xy"[k], got])
-				elif px != "":
-					why.append("%s %s vs %s" % ["xy"[k], got, Fixtures.num(want[1 + k])])
+			var lo: float = JsMath.max(P.LANDSCAPE_TOP if w > h else P.TOP, hud + P.SIZE + 2)
+			var hi: float = h - (P.LANDSCAPE_BOTTOM_CLEAR if w > h else P.BOTTOM_CLEAR)
+			if slit != null:
+				lo = JsMath.max(lo, slit.top + P.SIZE)
+				hi = JsMath.min(hi, slit.bottom - P.SIZE)
+				if hi < lo:
+					lo = slit.top + P.SIZE
+					hi = lo
+			var x: float = P.EDGE if vx < P.EDGE else (w - P.EDGE if vx > w - P.EDGE else vx)
+			var y: float = lo if vy < lo else (hi if vy > hi else vy)
+			if not (_same(p.x, JsMath.round(x)) and _same(p.y, JsMath.round(y)) and TestCase.near(p.angle, JsMath.atan2(vy - y, vx - x))):
+				why.append("%s, not the nearest place (%s, %s)" % [_place_text(p), x, y])
+			if not (_same(p.x, Fixtures.num(want[1])) and _same(p.y, Fixtures.num(want[2]))):
+				moved += 1
 		if not why.is_empty():
 			bad += 1
 			if bad <= 10:
 				check(false, "%sx%s (%s, %s) slit %s hud %s: %s" % [w, h, vx, vy, var_to_str(row[4]), hud, ", ".join(why)])
 	check_eq(bad, 0, "rows that differ")
-	# Whole px flipped by a value before Math.round within the tolerance of a half: none in these fixtures.
-	check_eq(flips.size(), 0, "flips at a half: %s" % ", ".join(flips))
 	check(seen > 200 and seen < rows.size() - 200, "seen both ways: %d" % seen)
+	check(moved > 200, "arrows that stood elsewhere in the TS: %d" % moved)
 	check(slits > 300, "under a slit: %d" % slits)
 
 func test_fixture_caption_of_every_pointer() -> void:

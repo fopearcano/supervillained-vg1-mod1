@@ -78,6 +78,16 @@ static func _in_view(ctx: StoryScene, at: SvProjection.Vec2) -> bool:
 	return s.x >= v.x and s.x <= v.x + v.w and s.y >= v.y and s.y <= v.y + v.h
 
 
+## Takes the words `p` (a popup of the scene's, or null) away where the walk's arrow, or the name beside it, lies over them.
+static func _clear_of_pointer(ctx: StoryScene, w: WalkStep.WalkState, p: Popups.PopupEntry) -> void:
+	if p == null or p.life <= 0:
+		return
+	var v: Depth.Rect = ctx.world.camera.view_rect()
+	var b: Depth.Rect = ctx.popups.box_of(p)
+	if w.pointer_over.call(Depth.Rect.new(b.x - v.x, b.y - v.y, b.w, b.h)):
+		p.life = 0
+
+
 static func tents(spots: Array, who: String, amount: Callable) -> Array:
 	var out: Array = []
 	for k: int in spots.size():
@@ -188,7 +198,7 @@ static func script_3_1() -> Array[Step]:
 	# The One-Dog Band: a squeaking pulley on the tip of the last pier of the Molo ('8'), beside
 	# the great ships, off Pierre's way (ADAPTATION). Played with LOOK or BARK beside it, in the
 	# walk after his; never needed.
-	var sc: Dictionary = {"PULLEY": SvProjection.Vec2.new(0, 0), "pulley": null, "bellSeen": false}
+	var sc: Dictionary = {"PULLEY": SvProjection.Vec2.new(0, 0), "pulley": null, "bellSeen": false, "clong": null}
 	var squeak: Dictionary = BandSteps.band_spot({
 		"id": "squeak-pulley",
 		"at": func(_ctx: StoryScene) -> SvProjection.Vec2: return sc["PULLEY"],
@@ -221,7 +231,8 @@ static func script_3_1() -> Array[Step]:
 				if WalkStep._truthy(lines.get(k)):
 					ctx.say(lines[k], SvProjection.Vec2.new(s.gx, s.gy), C.cyan),
 			# The harbour bell, the bowl's CLONG again (ADAPTATION): heard from the start, its caption over the campanile
-			# whenever the tower is in the view, the moment it first is and then every time it rings.
+			# whenever the tower is in the view, the moment it first is and then every time it rings. Its words are never
+			# up under the arrow to Pierre or his name: it is heard all the same.
 			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
 				w.data["t"] = float(w.data.get("t", 0.0)) + dt
 				var bell: SvProjection.Vec2 = SvProjection.Vec2.new(Ch3.BELL_AT_X, Ch3.BELL_AT_Y)
@@ -231,7 +242,12 @@ static func script_3_1() -> Array[Step]:
 					w.data["t"] = 0.0
 					sc["bellSeen"] = sc["bellSeen"] or in_view
 					ctx.game.audio.play("clang")
-					ctx.say("CLONG.", bell if in_view else SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy), "#c8d0ff"),
+					# (One at a time: the stroke at the tower's first sight can come while the last one's words are up.)
+					if sc["clong"] != null:
+						(sc["clong"] as Popups.PopupEntry).life = 0
+					ctx.say("CLONG.", bell if in_view else SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy), "#c8d0ff")
+					sc["clong"] = ctx.popups.last
+				Ch3._clear_of_pointer(ctx, w, sc["clong"]),
 		}),
 		# From here on Pierre keeps beside him, so what he says next is said at his side.
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.actor("sbrim").set_behavior({"kind": "follow", "target": ctx.player, "distance": 1.6, "speed": 2.4, "trail": true})),

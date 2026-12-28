@@ -388,6 +388,7 @@ func _caption(a: OffscreenArrow, want: Variant, what: String) -> bool:
 ## operation that placed them: the name's x then and now. It stays there until the next one places it.
 const BESIDE: Dictionary = {61: [65.0, 81.0], 63: [357.0, 349.0], 81: [281.0, 260.0]}
 
+## Drawn at the TS's own places (TsArrow), as the game's arrow stands elsewhere now.
 func test_fixture_arrow() -> void:
 	var f: Dictionary = Fixtures.load("walk_markers/arrow")
 	var ops: Array = f["ops"]
@@ -395,7 +396,7 @@ func test_fixture_arrow() -> void:
 	var gfx: Array = f["gfx"]
 	var geometry: Array = f["geometry"]
 	check_eq(geometry.size(), gfx.size(), "the strokes' geometry of every Graphics")
-	var a: OffscreenArrow = OffscreenArrow.new()
+	var a: OffscreenArrow = TsArrow.new()
 	var compared: int = 0
 	var arrows: int = 0
 	var shown: int = 0
@@ -406,7 +407,7 @@ func test_fixture_arrow() -> void:
 		match str(op[0]):
 			"new":
 				a.free()
-				a = OffscreenArrow.new()
+				a = TsArrow.new()
 			"caption":
 				a.set_caption(op[1])
 			"clear":
@@ -445,6 +446,56 @@ func test_fixture_arrow() -> void:
 	check(arrows > 100 and shown > 30 and built > 40, "arrows (%d), captions shown (%d), outlines built (%d)" % [arrows,
 		shown, built])
 	a.free()
+
+## The corners of the arrow drawn ([] for none).
+static func _tips(a: OffscreenArrow) -> Array:
+	return Array(((a._g.instructions[0] as SvGraphics.Fill).shapes[0] as SvGraphics.PolyShape).points) if not a._g.instructions.is_empty() else []
+
+## point_at is the place GoalPointer gives for a target of the world, drawn; lies_over says whether the arrow or the name covers a box.
+func test_the_arrow_points_from_the_place_the_rule_gives_and_says_what_it_lies_over() -> void:
+	var a: OffscreenArrow = OffscreenArrow.new()
+	var b: OffscreenArrow = OffscreenArrow.new()
+	for q: OffscreenArrow in [a, b]:
+		q.set_caption("THE ARMOURY")
+	var all: Depth.Rect = Depth.Rect.new(0, 0, 200, 430)
+	check(not a.lies_over(all), "a name set, nothing shown")
+	var cam: SvProjection.Vec2 = SvProjection.Vec2.new(500, 900)
+	for t: Array in [[620.0, 850.0, "off the right"], [500.0, 620.0, "over the top"], [500.0, 900.0, "in the view: its name"]]:
+		a.clear()
+		b.clear()
+		a.point_at(SvProjection.Vec2.new(t[0], t[1]), cam, 200, 430, null, false)
+		b.show_at(GoalPointer.goal_pointer(t[0] - 400, t[1] - 685, 200, 430, null), 200, 430, false)
+		check_eq(a._caption.position, b._caption.position, "%s: the name" % t[2])
+		check_eq(_tips(a), _tips(b), "%s: the arrow" % t[2])
+		check(a.lies_over(all), "%s: up" % t[2])
+	# Behind the visor's slit, under a long HUD (upright and sideways), a tall target in view: all of it handed on.
+	for t: Array in [[500.0, 990.0, 216, 400, GoalPointer.PointerSlit.new(120, 260), 0, 0, "under the slit"], [530.0, 640.0, 216, 400, null, 95, 0, "over the top, a long HUD"],
+			[530.0, 640.0, 430, 200, null, 85, 0, "the same sideways"], [560.0, 830.0, 430, 200, null, 85, 0, "under that HUD"], [500.0, 900.0, 200, 430, null, 0, 40, "a tall one in view"],
+			[500.0, 895.0, 430, 200, null, 85, 0, "one seen just under a long HUD"]]:
+		a.clear()
+		b.clear()
+		var place: GoalPointer.PointerPlace = GoalPointer.goal_pointer(t[0] - (500 - t[2] / 2.0), t[1] - (900 - t[3] / 2.0), t[2], t[3], t[4], t[5])
+		a.point_at(SvProjection.Vec2.new(t[0], t[1]), cam, t[2], t[3], t[4], false, t[6], t[5])
+		b.show_at(place, t[2], t[3], false, t[6], t[5])
+		check_eq(a._caption.position, b._caption.position, "%s: the name" % t[7])
+		check_eq(_tips(a), _tips(b), "%s: the arrow" % t[7])
+	# Off the right at y 165: the arrow at (186, 165), the name (88 x 8) to its left.
+	a.clear()
+	a.point_at(SvProjection.Vec2.new(620, 850), cam, 200, 430, null, false)
+	var c: Vector2 = a._caption.position
+	var hw: float = a._caption.text_width / 2
+	for q: Array in [[186.0 - 8 - 5, 165.0 - 5, true, "the arrow's left"], [186.0 + 7, 165.0, true, "its right"], [186.0 + 8, 165.0, false, "beside it"], [186.0, 165.0 + 8, false, "under it"],
+			[186.0, 165.0 - 8 - 10, false, "over it"], [c.x - hw - 9, c.y, true, "the name's left end"], [c.x - hw - 10, c.y, false, "beside the name"], [c.x, c.y + 4, false, "under the name"], [c.x, c.y - 13, true, "its top"]]:
+		check_eq(a.lies_over(Depth.Rect.new(q[0], q[1], 10, 10)), q[2], q[3])
+	a.clear()
+	check(not a.lies_over(all), "cleared")
+	a.point_at(cam, cam, 200, 430, null, true)
+	check(not a.lies_over(all), "beside a target in the view: nothing")
+	a.set_caption(null)
+	a.point_at(SvProjection.Vec2.new(620, 850), cam, 200, 430, null, false)
+	check(a.lies_over(all), "an arrow with no name")
+	a.free()
+	b.free()
 
 ## The walk destroys the arrow: out of its parent at once, freed with its children at the end of the frame.
 func test_arrow_destroy() -> void:

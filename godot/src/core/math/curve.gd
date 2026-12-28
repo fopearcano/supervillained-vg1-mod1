@@ -90,6 +90,13 @@ class CurvedGround extends RefCounted:
 	func drop_at(_x: float, _y: float) -> float:
 		return 0.0
 
+	## Godot-only: the drop to look for something by that may lie off a side of `view` (world px): its own between the sides, that
+	## of the nearer side beyond it, where it would come in. The dome's own grows with the square of the distance sideways: what
+	## lies twenty tiles off, up a street to the right, it put below the view's middle (GLOBE), where he never is. (Up the
+	## screen it is the dome's own: what is drawn in the view's top corners comes from above its top edge.)
+	func drop_near(x: float, y: float, view: Depth.Rect) -> float:
+		return drop_at(JsMath.max(view.x, JsMath.min(view.x + view.w, x)), y)
+
 ## The flat stage: nothing moves.
 static var FLAT_GROUND: CurvedGround = CurvedGround.new()
 

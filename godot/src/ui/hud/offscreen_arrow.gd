@@ -299,6 +299,8 @@ var _g: OuterStrokeGraphics = OuterStrokeGraphics.new()
 var _caption: PixelText = null
 ## A String or null.
 var _caption_text: Variant = null
+## The place of the arrow drawn now (null: none).
+var _arrow_at: GoalPointer.PointerPlace = null
 
 
 func _init() -> void:
@@ -307,6 +309,7 @@ func _init() -> void:
 
 func clear() -> void:
 	_g.clear()
+	_arrow_at = null
 	if _caption != null:
 		_caption.visible = false
 
@@ -330,16 +333,21 @@ func set_caption(text: Variant) -> void:
 ## Points at the target at screen point `s` (world pixels): `cam` is the camera's centre, `w` x
 ## `h` the view, `slit` the visor's slit while the visor is down (null otherwise), `near` true
 ## when he is next to the target (its name is not needed over it then), `top` how tall the target
-## stands (px; 0 for a place on the ground), `hud_bottom` the HUD's lowest line (px; read held
-## sideways only). A target he cannot see gets the arrow (steady) with its name beside it; a
+## stands (px; 0 for a place on the ground), `hud_bottom` the HUD's lowest line (px; upright
+## read for the arrow alone). A target he cannot see gets the arrow (steady) with its name beside it; a
 ## target in view gets its name above it.
 func point_at(s: SvProjection.Vec2, cam: Object, w: float, h: float, slit: Object, near: bool, top: float = 0.0,
 		hud_bottom: float = 0.0) -> void:
 	var cam_x: float = cam.get("x")
 	var cam_y: float = cam.get("y")
-	var p: GoalPointer.PointerPlace = GoalPointer.goal_pointer(s.x - (cam_x - w / 2), s.y - (cam_y - h / 2), w, h, slit,
+	show_at(GoalPointer.goal_pointer(s.x - (cam_x - w / 2), s.y - (cam_y - h / 2), w, h, slit, hud_bottom), w, h, near, top,
 		hud_bottom)
+
+
+## Draws the pointer `p` (point_at's own second half: the TS's `pointAt` was one method).
+func show_at(p: GoalPointer.PointerPlace, w: float, h: float, near: bool, top: float = 0.0, hud_bottom: float = 0.0) -> void:
 	if not p.seen:
+		_arrow_at = p
 		var at: Callable = func(a: float) -> PackedFloat64Array:
 			return PackedFloat64Array([p.x + JsMath.cos(a) * SIZE, p.y + JsMath.sin(a) * SIZE])
 		var pts: PackedFloat64Array = PackedFloat64Array()
@@ -356,6 +364,16 @@ func point_at(s: SvProjection.Vec2, cam: Object, w: float, h: float, slit: Objec
 	var place: SvProjection.Vec2 = GoalPointer.caption_centre(p, c.text_width, c.text_height, w, h, top, hud_bottom)
 	c.position = Vector2(place.x, place.y)
 	c.visible = true
+
+
+## Whether the arrow or the name shown now lies over `box` (view px).
+func lies_over(box: Depth.Rect) -> bool:
+	var over: Callable = func(x: float, y: float, hw: float, hh: float) -> bool:
+		return x - hw < box.x + box.w and x + hw > box.x and y - hh < box.y + box.h and y + hh > box.y
+	if _arrow_at != null and over.call(_arrow_at.x, _arrow_at.y, SIZE, SIZE):
+		return true
+	return _caption != null and _caption.visible and over.call(_caption.position.x, _caption.position.y, _caption.text_width / 2,
+		_caption.text_height / 2)
 
 
 ## The walk destroys the arrow (`this.arrow.destroy()`): out of its parent now, freed with its children (the Graphics

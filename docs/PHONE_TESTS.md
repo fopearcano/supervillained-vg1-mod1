@@ -117,7 +117,9 @@ says otherwise. In a browser the sound starts after the first tap.
 - **The arrow back to who leads** (1.2, 2.3, 3.1, 3.4, 5.2, 7.2): walk away from the one you follow until he is off the screen:
   a second or so after he stops, a yellow arrow at the edge says PIERRE WAITS (or YOUR FATHER, THE SELLER, THE CLOTH, THE
   DOGE); follow it back and it goes. Behind a house in Venice (3.1) only his name shows, above the place. Near him, or with him
-  in plain sight: nothing (close beside a house his name may show above him). The same held sideways.
+  in plain sight: nothing (close beside a house his name may show above him). The same held sideways. The arrow stands level
+  with him: walk straight at it and he comes in there. In 3.1 the bell's CLONG. is never under it or under PIERRE WAITS (the
+  bell still rings). With OPTIONS > WORLD on GLOBE it points the way he is, never down at the ground when he is up the street.
 - **2.x** dark wood (evade the beasts), falcon chase + flying stag, the preacher (BARK = preach,
   spends Sentiment), Fortune's wheel.
 - **3.1** wonder hunt (LOOK at sparkles; MARVEL popups fill the book). **3.3** kneel at the front
