@@ -18,6 +18,7 @@ var actions: Dictionary
 
 func _init(p_game: Game, p_actions: Dictionary) -> void:
 	super(p_game, 0.5)
+	_taps = TapGuard.new(true)
 	kind = "PauseScene"
 	actions = p_actions
 	var items: Array[Menu.MenuItem] = [

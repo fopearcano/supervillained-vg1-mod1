@@ -18,7 +18,7 @@ var title: PixelText = PixelText.new("PAUSED", {"color": Retro.C.yellow, "scale"
 var menu: Menu
 var game: Game
 var actions: Dictionary
-var _taps: Overlay.TapGuard = Overlay.TapGuard.new()
+var _taps: Overlay.TapGuard = Overlay.TapGuard.new(true)
 
 
 func _init(p_game: Game, p_actions: Dictionary) -> void:

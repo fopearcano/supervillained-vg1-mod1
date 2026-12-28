@@ -32,12 +32,18 @@ class TapGuard:
 	var _last: float = -INF
 	## A finger went down since the taps count.
 	var _finger: bool = false
+	## No row lies where the menu is opened from (the pauses: MENU, a key): it takes a tap at once, until it comes back.
+	var _open_at_once: bool
+
+	func _init(p_open_at_once: bool = false) -> void:
+		_open_at_once = p_open_at_once
 
 	## Each step before the menu reads its input.
 	func update(dt: float, game: Game) -> void:
 		if game.time - _last > 0.1:
-			_on_top = 0.0
-			_finger = false
+			var at_once: bool = _open_at_once and _last == -INF
+			_on_top = INF if at_once else 0.0
+			_finger = at_once
 		_last = game.time
 		_on_top += dt
 		var input: SvInput = game.input

@@ -2,8 +2,8 @@ extends TestCase
 ## Godot-only (no TS test drives these screens: they need a page): the first screens' behaviour as the TS has it, on a
 ## Game built headless outside the tree (as test_game.gd does; Storage in a scratch folder). The scenes are updated
 ## directly, one fixed step (1/60 s) at a time, their input queued with `trigger` and `push_tap`:
-## - OptionsScene, ControlsScene and ConfirmScene (and the two pauses) take a tap only when its finger went down more than a
-##   double tap's 0.32 s after they came, or came back, on top (Overlay.TapGuard, 2026-12-28; the TS kept an earlier one and
+## - OptionsScene, ControlsScene and ConfirmScene take a tap only when its finger went down more than a double tap's 0.32 s
+##   after they came, or came back, on top (the two pauses: after they came back; Overlay.TapGuard, 2026-12-28; the TS kept an earlier one and
 ##   picked with it at 0.25 s): a double tap never answers the question its first tap opened.
 ## - OptionsScene (src/ui/screens/optionsScene.ts): Escape ("back") does what Android Back does, BACK's action; "menu"
 ##   is not its key; no pick for its first 0.25 s; a row's action redraws the labels (the sound rows, ART, LANDSCAPE,

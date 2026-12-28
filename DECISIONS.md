@@ -7390,7 +7390,7 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
 
 - **The fault** (in the TypeScript game too): a menu listens only 0.25 s after it opens, but kept the taps made before that and read them then. The second tap of a double tap on NEW GAME fell on YES where YES lies under it (some 16:9 phones, 16:10 tablets of 1600 x 2560, some browser windows): the saved story was gone, the question unseen.
   The same on SKIP SCENE in both pauses on most phones. And where a screen gives the one under it back, a double tap on its button changed a setting there: CONTROLS' BACK the DIFFICULTY in OPTIONS, a question's NO the MUSIC in the pause.
-- **What it does now**: in the questions, OPTIONS, CONTROLS and the two pauses a tap picks only if its finger went down more than a double tap's time (`INPUT.DOUBLE_TAP_TIME`, 0.32 s) after the menu came, or came back, on top. The keys are as they were (NO is the row selected). In the Wonders Book, CLOSE, which stands where BAND > was, closes nothing
+- **What it does now**: in the questions, OPTIONS and CONTROLS a tap picks only if its finger went down more than a double tap's time (`INPUT.DOUBLE_TAP_TIME`, 0.32 s) after the menu came, or came back, on top; in the two pauses, after they came back (one just opened takes a tap at once, as before). The keys are as they were (NO is the row selected). In the Wonders Book, CLOSE, which stands where BAND > was, closes nothing
   for the length of a double tap after the page turns (`DOUBLE_TAP_TIME` + `TAP_MAX_TIME`, 0.62 s).
 - **Not changed**: the title, LEVELS, a level's scenes, COUCH, GLOSSARY, Level End, Game Over and the goodbye card: nothing is lost there.
 - **Where**: `Overlay.TapGuard`, `Overlay.menu_listens`, `BookScene`.
