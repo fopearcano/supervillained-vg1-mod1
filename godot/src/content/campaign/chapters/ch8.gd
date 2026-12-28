@@ -188,8 +188,9 @@ static func script_8_2() -> Array[Step]:
 			for s: Dictionary in Ch8.STUDY_SPOTS:
 				var seen: bool = marvels.has(s["marvel"])
 				pickups.append({"at": s["at"], "kind": "spot", "label": s["marvel"] if seen else str(s["plain"]).split(".")[0], "text": "%s. HE KNOWS EXACTLY WHAT IT WAS." % Home.home_object(s["marvel"]) if seen else s["plain"]})
+			# In any order; the card of the one that ends the walk is heard too (Ch4.hold_last_card).
 			ctx.insert([
-				S.walk({"objective": "LOOK AROUND THE STUDY", "action": "LOOK", "pickups": pickups, "onAction": func(c: StoryScene, _w: WalkStep.WalkState) -> void: c.say("...", SvProjection.Vec2.new(c.player.gx, c.player.gy)), "onPerform": knock["onPerform"], "onUpdate": knock["onUpdate"]}),
+				S.walk(Ch4.hold_last_card({"objective": "LOOK AROUND THE STUDY", "action": "LOOK", "pickups": pickups, "onAction": func(c: StoryScene, _w: WalkStep.WalkState) -> void: c.say("...", SvProjection.Vec2.new(c.player.gx, c.player.gy)), "onPerform": knock["onPerform"], "onUpdate": knock["onUpdate"]})),
 			] as Array[Step])),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			# Not knocked on yet (in this attempt or a saved one): the radiator knocks by itself,

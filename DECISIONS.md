@@ -7403,3 +7403,10 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
 - **A replay of 1.0 showed a coin total that was never saved**: Level End now shows the run's coins alone, as in the test edition, and RETRY does not speak of coins (`Flow.saved_coins`).
 - **The title on a 16:10 tablet on its side** (a 320 x 198 view) had OPTIONS, GLOSSARY and QUIT in a second column, half off the glass: its six rows are in one column, with INSERT BRAIN and LIFE FOR SPEED under them (the 2 px it lacked come from the bottom margin: `TitleScene._layout_sideways`). Only views 198 and 199 px high with the lettering across the top move.
 - **Tests**: `test_campaign.gd`, `test_vow_and_armour.gd`, `test_walk_flow_lifecycle.gd`, `test_title_scene.gd` (`LOWEST`: what moved from the TS's two frames).
+
+## The last card is heard in 2.3, 3.1 and 8.2 too (2026-12-28; found by the same check)
+
+- **The fault**: the card of the pickup that ends a walk is cut off by the walk's own end, in the update that starts it. Whichever came last was never seen: one of 2.3's three arms, one of 3.1's three ships, one of the four things of 8.2's study. Levels 4 to 7 had been mended scene by scene; these three walks were left.
+- **What it does now**: every card shows, in any order (`Ch4.hold_last_card`, as in the other levels). Each of the three scenes is one card longer. No word, number or effect changes.
+- **Tests**: `test_vow_and_armour.gd`, `test_venice_debt.gd`, `test_homecoming.gd` (each thing last). Recorded again: `npm run record-chapters` (`skeleton/2.3.json`, `skeleton/3.1.json`; `literals/ch2.json`, `ch3.json` and `ch8.json`, line numbers only); `test_ch8_hooks.gd` names the walk's new note (`ADDED_DATA`); the
+  playtests and their saves (`docs/baselines/README.md`).

@@ -79,6 +79,8 @@ const RENAMED: Dictionary = {
 	"THERE WERE A LOT OF THEM, AND THEY WERE SHOUTING. AND WE WENT ON. AT A WALK.": "THEY WERE SHOUTING. WE WENT ON. AT A WALK.",
 }
 const ADDED_PROPS: Dictionary = {"8.4-gate": ["bowl"], "8.4-told": ["bowl"], "8.4-untold": ["bowl"], "8.4-other-values": ["bowl"]}
+## What 8.2's walk round the study keeps in its data that the TS did not: the last card held (`Ch4.hold_last_card`, 2026-12-28).
+const ADDED_DATA: Array[String] = ["cardQueued"]
 const STOP_AT: Dictionary = {"8.4-told": 5, "8.4-untold": 3, "8.4-other-values": 3}
 const RETIRED: Array[String] = ["8.3-flinch", "8.3-drink", "8.4-way"]
 
@@ -446,8 +448,14 @@ static func _expected(v: Variant) -> Variant:
 	return v
 
 
-## The live record without what the rewrite put on the stage that the TS did not (ADDED_PROPS).
+## The live record without what the rewrite put on the stage that the TS did not (ADDED_PROPS), nor in a walk's data
+## (ADDED_DATA).
 static func _without_additions(rec: Dictionary, name_of: String) -> Dictionary:
+	if rec["walk"] is Array:
+		var data: Dictionary = ((rec["walk"] as Array)[1] as Dictionary).duplicate()
+		for k: String in ADDED_DATA:
+			data.erase(k)
+		(rec["walk"] as Array)[1] = data
 	var props: Array = []
 	for e: Variant in rec["props"]:
 		if not (ADDED_PROPS.get(name_of, []) as Array).has((e as Array)[0]):

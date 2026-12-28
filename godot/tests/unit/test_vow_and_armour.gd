@@ -1557,6 +1557,25 @@ func test_2_3_the_kit_in_any_order_unlocks_the_knight_once_and_the_sword_waits()
 	_end(r)
 
 
+## The card of the last of the three is heard too, whichever it is: the walk's own end cut it off in the update that
+## started it (Ch4.hold_last_card holds the end one update).
+func test_2_3_the_card_of_the_last_of_the_three_arms_is_heard_too() -> void:
+	const CARDS: Dictionary = {"2": "A SWORD / BLUNT. HE HOLDS IT LIKE A BONE.", "3": "A SWORD BELT / TWO SIZES TOO BIG. CLINK.",
+		"4": "A SHIELD / STILL WET."}
+	for order: Array in [["2", "3", "4"], ["4", "2", "3"], ["3", "4", "2"]]:
+		var r: Run = _begin()
+		var scene: LogScene = _scene(r, 3)
+		check(_to_walk(r, KIT) != null, "%s: the kit walk" % str(order))
+		for m: String in order:
+			var at: SvProjection.Vec2 = scene.marker(m)
+			_put(r, at.x, at.y, 3)
+			check(_inner(scene) is CardSteps.CardStep and _shown(scene).back() == CARDS[m], "%s: %s is up" % [order, CARDS[m]])
+			check(not scene.knighted, "%s: no knight while it is" % str(order))
+			_dismiss(r, 60)
+		check(_drive(r, func() -> bool: return scene.knighted, 600), "%s: then the knight" % str(order))
+		_end(r)
+
+
 ## 2.3 done without the arms (SKIP SCENE before they were found, and no replay gives them): in armour he has them.
 func test_2_3_skipped_before_the_arms_he_has_them_all_the_same() -> void:
 	for done: bool in [false, true]:

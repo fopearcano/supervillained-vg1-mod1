@@ -572,6 +572,36 @@ func test_3_1_any_order_of_piers_with_or_without_the_pulley_opens_the_book_and_r
 		_end(r)
 
 
+## The card of the last ship he looks at is heard too, whichever it is (Ch4.hold_last_card).
+func test_3_1_the_card_of_the_last_ship_is_heard_too() -> void:
+	const CARDS: Dictionary = {"1": "THE HORSE TRANSPORTS / UISSIERS. HORSES WALK IN THE SIDE DOOR. KNIGHTS WILL RIDE OUT.",
+		"2": "THE GALLEYS / LONG, LOW AND ALL OARS", "3": "THE GREAT SHIPS / TALLER THAN THE CHURCH AT HOME"}
+	for order: Array in [["1", "2", "3"], ["3", "1", "2"], ["2", "3", "1"]]:
+		var r: Run = _begin()
+		var scene: LogScene = _scene(r, 1)
+		check(_to_walk(r, LOOK, 6000, []) != null, "%s: the walk of the ships" % str(order))
+		var before: float = _meter(scene, "sentiment")
+		for m: String in order:
+			var at: SvProjection.Vec2 = scene.marker(m)
+			_put(r, at.x, at.y, 3)
+			check(_inner(scene) is CardSteps.CardStep and _texts(scene).back() == CARDS[m], "%s: %s is up" % [order, CARDS[m]])
+			for k: int in 60:
+				_step(r)
+			check_eq(_texts(scene).back(), CARDS[m], "%s: and stays up" % str(order))
+			for k: int in 200:
+				if k % 4 == 0:
+					r.game.input.trigger("confirm")
+				_step(r)
+				if not _inner(scene) is CardSteps.CardStep:
+					break
+		scene.pilot = r.pilot_on
+		check(_drive(r, func() -> bool:
+			var ww: WalkStep = _walk(scene)
+			return ww != null and str(ww._def.get("objective")) == BERTHS, 1200, []), "%s: then the berths" % str(order))
+		check_near(_meter(scene, "sentiment") - before, 9.0, "%s: +3 each, once" % str(order))
+		_end(r)
+
+
 ## The treats the scene reserved for the stage: eight arc points, legal ground, and the same eleven in all.
 func test_3_1_the_quay_arcs_are_laid_on_legal_ground() -> void:
 	var r: Run = _begin()

@@ -236,7 +236,8 @@ static func script_3_1() -> Array[Step]:
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.actor("sbrim").set_behavior({"kind": "follow", "target": ctx.player, "distance": 1.6, "speed": 2.4, "trail": true})),
 		S.fx({"item": "THE WONDERS BOOK"}),
 		S.card("WONDERS BOOK", "LOOK TO RECORD A MARVEL.", {"color": C.yellow, "seconds": 2.2}),
-		S.walk({
+		# In any order; the card of the one that ends the walk is heard too (Ch4.hold_last_card).
+		S.walk(Ch4.hold_last_card({
 			"objective": "LOOK AT THE SHIPS.",
 			"action": "LOOK",
 			"pickups": [
@@ -245,7 +246,7 @@ static func script_3_1() -> Array[Step]:
 				{"at": "3", "kind": "marvel", "label": "THE GREAT SHIPS", "text": "TALLER THAN THE CHURCH AT HOME", "effects": {"marvel": "THE GREAT SHIPS", "sentiment": 3.0}},
 			],
 			"onAction": func(ctx: StoryScene, _w: WalkStep.WalkState) -> void: ctx.say("OOOH.", SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy), C.yellow),
-		}.merged(squeak, true)),
+		}.merged(squeak, true))),
 		Ch3.DONE(),
 		S.say("sbrimbrulon", "NOW TURN AROUND. COUNT THE EMPTY BERTHS."),
 		S.walk({

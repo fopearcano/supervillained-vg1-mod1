@@ -515,14 +515,15 @@ static func script_2_3() -> Array[Step]:
 		S.call_fn(func(ctx: StoryScene) -> void:
 			for n: String in ["jack", "lad1", "lad2"]:
 				ctx.remove_actor(n)),
-		S.walk({
+		# In any order; the card of the one that ends the walk is heard too (Ch4.hold_last_card).
+		S.walk(Ch4.hold_last_card({
 			"objective": "GET THE SWORD, BELT AND SHIELD.",
 			"pickups": [
 				{"at": "2", "kind": "spot", "label": "A SWORD", "text": "BLUNT. HE HOLDS IT LIKE A BONE.", "sprite": "sword"},
 				{"at": "3", "kind": "spot", "label": "A SWORD BELT", "text": "TWO SIZES TOO BIG. CLINK.", "sprite": "belt"},
 				{"at": "4", "kind": "spot", "label": "A SHIELD", "text": "STILL WET.", "sprite": "shieldItem"},
 			],
-		}),
+		})),
 		S.fx({"unlock": "knight", "supervillained": 8.0}),
 		S.sound("star"),
 		S.skin("zampanoKnight"),

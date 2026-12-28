@@ -976,6 +976,36 @@ func test_8_1_one_loss_card_two_flashes_and_the_waking_line() -> void:
 	_end(r)
 
 
+## The card of the last thing of the study he looks at is heard too, whichever it is (Ch4.hold_last_card).
+func test_8_2_the_card_of_the_last_thing_in_the_study_is_heard_too() -> void:
+	for last: int in Ch8.STUDY_SPOTS.size():
+		var r: Run = _begin()
+		var scene: LogScene = _scene(r, 2, _home())
+		check(_to_walk(r, "LOOK AROUND THE STUDY") != null, "last %d: the walk round the study" % last)
+		var order: Array[int] = []
+		for k: int in Ch8.STUDY_SPOTS.size():
+			if k != last:
+				order.append(k)
+		order.append(last)
+		for k: int in order:
+			var spot: Dictionary = Ch8.STUDY_SPOTS[k]
+			var at: SvProjection.Vec2 = spot["at"]
+			_put(r, at.x, at.y, 3)
+			check(_inner(scene) is CardSteps.CardStep and _texts(scene).back().contains(str(spot["plain"])),
+				"last %d: %s is up (%s)" % [last, spot["plain"], _texts(scene).back()])
+			for s: int in 200:
+				if s % 4 == 0:
+					r.game.input.trigger("confirm")
+				_step(r)
+				if not _inner(scene) is CardSteps.CardStep:
+					break
+		scene.pilot = r.pilot_on
+		check(_drive(r, func() -> bool:
+			var ww: WalkStep = _walk(scene)
+			return ww == null or str(ww._def.get("objective")) != "LOOK AROUND THE STUDY", 1200, []), "last %d: then the scene goes on" % last)
+		_end(r)
+
+
 ## 8.2 on both oaths and both lamps: the right voice credited, the lamp accounted for (kept: it is not here), the old lines gone; the
 ## drawing of the bowl always there to choose, with a bare Book.
 func test_8_2_credits_the_right_voice_and_the_lamp_on_every_branch() -> void:
