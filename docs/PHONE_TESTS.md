@@ -115,9 +115,9 @@ says otherwise. In a browser the sound starts after the first tap.
   the story menu). **1.3** cross the lawn unseen (cones turn red when they see you; bushes hide you)
   or pay the toll. **1.4** bark Gomona and Menomale away, bring the ball back, and he runs off with it. **1.5** find the dog bed under the desk.
 - **The arrow back to who leads** (1.2, 2.3, 3.1, 3.4, 5.2, 7.2): walk away from the one you follow until he is off the screen:
-  within a second a yellow arrow at the edge says PIERRE WAITS (or YOUR FATHER, THE SELLER, THE CLOTH, THE DOGE); follow it
-  back and it goes. Behind a house in Venice (3.1) only his name shows, over the place. Near him, or with him in plain sight:
-  nothing.
+  a second or so after he stops, a yellow arrow at the edge says PIERRE WAITS (or YOUR FATHER, THE SELLER, THE CLOTH, THE
+  DOGE); follow it back and it goes. Behind a house in Venice (3.1) only his name shows, above the place. Near him, or with him
+  in plain sight: nothing (close beside a house his name may show above him). The same held sideways.
 - **2.x** dark wood (evade the beasts), falcon chase + flying stag, the preacher (BARK = preach,
   spends Sentiment), Fortune's wheel.
 - **3.1** wonder hunt (LOOK at sparkles; MARVEL popups fill the book). **3.3** kneel at the front

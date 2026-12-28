@@ -646,7 +646,9 @@ class STORY:
 		const FRESH: float = 0.5
 		const MAX_WAIT: float = 12.0
 		const CROSS_PACE: float = 1.4
-		const NAMED_AFTER: float = 0.6
+		const NAMED_AFTER: float = 1.3
+		const NAMED_FOR: float = 1.2
+		const IN_SIGHT: float = 0.35
 	const BELL_EVERY: float = 3.2
 	class BUMP:
 		const EVERY: float = 0.5

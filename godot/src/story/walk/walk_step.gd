@@ -882,13 +882,12 @@ func _draw_goal(ctx: StoryScene) -> void:
 		elif own != null and own.has("reach") and t == own["at"]:
 			r.draw_reach(s, own["reach"], own["open"])
 		# Edge arrow when the target is off-screen or behind a band; its name.
-		# (`quiet`: a scene's own target that is seen well enough without its name.)
-		var near: bool = (JsMath.hypot(t.x - p.gx, t.y - p.gy) < Config.STORY.GOAL_POINTER.CAPTION_NEAR
-			or (own != null and _truthy(own.get("quiet"))))
+		var near: bool = JsMath.hypot(t.x - p.gx, t.y - p.gy) < Config.STORY.GOAL_POINTER.CAPTION_NEAR
 		# Where the target is shown: lower in the curved world (no change while flat).
 		var shown: SvProjection.Vec2 = SvProjection.Vec2.new(s.x, s.y + ctx.world.curve.drop_at(s.x, s.y))
-		_arrow.point_at(shown, ctx.world.camera, ctx.w, ctx.h, slit, near,
-			_goal_top if t == _goal and own == null else 0.0, ctx.hud.bottom)
+		# (`top`: how tall a scene's own target stands, its name above it.)
+		var top: float = _goal_top if t == _goal and own == null else float(own.get("top", 0.0)) if own != null else 0.0
+		_arrow.point_at(shown, ctx.world.camera, ctx.w, ctx.h, slit, near, top, ctx.hud.bottom)
 
 
 ## Autopilot: reach pickups and the goal, keep out of sight, away from hostiles and fire.

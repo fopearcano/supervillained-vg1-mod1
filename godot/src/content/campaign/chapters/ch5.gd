@@ -240,6 +240,9 @@ static func script_5_2() -> Array[Step]:
 				if sc["clothT"] > 0:
 					return
 				sc["clothT"] = 1.4
+				# (Not while he waits: THE CLOTH WAITS then.)
+				if not Helpers.near(ctx, "porter", Config.STORY.LEAD.WAIT_DISTANCE):
+					return
 				var a: Actor = ctx.actor("porter")
 				ctx.say("[A BOLT OF RED CLOTH]", SvProjection.Vec2.new(a.gx, a.gy), "#ff6a6a"),
 		}),

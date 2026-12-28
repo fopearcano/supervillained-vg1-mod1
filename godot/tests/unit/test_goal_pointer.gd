@@ -219,6 +219,43 @@ static func _circle_hits_box(cx: float, cy: float, r: float, x: float, y: float,
 	var ny: float = JsMath.max(y, JsMath.min(cy, y + bh))
 	return JsMath.hypot(cx - nx, cy - ny) < r
 
+## Godot-only (2026-12-28): how much of a figure is in the play area.
+func test_the_share_of_a_figure_in_the_play_area() -> void:
+	var box: Callable = func(x: float, y: float) -> Depth.Rect: return Depth.Rect.new(x, y, 40, 100)
+	check_bits(GoalPointer.share_in_play(box.call(80, 150), 216, 400), 1, "whole")
+	check_bits(GoalPointer.share_in_play(box.call(-20, 150), 216, 400), 0.5, "half off the left")
+	check_bits(GoalPointer.share_in_play(box.call(206, 150), 216, 400), 0.25, "a quarter left on the right")
+	check_bits(GoalPointer.share_in_play(box.call(80, 350), 216, 400), 0.5, "half under the bottom edge")
+	check_bits(GoalPointer.share_in_play(box.call(80, P.VISIBLE_TOP - 75), 216, 400), 0.25, "under the HUD")
+	check_bits(GoalPointer.share_in_play(box.call(-20, 350), 216, 400), 0.25, "in a corner")
+	check_bits(GoalPointer.share_in_play(box.call(-41, 150), 216, 400), 0, "off it")
+	check_bits(GoalPointer.share_in_play(box.call(80, 401), 216, 400), 0, "below it")
+	check_bits(GoalPointer.share_in_play(box.call(80, P.LANDSCAPE_VISIBLE_TOP - 50), 430, 200), 0.5, "sideways: the short band")
+	check_bits(GoalPointer.share_in_play(box.call(80, 50), 430, 200, 96), 0.5, "or the HUD's own, when it is lower")
+
+## The name's box over the arrow's (its three corners lie SIZE px round its centre).
+static func _over_arrow(p: GoalPointer.PointerPlace, x: float, y: float, tw: float, th: float) -> bool:
+	return not p.seen and absf(x - p.x) < P.SIZE + tw / 2 and absf(y - p.y) < P.SIZE + th / 2
+
+## Godot-only (2026-12-28): on a phone's low view the corner that lifts a name off the thumb buttons put it over its own arrow, a
+## name of two lines whole: then it goes beside the arrow, in the view.
+func test_held_sideways_no_name_lies_over_its_own_arrow() -> void:
+	for v: Array in [[430.0, 200.0], [457.0, 206.0], [480.0, 216.0], [523.0, 235.0], [341.0, 211.0], [320.0, 198.0]]:
+		var vw: float = v[0]
+		var vh: float = v[1]
+		for size: Array in [[96.0, 8.0], [P.CAPTION_MAX_W, 8.0], [80.0, 18.0], [96.0, 18.0], [P.CAPTION_MAX_W, 18.0]]:
+			for deg: int in range(0, 360, 3):
+				var r: float = (deg * PI) / 180
+				for hud: float in [50.0, 58.0]:
+					var p: GoalPointer.PointerPlace = GoalPointer.goal_pointer(vw / 2 + JsMath.cos(r) * vw * 2, vh / 2 + JsMath.sin(r) * vw * 2,
+						vw, vh, null, hud)
+					var c: SvProjection.Vec2 = GoalPointer.caption_centre(p, size[0], size[1], vw, vh, 0, hud)
+					var at: String = "%.0fx%.0f, %.0f x %.0f px, %d degrees" % [vw, vh, size[0], size[1], deg]
+					if _over_arrow(p, c.x, c.y, size[0] - 6, size[1] - 6):
+						check(false, "%s: the name at (%.0f, %.0f) over the arrow at (%.0f, %.0f)" % [at, c.x, c.y, p.x, p.y])
+					if c.x - size[0] / 2 < 0 or c.x + size[0] / 2 > vw or c.y - size[1] / 2 < 0 or c.y + size[1] / 2 > vh:
+						check(false, "%s: off the view" % at)
+
 func test_keeps_the_name_off_the_thumb_buttons_and_the_resting_joystick_at_every_sideways_size_either_hand() -> void:
 	for v: Array in [[430.0, 200.0], [457.0, 206.0], [480.0, 216.0], [523.0, 235.0], [341.0, 211.0]]:
 		var vw: float = v[0]
@@ -242,12 +279,14 @@ func test_keeps_the_name_off_the_thumb_buttons_and_the_resting_joystick_at_every
 			# In sight near the bottom corners.
 			for tx: float in [20.0, 60.0, 100.0, vw - 100, vw - 60, vw - 20]:
 				targets.push_back([tx, vh - 24])
-			for tw: float in [24.0, 64.0, P.CAPTION_MAX_W]:
+			for size: Array in [[24.0, 8.0], [64.0, 8.0], [P.CAPTION_MAX_W, 8.0], [96.0, 18.0]]:
+				var tw: float = size[0]
+				var th: float = size[1]
 				for t: Array in targets:
 					var p: GoalPointer.PointerPlace = GoalPointer.goal_pointer(t[0], t[1], vw, vh, null, 50)
-					var c: SvProjection.Vec2 = GoalPointer.caption_centre(p, tw, 8, vw, vh, 0, 50)
+					var c: SvProjection.Vec2 = GoalPointer.caption_centre(p, tw, th, vw, vh, 0, 50)
 					for k: Array in round_things:
-						if _circle_hits_box(k[0], k[1], k[2], c.x - tw / 2, c.y - 4, tw, 8):
+						if _circle_hits_box(k[0], k[1], k[2], c.x - tw / 2, c.y - th / 2, tw, th):
 							check(false, "%sx%s %s hand, name %s px for (%s, %s) at (%s, %s)" % [vw, vh,
 								"left" if mirrored else "right", tw, JsMath.round(t[0]), JsMath.round(t[1]), c.x, c.y])
 
@@ -341,6 +380,8 @@ func test_fixture_caption_of_every_pointer() -> void:
 	# Sideways names held at the view's top margin by a corner too tall for the view (captionCentre's
 	# `Math.max(4 + th / 2, ...)`, met only in the short 300 x 140 view).
 	var floors: int = 0
+	# Sideways names the TS lifted over their own arrow: beside it now (test_held_sideways_no_name_lies_over_its_own_arrow).
+	var beside: int = 0
 	for row: Array in rows:
 		var w: float = Fixtures.num(row[0])
 		var h: float = Fixtures.num(row[1])
@@ -356,6 +397,10 @@ func test_fixture_caption_of_every_pointer() -> void:
 		if (w > h and h - P.LANDSCAPE_CORNER_H - 2 - th / 2 < 4 + th / 2
 				and _same(Fixtures.num(want[1]), JsMath.round(4 + th / 2))):
 			floors += 1
+		if w > h and _over_arrow(p, Fixtures.num(want[0]), Fixtures.num(want[1]), tw, th) and not _same(c.x, Fixtures.num(want[0])):
+			beside += 1
+			check(_same(c.y, Fixtures.num(want[1])) and not _over_arrow(p, c.x, c.y, tw, th), "%sx%s %s: beside the arrow" % [w, h, _place_text(p)])
+			continue
 		var why: PackedStringArray = []
 		for k: int in 2:
 			var got: float = c.x if k == 0 else c.y
@@ -373,3 +418,4 @@ func test_fixture_caption_of_every_pointer() -> void:
 	check_eq(bad, 0, "rows that differ")
 	check_eq(flips.size(), 0, "flips at a half: %s" % ", ".join(flips))
 	check(floors > 20, "corner names at the top margin: %d" % floors)
+	check(beside > 0 and beside < rows.size() / 20.0, "names beside their arrow: %d of %d" % [beside, rows.size()])

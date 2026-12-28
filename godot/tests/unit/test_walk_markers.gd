@@ -384,6 +384,10 @@ func _caption(a: OffscreenArrow, want: Variant, what: String) -> bool:
 			t.style["align"], t.style["color"], t.style["outline"], w])
 	return ok
 
+## The names the TS lifted over their own arrow, held sideways (2026-12-28: beside it now, GoalPointer.caption_centre), by the
+## operation that placed them: the name's x then and now. It stays there until the next one places it.
+const BESIDE: Dictionary = {61: [65.0, 81.0], 63: [357.0, 349.0], 81: [281.0, 260.0]}
+
 func test_fixture_arrow() -> void:
 	var f: Dictionary = Fixtures.load("walk_markers/arrow")
 	var ops: Array = f["ops"]
@@ -396,6 +400,7 @@ func test_fixture_arrow() -> void:
 	var arrows: int = 0
 	var shown: int = 0
 	var built: int = 0
+	var beside: Variant = null
 	for k: int in ops.size():
 		var op: Array = ops[k]
 		match str(op[0]):
@@ -415,6 +420,12 @@ func test_fixture_arrow() -> void:
 					slit, op[8], Fixtures.num(op[9]), Fixtures.num(op[10]))
 		var want: Array = states[k]
 		var what: String = "op %d %s" % [k, op]
+		if str(op[0]) not in ["caption", "clear"]:
+			beside = BESIDE.get(k)
+		if beside != null and want[1] != null:
+			check_bits(want[1][2], beside[0], what + ": the TS's x")
+			want = want.duplicate(true)
+			want[1][2] = beside[1]
 		if not _gfx(a._g, gfx[int(want[0])], what) or not _caption(a, want[1], what):
 			break
 		if not _strokes(a._g, geometry[int(want[0])], what):

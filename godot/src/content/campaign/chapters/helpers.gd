@@ -89,9 +89,10 @@ class FollowState extends RefCounted:
 	var gate_wait: float = -1
 	## Waypoints the leader has reached, the one he stands at included (its checkpoint passed, announced).
 	var reached: int = 0
-	## `waits`: the scene's time when the dog was left behind (INF: he is with him), and whether the leader is hidden where he
-	## was last looked at.
+	## `waits`: the scene's time when the dog was left behind (INF: he is with him) and when the leader's name came up (-INF: it
+	## is not up); the place he was last looked at, and whether he is hidden there.
 	var left_at: float = INF
+	var named_at: float = -INF
 	var looked: SvProjection.Vec2 = null
 	var hidden: bool = false
 
@@ -151,26 +152,43 @@ static func follow_leader(o: Dictionary) -> Step:
 	return S.walk(walk)
 
 
-## The walk's pointer to the leader once he has stood waiting for NAMED_AFTER s (the dog further behind than WAIT_DISTANCE):
-## the arrow and his name while he is off the view, his name alone over the place where a house or a tree hides him; in
-## plain sight nothing (`quiet`). null while the dog is with him.
+## The walk's pointer to the leader once he has stood waiting for NAMED_AFTER s (the dog further behind than WAIT_DISTANCE;
+## what he said last is over by then) and cannot be seen: the arrow and his name while he is off the view; his name alone,
+## above his head, where a house or a tree stands before him. It stays NAMED_FOR s at least, time to read it, though the dog
+## is back sooner. null: none (he is in sight, or the dog is with him).
 static func _waiting_pointer(st: FollowState, ctx: StoryScene) -> Variant:
 	const L := Config.STORY.LEAD
 	var a: Actor = ctx.actors.get(str(st.o["leader"]))
-	if a == null or JsMath.hypot(a.gx - ctx.player.gx, a.gy - ctx.player.gy) <= L.WAIT_DISTANCE:
-		st.left_at = INF
+	if a == null:
 		return null
-	st.left_at = JsMath.min(st.left_at, ctx.time)
-	if ctx.time - st.left_at < L.NAMED_AFTER:
+	var left: bool = JsMath.hypot(a.gx - ctx.player.gx, a.gy - ctx.player.gy) > L.WAIT_DISTANCE
+	st.left_at = JsMath.min(st.left_at, ctx.time) if left else INF
+	var due: bool = ctx.time - st.left_at >= L.NAMED_AFTER or ctx.time - st.named_at < L.NAMED_FOR
+	if not due or Helpers._leader_in_sight(st, ctx, a, left):
+		st.named_at = -INF
 		return null
-	# Looked at once for each place he stands at (every tall thing of the stage is asked); the people move on.
-	if st.looked == null or st.looked.x != a.gx or st.looked.y != a.gy:
+	if st.named_at == -INF:
+		st.named_at = ctx.time
+	return {"at": SvProjection.Vec2.new(a.gx, a.gy), "label": st.o["waits"], "top": -a.cull_box.y}
+
+
+## Whether the player sees the leader: enough of his figure (IN_SIGHT) in the view below the HUD, his feet out of it or not,
+## and nothing tall standing before him (World.hides_spot: by their boxes, so he may still show beside a roof). That is looked
+## at once for each place he waits at (`waits`; every tall thing of the stage is asked); the people move on.
+static func _leader_in_sight(st: FollowState, ctx: StoryScene, a: Actor, waits: bool) -> bool:
+	if waits and (st.looked == null or st.looked.x != a.gx or st.looked.y != a.gy):
 		st.looked = SvProjection.Vec2.new(a.gx, a.gy)
 		var people: Array[Entity] = []
 		for e: Actor in ctx.actors.values():
 			people.append(e)
 		st.hidden = ctx.world.hides_spot(a.gx, a.gy, a.cull_box, people)
-	return {"at": SvProjection.Vec2.new(a.gx, a.gy), "label": st.o["waits"], "quiet": not st.hidden}
+	if st.hidden:
+		return false
+	var s: SvProjection.Vec2 = SvProjection.grid_to_screen(a.gx, a.gy)
+	var x: float = s.x - (ctx.world.camera.x - ctx.w / 2)
+	var y: float = s.y + ctx.world.curve.drop_at(s.x, s.y) - (ctx.world.camera.y - ctx.h / 2)
+	var b: Depth.Rect = a.cull_box
+	return GoalPointer.share_in_play(Depth.Rect.new(x + b.x, y + b.y, b.w, b.h), ctx.w, ctx.h, ctx.hud.bottom) >= Config.STORY.LEAD.IN_SIGHT
 
 
 static func _follow_plan(st: FollowState, ctx: StoryScene, a: Actor) -> Array[Follow.FollowWaypoint]:

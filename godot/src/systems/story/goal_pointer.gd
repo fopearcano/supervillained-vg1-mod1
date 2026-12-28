@@ -109,6 +109,14 @@ static func goal_pointer(vx: float, vy: float, w: float, h: float, slit: Object,
 	)
 
 
+## Godot-only: how much of a figure's `box` (view px) lies in the play area of a `w` x `h` view, from 0 to 1: below the HUD
+## (`hud_bottom` as in goal_pointer) and inside the view's edges.
+static func share_in_play(box: Depth.Rect, w: float, h: float, hud_bottom: float = 0.0) -> float:
+	var iw: float = JsMath.min(box.x + box.w, w) - JsMath.max(box.x, 0)
+	var ih: float = JsMath.min(box.y + box.h, h) - JsMath.max(box.y, GoalPointer._limits(w, h, hud_bottom).visible_top)
+	return (iw * ih) / (box.w * box.h) if iw > 0 and ih > 0 else 0.0
+
+
 ## The centre of the goal's name (`tw` x `th` px) for pointer `p`: CAPTION_LIFT px above a target
 ## in sight, or one text height over the top of a tall one (`top`: px it stands above its ground
 ## point, an exit landmark) if that is higher, not above TOP (LANDSCAPE_TOP sideways, or under
@@ -132,4 +140,8 @@ static func caption_centre(p: PointerPlace, tw: float, th: float, w: float, h: f
 		var corner_top: float = h - P.LANDSCAPE_CORNER_H
 		if in_corner and y + th / 2 > corner_top:
 			y = JsMath.max(4 + th / 2, corner_top - 2 - th / 2)
+			# Godot-only: on a phone's low view that is where the arrow is kept too, and a name of two lines lay over it: it
+			# goes beside the arrow, toward the middle.
+			if not p.seen and absf(x - p.x) < P.SIZE + tw / 2 - 1 and absf(y - p.y) < P.SIZE + th / 2 - 1:
+				x = p.x + (P.SIZE + 3 + tw / 2) * (1.0 if p.x < w / 2 else -1.0)
 	return SvProjection.Vec2.new(JsMath.round(x), JsMath.round(y))

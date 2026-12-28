@@ -640,13 +640,13 @@ func scenario_vow() -> bool:
 
 
 ## The walks behind a leader who waits when he is left behind, Zampano out of his sight: [the shot, the sub-level, the walk's objective, the
-## leader, how long the autopilot follows first (ms; -1: until a house hides him), where Zampano is then]. The arrow and his name at the view's edge; and in Venice
-## (c3-follow-house) his name over the house he waits behind.
+## leader, how long the autopilot follows first (ms; -1: until he is behind the house of c3-follow-house), where Zampano is then]. The arrow
+## and his name at the view's edge; and in Venice his name over the house he waits behind.
 const FOLLOWS: Array[Array] = [
-	["c1-follow", "1.2", "FOLLOW YOUR FATHER.", "prof", 0, [2.5, 12.5]],
+	["c1-follow", "1.2", "FOLLOW YOUR FATHER.", "prof", 0, [22.5, 12.5]],
 	["c2-follow", "2.3", "FOLLOW PIERRE TO VENICE.", "pierre", 2500, [10.5, 28.5]],
 	["c3-follow", "3.1", "FOLLOW PIERRE.", "sbrim", 3000, [21.5, 34.5]],
-	["c3-follow-house", "3.1", "FOLLOW PIERRE.", "sbrim", -1, [10.5, 14.2]],
+	["c3-follow-house", "3.1", "FOLLOW PIERRE.", "sbrim", -1, [4.0, 40.2]],
 	["c3-follow-seller", "3.4", "FOLLOW THE BREAD SELLER. STAY HIDDEN.", "seller", 12000, [60.5, 32.5]],
 	["c5-follow", "5.2", "FOLLOW THE RED CLOTH FROM THE HOUSE TO THE COMMON PILE.", "porter", 0, [2.5, 28.5]],
 	["c7-follow", "7.2", "FOLLOW THE DOGE'S BANNER ASHORE.", "doge", 6000, [22.5, 30.5]],
@@ -665,13 +665,13 @@ func scenario_follow() -> bool:
 		var a: Actor = scene.actor(str(f[3]))
 		if int(f[4]) >= 0:
 			wait(int(f[4]))
-		elif not until(func() -> bool: return scene.world.hides_spot(a.gx, a.gy, a.cull_box, [a] as Array[Entity]), 60000, "a house"):
+		elif not until(func() -> bool: return a.gy > 44.0, 60000, "the house"):
 			return false
 		scene.pilot = null
 		scene.game.input.override = SvInput.Override.new(0.0, 0.0)
 		scene.player.set_grid_position(f[5][0], f[5][1])
 		scene.world.snap_camera()
-		wait(1000)
+		wait(1700)
 		if not await shot(str(f[0])):
 			return false
 	close_page()
