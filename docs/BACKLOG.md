@@ -125,6 +125,12 @@ the spot against walls, the facing flicker, the sideways view.
    camera sway. Move each into `godot/src/config/config.gd` when it is next tuned (then `npm run record-config`:
    the config lock's golden, named in the commit and in `DECISIONS.md`).
 
+- **The walks behind a leader show no way back to him** (2026-12-28; the owner's call, a new thing on the screen): in 1.2, 2.3, 3.1,
+  3.4, 5.2 and 7.2 he waits when he is left 3.2 tiles behind, for as long as it takes, and once he is out of the view nothing says
+  where he is (in 3.1 the quay runs 60 tiles the other way). Going back always works. 6.3 has an arrow, PIERRE WAITS
+  (`stragglers.gd`); the same could show in the others only while he waits. `Helpers.follow_leader`,
+  `godot/src/content/campaign/chapters/helpers.gd`.
+
 ## 2. Remaining structural problems
 
 None blocks work; fix each when the code around it is next changed.
@@ -494,9 +500,13 @@ screenshots' staleness, the frozen TS game's brief strips.
 - `logoWidth` counts a character it has no glyph for 6 wide (plus the gap), but `logoTexture` draws it as the 3-wide
   space, so its canvas comes out wider than the lettering. Only unknown letters reach it.
   `godot/src/ui/widgets/logo.gd`; phase 02.
-- The menus' 0.25 s guard (OPTIONS, CONTROLS, the confirm) and the goodbye card's 0.5 s delay input rather than drop
-  it: a tap made in the first 0.25 s (or a key still within its 0.25 s life) picks as soon as the menu starts listening,
-  and a tap on the goodbye card before 0.5 s closes it at 0.5 s. `godot/src/ui/screens/`; phase 02.
+- The first moments of the title (0.6 s), LEVELS and a level's scenes (0.3 s), COUCH and GLOSSARY (0.25 s), Game Over (0.8 s)
+  and the goodbye card (0.5 s) delay a tap rather than drop it: made then, it picks as soon as the screen starts listening.
+  (OPTIONS, CONTROLS, the pauses and the questions drop it since 2026-12-28, `Overlay.TapGuard`: a double tap on NEW GAME
+  answered YES.) A key still within its 0.25 s life waits on all of them. `godot/src/ui/screens/`; phase 02.
+- On the lowest view (320 x 198, a 16:10 tablet on its side) OPTIONS' rows go 4 px past each side, their boxes' edges only,
+  and CONTROLS' help ends 5 px below the glass. `godot/src/ui/screens/{options,controls}_scene.gd`;
+  2026-12-28.
 - In a `PickList` with no buttons an arrow makes the selection NaN for good (`(k + 1) % 0`) until its owner sets it.
   Never reached (every list has buttons). `godot/src/ui/widgets/pick_list.gd`; phase 02.
 - A character whose delivered sheet fails to load could show a visible placeholder instead of the white texture; a

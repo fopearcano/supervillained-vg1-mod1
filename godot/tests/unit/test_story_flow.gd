@@ -1479,6 +1479,43 @@ func test_skip_scene_asks_first_then_commits_what_it_did_and_closes_the_menus_at
 	_end(game)
 
 
+## Taps the middle of the row `label` of the menu on top twice, `gap` steps from the first lift to the second press.
+func _double_tap(game: Game, label: String, gap: int) -> void:
+	var menu: Menu = game.scenes.top.get("menu")
+	var r: Depth.Rect = menu.row_rect(Runner.row_index(menu, label))
+	for k: int in 2:
+		game.input.push_press(r.x + r.w / 2, r.y + r.h / 2)
+		game.loop.step_now(3)
+		game.input.push_release(r.x + r.w / 2, r.y + r.h / 2)
+		game.loop.step_now(gap if k == 0 else 40)
+
+
+## On a 20:9 phone YES lies under SKIP SCENE, and SOUND or TEXT under NO: a double tap on the first left the question
+## unseen and the scene skipped, on the other it changed the setting.
+func test_a_double_tap_in_the_storys_pause_skips_nothing_and_changes_no_setting() -> void:
+	for gap: int in [2, 12, 18]:
+		var game: Game = _begin(_two_levels(100.0))
+		Game.window_override = Vector2i(1080, 2400)
+		game.resize()
+		_save(["1.1"])
+		_flow.story.state = CampaignSave.load_campaign()
+		_play(game, "1.2")
+		game.loop.step_now(30)
+		if _open_pause(game) == null:
+			_end(game)
+			return
+		game.loop.step_now(40)
+		var was: String = JsJson.stringify(game.settings.to_json())
+		for label: String in ["SKIP SCENE", "RESTART SCENE", "QUIT TO TITLE"]:
+			_double_tap(game, label, gap)
+			check(game.scenes.top is ConfirmScene, "%d steps apart, %s: the question (%s)" % [gap, label, _kind_on(game)])
+			_double_tap(game, "NO", gap)
+			check(game.scenes.top is StoryPauseScene, "%d steps apart, %s, NO: the pause (%s)" % [gap, label, _kind_on(game)])
+		check_eq(JsJson.stringify(game.settings.to_json()), was, "%d steps apart: no setting changed" % gap)
+		check(not CampaignRules.is_complete(_flow.story.state, "1.2"), "%d steps apart: 1.2 not skipped" % gap)
+		_end(game)
+
+
 func test_quit_to_title_asks_first_then_keeps_only_the_time() -> void:
 	var game: Game = _begin(_two_levels(100.0))
 	var story: StoryFlow = _flow.story

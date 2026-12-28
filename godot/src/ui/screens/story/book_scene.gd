@@ -41,6 +41,8 @@ var page_root: Node2D = Node2D.new()
 var foot: PixelText = PixelText.new("", {"color": "#6a4a20"}).set_origin(0.5, 0)
 ## The band's page, the last one (a spread of its own sideways).
 var band: BandPage
+## When the page last turned (`time`).
+var _turned_at: float = -INF
 ## Straight to the band's page, from any other.
 var band_tab: BandPage.PaperButton = BandPage.PaperButton.new("BAND >")
 var rows: Array[BookRow] = []
@@ -325,6 +327,7 @@ func back() -> void:
 
 func _turn(to: int) -> void:
 	page = to
+	_turned_at = time
 	_show()
 	game.audio.play("click")
 
@@ -340,7 +343,8 @@ func update(dt: float) -> void:
 		var a: Variant = band.update(dt, input)
 		if a is String and a == "prev":
 			_turn(page - 1)
-		elif a is String and a == "close":
+		elif a is String and a == "close" and time - _turned_at > Config.INPUT.DOUBLE_TAP_TIME + Config.INPUT.TAP_MAX_TIME:
+			# Godot-only: CLOSE stands where BAND > was: the second tap of a double tap there closes nothing.
 			on_close.call()
 		return
 	var taps: Array[InputTypes.Tap] = input.consume_taps()

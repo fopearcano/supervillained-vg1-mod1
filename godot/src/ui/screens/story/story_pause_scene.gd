@@ -18,6 +18,7 @@ var title: PixelText = PixelText.new("PAUSED", {"color": Retro.C.yellow, "scale"
 var menu: Menu
 var game: Game
 var actions: Dictionary
+var _taps: Overlay.TapGuard = Overlay.TapGuard.new()
 
 
 func _init(p_game: Game, p_actions: Dictionary) -> void:
@@ -94,4 +95,6 @@ func update(dt: float) -> void:
 	if input.consume("menu") or input.consume("back"):
 		(actions["resume"] as Callable).call()
 		return
+	# Godot-only: the second tap of a double tap on a question's NO, or on CONTROLS' BACK, picks nothing here.
+	_taps.update(dt, game)
 	menu.update(dt, input)

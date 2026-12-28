@@ -7385,3 +7385,13 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   the window reaches under the hole, as read in Godot's Android layer; seen only with a made-up safe area.)
 - **Where**: `Game` (`_hear_page`, `follow_insets`, `_notification`).
 - **Tests**: `test_game.gd`; `test_input.gd` (the cancelled finger); the lost focus, the hidden page and the cancelled touch in `npm run smoke:greenzone` (Chromium), each red without its own part of the change. That the music stops was heard only by a meter on the page's sound, by hand. **Pending**: a phone's browser, and a phone with a camera hole (`docs/PHONE_TESTS.md`).
+
+## A double tap never answers the question it opened (2026-12-28; found by the same check)
+
+- **The fault** (in the TypeScript game too): a menu listens only 0.25 s after it opens, but kept the taps made before that and read them then. The second tap of a double tap on NEW GAME fell on YES where YES lies under it (some 16:9 phones, 16:10 tablets of 1600 x 2560, some browser windows): the saved story was gone, the question unseen.
+  The same on SKIP SCENE in both pauses on most phones. And where a screen gives the one under it back, a double tap on its button changed a setting there: CONTROLS' BACK the DIFFICULTY in OPTIONS, a question's NO the MUSIC in the pause.
+- **What it does now**: in the questions, OPTIONS, CONTROLS and the two pauses a tap picks only if its finger went down more than a double tap's time (`INPUT.DOUBLE_TAP_TIME`, 0.32 s) after the menu came, or came back, on top. The keys are as they were (NO is the row selected). In the Wonders Book, CLOSE, which stands where BAND > was, closes nothing
+  for the length of a double tap after the page turns (`DOUBLE_TAP_TIME` + `TAP_MAX_TIME`, 0.62 s).
+- **Not changed**: the title, LEVELS, a level's scenes, COUCH, GLOSSARY, Level End, Game Over and the goodbye card: nothing is lost there.
+- **Where**: `Overlay.TapGuard`, `Overlay.menu_listens`, `BookScene`.
+- **Tests**: `test_screens.gd`, `test_walk_flow_lifecycle.gd` (real touches: NEW GAME on three views, the walk's pause, CONTROLS over OPTIONS, up to a double tap's limit), `test_story_flow.gd` (the story's pause), `test_book_scene.gd` (`DOUBLE_TAPPED`: the one step of the TS's recorded runs that was this double tap).

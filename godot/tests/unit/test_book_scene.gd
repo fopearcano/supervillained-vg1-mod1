@@ -19,6 +19,9 @@ extends TestCase
 
 const SCRATCH: String = "user://test-storage/book-scene/"
 const DT: float = 1.0 / 60.0
+## The one step of the runs whose log is not the TS's (2026-12-28), by run: a tap on CLOSE in the very update after BAND >
+## turned the page. That is a double tap on the tab, whose second tap closed the Book; now it closes nothing.
+const DOUBLE_TAPPED: Dictionary = {"rich": 58}
 ## Every icon the Book can draw (the dump's ICON_KEYS).
 const ICON_KEYS: Array[String] = ["tear", "tri", "cross", "coin", "relic", "sparkle", "shard", "treat", "poop", "barkIcon",
 	"thought"]
@@ -511,12 +514,60 @@ func test_the_book_turned_by_taps_keys_and_the_band_tab_as_the_ts_turns_it() -> 
 				scene.band.close_button.focused, scene.time, scene.page_root.get_child_count(), scene.texts.size(),
 				scene.band_tab.pos_x, scene.band_tab.pos_y,
 			]
-			var d: String = _diff(got, wants[k], "%s, op %d %s" % [run["state"], k, str(op)])
+			var want: Array = wants[k]
+			if DOUBLE_TAPPED.get(run["state"]) == k:
+				check_eq(want[0], ["close"], "the TS closed the Book here")
+				want = want.duplicate()
+				want[0] = []
+			var d: String = _diff(got, want, "%s, op %d %s" % [run["state"], k, str(op)])
 			if d != "":
 				check(false, d)
 				break
 		scene.root.free()
 	_end(game)
+
+
+## CLOSE stands where BAND > was: the second tap of a double tap on the tab leaves the Book open on the band's page, whatever
+## the view; < BACK answers at once, and CLOSE after that.
+func test_a_double_tap_on_the_band_tab_does_not_close_the_book() -> void:
+	var log_to: Array = []
+	var game: Game = _begin(log_to)
+	for view: Array in [[200.0, 430.0], [216.0, 384.0], [480.0, 216.0]]:
+		for gap: int in [1, 6, 12, 20, 34]:
+			var at: String = "%dx%d, %d steps apart" % [view[0], view[1], gap]
+			var scene: BookScene = BookScene.new(game, CampaignRules.new_campaign(), func() -> void: log_to.append("close"))
+			scene.resize(view[0], view[1])
+			_updates(scene, 30)
+			var x: float = scene.band_tab.pos_x + scene.band_tab.w / 2
+			var y: float = scene.band_tab.pos_y + 2
+			check(scene.band.close_button.contains(x, y), "%s: CLOSE is where the tab was" % at)
+			game.input.push_tap(x, y)
+			_updates(scene, gap)
+			check(scene.on_band, "%s: the band's page" % at)
+			log_to.clear()
+			game.input.push_tap(x, y)
+			_updates(scene, 1)
+			check(scene.on_band and not log_to.has("close"), "%s: still there (%s)" % [at, str(log_to)])
+			_updates(scene, 40)
+			game.input.push_tap(x, y)
+			_updates(scene, 1)
+			check(log_to.has("close"), "%s: CLOSE closes it once that is over" % at)
+			scene.root.free()
+	var other: BookScene = BookScene.new(game, CampaignRules.new_campaign(), func() -> void: log_to.append("close"))
+	other.resize(200.0, 430.0)
+	_updates(other, 30)
+	game.input.push_tap(other.band_tab.pos_x + 2, other.band_tab.pos_y + 2)
+	_updates(other, 1)
+	game.input.push_tap(other.band.prev_button.pos_x + 2, other.band.prev_button.pos_y + 2)
+	_updates(other, 1)
+	check(not other.on_band, "< BACK answers at once")
+	other.root.free()
+	_end(game)
+
+
+func _updates(scene: BookScene, n: int) -> void:
+	for k: int in n:
+		scene.update(DT)
 
 
 # --- The band page as the Book holds it ------------------------------------------------------------------------------

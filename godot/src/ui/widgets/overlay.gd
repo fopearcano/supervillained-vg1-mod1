@@ -14,6 +14,40 @@ var h: float = 400
 var time: float = 0.0
 var game: Game
 var dim_alpha: float
+var _taps: TapGuard = TapGuard.new()
+
+## A menu that a press can open listens to nothing for this long (seconds).
+const MENU_GUARD: float = 0.25
+
+
+## Godot-only: the taps a menu must not read. A row lies where the tap that opened the menu landed, or the tap that closed
+## the screen over it (YES over NEW GAME, a setting under BACK or NO), and that tap may be the first of a double tap. So a
+## tap picks only if its finger went down later than a double tap's second one can (INPUT.DOUBLE_TAP_TIME) after the menu
+## came, or came back, on top. (The TS kept the first taps waiting, and picked with them at 0.25 s.)
+class TapGuard:
+	extends RefCounted
+	## How long the menu has been on top.
+	var _on_top: float = 0.0
+	## Game.time at its last step: a menu under another screen has none.
+	var _last: float = -INF
+	## A finger went down since the taps count.
+	var _finger: bool = false
+
+	## Each step before the menu reads its input.
+	func update(dt: float, game: Game) -> void:
+		if game.time - _last > 0.1:
+			_on_top = 0.0
+			_finger = false
+		_last = game.time
+		_on_top += dt
+		var input: SvInput = game.input
+		if _on_top <= Config.INPUT.DOUBLE_TAP_TIME:
+			# The presses go, and the taps with them.
+			input.consume_presses()
+		elif input.peek_presses().size() > 0:
+			_finger = true
+		elif not _finger:
+			input.consume_taps()
 
 
 func _init(p_game: Game, p_dim_alpha: float) -> void:
@@ -37,6 +71,13 @@ func layout() -> void:
 
 func update(dt: float) -> void:
 	time += dt
+
+
+## Whether the menu may read this step's input: not in its first MENU_GUARD s (the keys wait meanwhile), and its first taps
+## are dropped (TapGuard).
+func menu_listens(dt: float) -> bool:
+	_taps.update(dt, game)
+	return time > MENU_GUARD
 
 
 static func big(text: String, color: String, text_scale: float, extra: Dictionary = {}) -> PixelText:

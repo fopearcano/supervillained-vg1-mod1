@@ -70,4 +70,6 @@ func update(dt: float) -> void:
 	if input.consume("menu") or input.consume("back"):
 		(actions["resume"] as Callable).call()
 		return
+	# Godot-only: the second tap of a double tap on a question's NO, or on CONTROLS' BACK, picks nothing here.
+	_taps.update(dt, game)
 	menu.update(dt, input)

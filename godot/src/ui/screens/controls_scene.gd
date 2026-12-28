@@ -185,5 +185,5 @@ func update(dt: float) -> void:
 	if input.consume("menu") or input.consume("back"):
 		_on_back.call()
 		return
-	if time > 0.25:
+	if menu_listens(dt):
 		menu.update(dt, input)

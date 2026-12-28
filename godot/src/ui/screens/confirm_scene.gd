@@ -59,5 +59,5 @@ func update(dt: float) -> void:
 	if game.input.consume("back"):
 		back()
 		return
-	if time > 0.25:
+	if menu_listens(dt):
 		menu.update(dt, game.input)

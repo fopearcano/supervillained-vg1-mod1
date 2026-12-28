@@ -608,6 +608,105 @@ func test_new_game_over_a_saved_story_asks_first() -> void:
 	_end(game)
 
 
+## A finger on the glass at a logical point of the view, down then up `held` steps later, through the game's own input.
+func _finger(game: Game, x: float, y: float, held: int) -> void:
+	var r: Rect2 = Rect2(game.present.position, game.present.size)
+	var e: InputEventScreenTouch = InputEventScreenTouch.new()
+	e.position = Vector2(r.position.x + x * r.size.x / game.width, r.position.y + y * r.size.y / game.height)
+	e.pressed = true
+	game._input(e)
+	_steps(game, held)
+	e = e.duplicate()
+	e.pressed = false
+	game._input(e)
+
+
+## A double tap on NEW GAME, on views where YES comes to lie under it: the question stays, the saved story too (it was
+## answered before it was seen, and the story wiped). The slowest is a double tap's own limit (INPUT.DOUBLE_TAP_TIME, 0.32 s).
+func test_a_double_tap_on_new_game_never_wipes_the_saved_story() -> void:
+	for window: Vector2i in [Vector2i(1600, 2560), Vector2i(1440, 2560), Vector2i(1080, 1860)]:
+		for gap: int in [2, 12, 18]:
+			var game: Game = _begin()
+			Game.window_override = window
+			game.resize()
+			var saved: Dictionary = CampaignRules.new_campaign()
+			saved["completed"] = ["1.0", "1.1", "1.2"]
+			CampaignSave.save_campaign(saved)
+			var flow: Flow = Flow.new(game)
+			flow.to_title()
+			_steps(game, 90)
+			var title: TitleScene = game.scenes.top as TitleScene
+			var row: Depth.Rect = title.menu.row_rect(Runner.row_index(title.menu, "NEW GAME"))
+			_finger(game, row.x + row.w / 2, row.y + row.h / 2, 3)
+			_steps(game, 1)
+			var at: String = "%dx%d, %d steps apart" % [window.x, window.y, gap]
+			check(game.scenes.top is ConfirmScene, "%s: the question (%s)" % [at, _kind_on(game)])
+			_steps(game, gap)
+			_finger(game, row.x + row.w / 2, row.y + row.h / 2, 3)
+			_steps(game, 60)
+			check(game.scenes.top is ConfirmScene, "%s: still the question (%s)" % [at, _kind_on(game)])
+			check_eq(CampaignSave.load_campaign()["completed"], ["1.0", "1.1", "1.2"], "%s: the story kept" % at)
+			title = null
+			_end(game)
+
+
+## Taps the middle of the row `label` of the menu on top twice, `gap` steps from the first lift to the second press.
+func _double_tap(game: Game, label: String, gap: int) -> void:
+	var menu: Menu = game.scenes.top.get("menu")
+	var row: Depth.Rect = menu.row_rect(Runner.row_index(menu, label))
+	_finger(game, row.x + row.w / 2, row.y + row.h / 2, 3)
+	_steps(game, gap)
+	_finger(game, row.x + row.w / 2, row.y + row.h / 2, 3)
+	_steps(game, 40)
+
+
+## The same in the walk's pause: SKIP SCENE stays a question (on a 20:9 phone YES lies under it); NO, and CONTROLS' BACK,
+## give the menu under them back, and the second tap changes no setting there (MUSIC lies under NO).
+func test_a_double_tap_in_the_pause_skips_nothing_and_changes_no_setting() -> void:
+	for gap: int in [2, 12, 18]:
+		var at: String = "%d steps apart" % gap
+		var game: Game = _begin()
+		Game.window_override = Vector2i(1080, 2400)
+		game.resize()
+		var flow: Flow = _spied(game)
+		_story_walk(game, flow, [])
+		flow.pause()
+		_steps(game, 30)
+		var was: String = JsJson.stringify(game.settings.to_json())
+		for label: String in ["RESTART", "SKIP SCENE", "QUIT TO TITLE"]:
+			_double_tap(game, label, gap)
+			check(game.scenes.top is ConfirmScene, "%s, %s: the question (%s)" % [at, label, _kind_on(game)])
+			_double_tap(game, "NO", gap)
+			check(game.scenes.top is PauseScene, "%s, %s: NO, the pause again (%s)" % [at, label, _kind_on(game)])
+			check_eq(JsJson.stringify(game.settings.to_json()), was, "%s, %s, NO: no setting changed" % [at, label])
+		_double_tap(game, "CONTROLS", gap)
+		check(game.scenes.top is ControlsScene, "%s: CONTROLS (%s)" % [at, _kind_on(game)])
+		_double_tap(game, "BACK", gap)
+		check(game.scenes.top is PauseScene, "%s: BACK, the pause again (%s)" % [at, _kind_on(game)])
+		check_eq(JsJson.stringify(game.settings.to_json()), was, "%s, BACK: no setting changed" % at)
+		_end(game)
+
+
+## OPTIONS comes back from under CONTROLS with the rows where they were: a double tap on BACK changed DIFFICULTY, and saved it.
+func test_a_double_tap_on_controls_back_changes_nothing_in_options() -> void:
+	for gap: int in [2, 12, 18]:
+		var game: Game = _begin()
+		Game.window_override = Vector2i(1080, 2400)
+		game.resize()
+		var flow: Flow = Flow.new(game)
+		flow.to_title()
+		_steps(game, 90)
+		_double_tap(game, "OPTIONS", gap)
+		check(game.scenes.top is OptionsScene, "%d steps apart: OPTIONS (%s)" % [gap, _kind_on(game)])
+		var was: String = JsJson.stringify(game.settings.to_json())
+		_double_tap(game, "CONTROLS", gap)
+		check(game.scenes.top is ControlsScene, "%d steps apart: CONTROLS (%s)" % [gap, _kind_on(game)])
+		_double_tap(game, "BACK", gap)
+		check(game.scenes.top is OptionsScene, "%d steps apart: BACK, OPTIONS again (%s)" % [gap, _kind_on(game)])
+		check_eq(JsJson.stringify(game.settings.to_json()), was, "%d steps apart: no setting changed" % gap)
+		_end(game)
+
+
 ## Presses the row labelled `label` of `menu` (its action, as a tap or Enter on it runs it), in a function of its own:
 ## the action's Callable, a temporary of the caller's expression, would hold what it captures (the scene, the story)
 ## until the caller returns (as a loop's variable does), and a test checking they are freed would see them alive.
