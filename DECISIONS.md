@@ -7355,3 +7355,13 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
 - **What it does now**: sideways a name has one line, as it always had for who started the scene sideways. Upright nothing is changed.
 - **Where**: `DialogueBox._redraw_sideways`.
 - **Tests**: `test_story_ui.gd`: for every speaker, a box turned while a line and its choices are up, or before they come, is in every part the one laid out there from the start (five ways of turning it); red without the change.
+
+## A resting thumb no longer kills the joystick (2026-12-28; the owner reported: after barking at the band nothing moved him any more, for the whole game)
+
+- **The fault** (Android, since the game is the Godot one): a finger that rests still for about half a second is sent again by Godot 4.8, "pressed", marked `long_press`, with no release between. The game took it for a new finger: the joystick stayed with the first one, which never lifted, and no thumb
+  moved him again, in that scene or in any other after it (RESTART and SKIP SCENE included), until the app lost the focus. Frozen by the band's fright (1.0), a player barks with one thumb and rests the other on the joystick, waiting: that is how it came up, but any resting thumb did it. The same event
+  switched RUN off again (RUN: TAP ON/OFF) and counted a held finger as a second beat, stroke or drop in the mini-games.
+- **What it does now**: the second "pressed" is dropped: the thumb still drives him when it pushes. Besides, a finger that goes down while the game still holds it as down lets go of its old press first, so a release lost for any other reason cannot take the joystick away either.
+- **Where**: `SvInput.handle_event`, `PointerDevice.on_pointer_down`. Only Android's layer was seen to send the event: the web's does not, iOS's was not looked at (the change covers it too).
+- **Tests**: `test_input.gd` (three: the joystick, a button and the bare screen, a finger down again without its release), and the smoke's `walk` group plays it in the fright, in both editions; all red without the change. The engine's side was read in Godot 4.8's own Android template (its Java and its native code), not on a phone.
+- **Pending**: the owner's phone (`docs/PHONE_TESTS.md`, "A resting thumb").

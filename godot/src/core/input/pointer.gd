@@ -77,6 +77,10 @@ func on_pointer_down(id: int, pointer_type: String, cx: float, cy: float, at: fl
 	# A stylus on a phone plays with the on-screen buttons too: touch hints for it as well.
 	if pointer_type == "touch" or pointer_type == "pen":
 		_host.using_touch = true
+	# Godot-only: this finger is already down (its release was never heard): the old press is let go of first, or the
+	# joystick would stay with it for good, deaf to every new thumb.
+	if _pointers.has(id):
+		on_pointer_up(id, at, true)
 	var p: SvProjection.Vec2 = to_logical.call(cx, cy)
 	for b: InputTypes.VirtualButton in _host.buttons.values():
 		if not b.enabled:

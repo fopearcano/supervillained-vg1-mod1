@@ -547,6 +547,92 @@ func test_godot_a_finger_dragged_drives_the_joystick() -> void:
 	check(not input.joystick.active, "lifted")
 	check_eq(_pairs(input.peek_presses()), [], "a joystick finger is no press")
 
+## A finger's touch event as Android sends it.
+func _touch(index: int, pressed: bool, x: float, y: float, long_press: bool = false) -> InputEventScreenTouch:
+	var e: InputEventScreenTouch = InputEventScreenTouch.new()
+	e.index = index
+	e.pressed = pressed
+	e.long_press = long_press
+	e.position = Vector2(x, y)
+	return e
+
+func _drag(index: int, x: float, y: float) -> InputEventScreenDrag:
+	var e: InputEventScreenDrag = InputEventScreenDrag.new()
+	e.index = index
+	e.position = Vector2(x, y)
+	return e
+
+## Godot 4.8 on Android: a finger that rests still for about half a second is sent again, pressed, with `long_press` set
+## and no release between. It is no second press: the joystick stayed with the first one for good, and nothing moved him
+## again, scene after scene, until the app lost the focus (frozen by the band's fright, a player rests his thumb).
+func test_godot_a_thumb_resting_through_androids_long_press_still_drives_him_and_so_does_the_next_one() -> void:
+	var input: SvInput = _keyboard_input()
+	input.joystick_zone = InputTypes.Zone.new(0.0, 0.0, 100.0, 400.0)
+	input.joystick_enabled = true
+	input.handle_event(_touch(0, true, 50.0, 300.0), 1.0)
+	input.handle_event(_touch(0, true, 50.0, 300.0, true), 1.5)
+	check_eq(_pairs(input.peek_presses()), [], "a joystick finger is no press")
+	# The same thumb pushes up: it drives him.
+	input.handle_event(_drag(0, 50.0, 278.0), 1.6)
+	input.update(1.0 / 60.0)
+	check_bits(input.move.y, -1.0, "the thumb still drives him")
+	# Its release carries the flag too: it is heard.
+	input.handle_event(_touch(0, false, 50.0, 278.0, true), 1.7)
+	input.update(1.0 / 60.0)
+	check(not input.joystick.active, "lifted")
+	check_bits(input.move.y, 0.0, "he stops")
+	# The next thumb takes the joystick.
+	input.handle_event(_touch(0, true, 40.0, 200.0), 2.0)
+	input.handle_event(_drag(0, 62.0, 200.0), 2.1)
+	input.update(1.0 / 60.0)
+	check_bits(input.move.x, 1.0, "the next thumb drives him")
+	check_bits(input.joystick.base_x, 40.0, "from where it went down")
+
+## The same long press on a button and on the bare screen: one press each (a beat, an oar's stroke, RUN's tap on / off).
+func test_godot_androids_long_press_is_no_second_press_of_a_button_nor_of_the_screen() -> void:
+	var input: SvInput = _keyboard_input()
+	_with_run(input, "toggle")
+	input.set_button("run", "run", 150.0, 300.0, 15.0, true)
+	input.handle_event(_touch(0, true, 150.0, 300.0), 1.0)
+	check(input.run_on, "RUN tapped on")
+	input.handle_event(_touch(0, true, 150.0, 300.0, true), 1.5)
+	check(input.run_on, "still on while the finger rests")
+	check(input.buttons["run"].pressed, "held")
+	input.handle_event(_touch(0, false, 150.0, 300.0, true), 1.7)
+	check(not input.buttons["run"].pressed, "lifted")
+	input.handle_event(_touch(0, true, 40.0, 60.0), 2.0)
+	input.handle_event(_touch(0, true, 40.0, 60.0, true), 2.5)
+	check_eq(_pairs(input.peek_presses()), [[40.0, 60.0]], "one press")
+	input.handle_event(_touch(0, false, 40.0, 60.0, true), 2.6)
+	check_eq(_pairs(input.peek_taps()), [[40.0, 60.0]], "one tap")
+
+## A finger going down again whose release was never heard (whatever lost it): the old press is let go of first, so the
+## joystick and the buttons never stay with a finger that is gone.
+func test_godot_a_finger_down_again_without_its_release_lets_go_of_the_old_press() -> void:
+	var input: SvInput = _keyboard_input()
+	input.joystick_zone = InputTypes.Zone.new(0.0, 0.0, 100.0, 400.0)
+	input.joystick_enabled = true
+	input.set_button("bark", "action", 150.0, 300.0, 15.0, true)
+	input.handle_event(_touch(0, true, 50.0, 300.0), 1.0)
+	input.handle_event(_drag(0, 50.0, 278.0), 1.1)
+	# The joystick's thumb down again, on the joystick: a new base, its moves heard.
+	input.handle_event(_touch(0, true, 30.0, 200.0), 2.0)
+	input.update(1.0 / 60.0)
+	check_bits(input.move.y, 0.0, "the old push is over")
+	input.handle_event(_drag(0, 52.0, 200.0), 2.1)
+	input.update(1.0 / 60.0)
+	check_bits(input.move.x, 1.0, "the new thumb drives him")
+	# Down again on a button: the joystick is off, the button held; then the button is let go of the same way.
+	input.handle_event(_touch(0, true, 150.0, 300.0), 3.0)
+	check(not input.joystick.active, "the joystick is off")
+	check(input.buttons["bark"].pressed, "BARK held")
+	input.handle_event(_touch(0, true, 50.0, 300.0), 4.0)
+	check(not input.buttons["bark"].pressed, "BARK let go")
+	check(input.joystick.active, "the joystick again")
+	input.handle_event(_touch(0, false, 50.0, 300.0), 4.1)
+	check(not input.joystick.active, "lifted")
+	check_eq(_pairs(input.peek_taps()), [], "no tap made up on the way")
+
 func _mouse(button: MouseButton, pressed: bool, x: float, y: float) -> InputEventMouseButton:
 	var e: InputEventMouseButton = InputEventMouseButton.new()
 	e.button_index = button

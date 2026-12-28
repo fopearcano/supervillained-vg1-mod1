@@ -290,7 +290,9 @@ const _MOUSE_BITS: Dictionary[int, int] = {
 ## - InputEventKey: the keyboard, by `physical_keycode` (its KeyboardEvent.code, KeyboardDevice.code_of; a synthetic
 ##   event with only `keycode` set is read by that), `echo` is the TS `repeat`.
 ## - InputEventScreenTouch / InputEventScreenDrag: the pointer device, type "touch", id = the finger's `index`; a
-##   touch `canceled` is a cancelled up (the TS pointercancel).
+##   touch `canceled` is a cancelled up (the TS pointercancel). Android sends a finger that rests still for about half a
+##   second again, pressed, with `long_press` set and no release between (Godot 4.8): the same finger, not a new press,
+##   so it is dropped; its release may carry the flag too, and is heard.
 ## - InputEventMouseButton / InputEventMouseMotion: the mouse is one pointer, type "mouse", id -1: down when its first
 ##   button (left, right or middle) goes down, up when the last one comes up, a move in between (a DOM mouse sends a
 ##   pointermove when its buttons change); the wheel and the other buttons are ignored.
@@ -303,6 +305,8 @@ func handle_event(event: InputEvent, now: float) -> void:
 		_keyboard.on_key(KeyboardDevice.code_of(key, k.location), k.pressed, k.echo)
 	elif event is InputEventScreenTouch:
 		var t: InputEventScreenTouch = event
+		if t.pressed and t.long_press:
+			return
 		if t.pressed:
 			if not _is_on_canvas(t.position.x, t.position.y):
 				return

@@ -1074,6 +1074,11 @@ func group_walk() -> bool:
 	if not _bark_back_checks():
 		return false
 
+	# Godot-only: the same fright on an Android phone, a thumb resting on the joystick meanwhile.
+	play_walk()
+	wait_ms(900)
+	_resting_thumb_checks()
+
 	# Bagnaskiz bumps him from behind: the bark still goes out in the flinch, turned to him, and hits.
 	play_walk()
 	wait_ms(900)
@@ -1147,6 +1152,69 @@ func _bark_back_checks() -> bool:
 	check(barks == 3 and cut > 0 and fright > 0 and fright < 2.4 - 0.6, "barking back the fright runs shorter (%s s instead of 2.4, %s s cut by %d barks)" % [JsNumber.to_str(fright), JsNumber.to_str(cut), barks])
 	check(piles < 6, "they drop fewer piles (%d instead of 6)" % piles)
 	return true
+
+
+## A finger's touch at a logical place, as Android's engine sends it (SvInput.handle_event): down or up, `long_press` the
+## flag of the second "pressed" it sends for a finger that rests still.
+func _finger(index: int, down: bool, lx: float, ly: float, long_press: bool = false) -> void:
+	var e: InputEventScreenTouch = InputEventScreenTouch.new()
+	e.index = index
+	e.pressed = down
+	e.long_press = long_press
+	e.position = Vector2(_window_x(lx), _window_y(ly))
+	game.input.handle_event(e, game.time)
+
+
+## The finger `index`, already down, moved to a logical place.
+func _finger_drag(index: int, lx: float, ly: float) -> void:
+	var e: InputEventScreenDrag = InputEventScreenDrag.new()
+	e.index = index
+	e.position = Vector2(_window_x(lx), _window_y(ly))
+	game.input.handle_event(e, game.time)
+
+
+## Godot-only, group_walk: frightened by the band he barks back with the other thumb while a thumb rests on the joystick,
+## waiting to be free; Android sends that resting finger again, pressed (Godot 4.8's long press). That thumb must still
+## drive him, and so must the next one, here and (the joystick is the game's, not the scene's) in every scene after.
+func _resting_thumb_checks() -> void:
+	var s: GameScene = walk_scene()
+	var z: InputTypes.Zone = game.input.joystick_zone
+	var x: float = JsMath.round(z.x + z.w / 3)
+	var y: float = JsMath.round(z.y + z.h * 0.7)
+	s.teleport(51.1, 48.6)
+	_finger(0, true, x, y)
+	_finger_drag(0, x, y - Config.INPUT.JOYSTICK_RADIUS)
+	var k: int = 0
+	while k < 600 and s.ambush.director.phase != "scare":
+		sv_step(1)
+		k += 1
+	var frozen: String = s.player.state
+	_finger(0, false, x, y - Config.INPUT.JOYSTICK_RADIUS)
+	var bark: InputTypes.VirtualButton = game.input.buttons.get("bark")
+	_finger(1, true, bark.x, bark.y)
+	sv_step(4)
+	var barked: String = s.player.state
+	_finger(1, false, bark.x, bark.y)
+	# The thumb back down, at rest; half a second on, Android's second "pressed" for it.
+	_finger(0, true, x, y)
+	sv_step(30)
+	_finger(0, true, x, y, true)
+	sv_step(60)
+	var moved: Array[float] = []
+	for n: int in 2:
+		var x0: float = s.player.gx
+		var y0: float = s.player.gy
+		if n == 1:
+			_finger(0, true, x, y)
+		_finger_drag(0, x + Config.INPUT.JOYSTICK_RADIUS * (1.0 if n == 0 else -1.0), y)
+		sv_step(40)
+		moved.append(_fixed(JsMath.hypot(s.player.gx - x0, s.player.gy - y0), 1))
+		_finger(0, false, x, y, n == 0)
+		sv_step(10)
+	game.input.using_touch = false
+	check(frozen == "scared" and barked == "bark" and moved[0] > 1 and moved[1] > 1,
+		"a thumb resting through the fright (Android's long press) drives him again, and so does the next (%s -> %s; %s tiles)" % [
+		frozen, barked, _join_numbers(moved, ", ")])
 
 
 ## Where the bumped part puts Zampano beside Bagnaskiz (grid offsets from the pug), in the TS's order.

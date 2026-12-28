@@ -54,6 +54,9 @@ says otherwise. In a browser the sound starts after the first tap.
 ## M1 — Scaffold and movement
 - Put your thumb anywhere on the left 60% of the screen: a joystick appears there; Zampanò walks
   in the exact on-screen direction you push (up = up the screen). Push all the way to run.
+- **A resting thumb**: put your thumb on the joystick's side and keep it quite still for a second, then push: he walks. Lift
+  it, push again: he walks. The same in the band's fright half way: bark with the other thumb while the first one rests
+  on the joystick, then push (in 2.1.4 and before, nothing moved him any more, even after SKIP SCENE).
 - Walk behind a tree: the tree turns semi-transparent. Camera follows with a slight lag and sway.
 - No pinch-zoom, no page scroll, no long-press menu. Text and pixels look crisp (not blurry).
 
