@@ -257,11 +257,11 @@ var player: Zampano:
 
 
 ## He wears armour (Zampanò's, or the armour of the dog played instead) and has been armed
-## (the `knight` ability, 2.3): the SWORD and the SHIELD are his.
+## (CampaignRules.is_armed: 2.3): the SWORD and the SHIELD are his.
 var knighted: bool:
 	get:
 		var key: String = world.player.animator.key if world != null else ""
-		return key != "" and Manifest.ARMOURED_SKINS.has(key) and (_scene.state["abilities"] as Array).has("knight")
+		return key != "" and Manifest.ARMOURED_SKINS.has(key) and CampaignRules.is_armed(_scene.state)
 
 
 ## The skin for one of Zampanò's costumes, for whoever is played.

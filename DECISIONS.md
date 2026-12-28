@@ -7395,3 +7395,11 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
 - **Not changed**: the title, LEVELS, a level's scenes, COUCH, GLOSSARY, Level End, Game Over and the goodbye card: nothing is lost there.
 - **Where**: `Overlay.TapGuard`, `Overlay.menu_listens`, `BookScene`.
 - **Tests**: `test_screens.gd`, `test_walk_flow_lifecycle.gd` (real touches: NEW GAME on three views, the walk's pause, CONTROLS over OPTIONS, up to a double tap's limit), `test_story_flow.gd` (the story's pause), `test_book_scene.gd` (`DOUBLE_TAPPED`: the one step of the TS's recorded runs that was this double tap).
+
+## Three small wrongs of the story's screens (2026-12-28; found by the same check)
+
+- **2.3 skipped early kept the sword and the shield from him for the whole story**: SKIP SCENE keeps only what was done, 2.3's script gives the arms half way, and a replay never gives them: BARK alone in every later fight, SHIELD UP. in 7.2 with no shield, and only NEW GAME to mend it. Now the arms are his once 2.3 is done, however it was
+  (`CampaignRules.is_armed`): saves already so are mended, and nothing is written in them. (COUCH still says MAIL there: it lists what was found.)
+- **A replay of 1.0 showed a coin total that was never saved**: Level End now shows the run's coins alone, as in the test edition, and RETRY does not speak of coins (`Flow.saved_coins`).
+- **The title on a 16:10 tablet on its side** (a 320 x 198 view) had OPTIONS, GLOSSARY and QUIT in a second column, half off the glass: its six rows are in one column, with INSERT BRAIN and LIFE FOR SPEED under them (the 2 px it lacked come from the bottom margin: `TitleScene._layout_sideways`). Only views 198 and 199 px high with the lettering across the top move.
+- **Tests**: `test_campaign.gd`, `test_vow_and_armour.gd`, `test_walk_flow_lifecycle.gd`, `test_title_scene.gd` (`LOWEST`: what moved from the TS's two frames).

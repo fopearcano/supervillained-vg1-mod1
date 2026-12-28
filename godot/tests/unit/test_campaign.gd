@@ -68,6 +68,21 @@ func test_decides_the_ending_at_7_8_and_the_costume_from_unlocks() -> void:
 	CampaignRules.apply_effects(s, {"supervillained": 200.0})
 	check_eq(CampaignRules.unshakeable(s), true)
 
+## 2.3 skipped before its arms were found is done without the `knight` ability, which nothing gives later (a replay keeps
+## none): the arms go by 2.3 too, in saves already so.
+func test_the_sword_and_the_shield_are_his_once_2_3_is_done_or_its_ability_given() -> void:
+	var s: Dictionary = CampaignRules.new_campaign()
+	check(not CampaignRules.is_armed(s), "a new story: not armed")
+	CampaignRules.mark_complete(s, "2.2")
+	check(not CampaignRules.is_armed(s), "2.2 done: not yet")
+	CampaignRules.apply_effects(s, {"unlock": "knight"})
+	check(CampaignRules.is_armed(s), "in 2.3, once the three arms are found")
+	var skipped: Dictionary = CampaignRules.new_campaign()
+	CampaignRules.mark_complete(skipped, "2.3")
+	check(CampaignRules.is_armed(skipped), "2.3 skipped before that")
+	check_eq(skipped["abilities"], [], "nothing written in the save")
+
+
 ## Godot only: an Effects key holding null (a port's way of writing the TS undefined) is falsy, as undefined is.
 func test_skips_effects_left_null() -> void:
 	var s: Dictionary = CampaignRules.new_campaign()

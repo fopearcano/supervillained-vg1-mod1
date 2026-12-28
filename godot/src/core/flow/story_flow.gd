@@ -69,6 +69,10 @@ var play_as: String = "zampano"
 var play_log: Array[Dictionary] = []
 ## Replaying a finished sub-level: it plays on a copy of the campaign and nothing is saved.
 var _replaying: bool = false
+## (Read by Flow.saved_coins.)
+var replaying: bool:
+	get:
+		return _replaying
 var _back_to_title: Callable
 ## Plays the Green Zone walk (1.0) and calls `done` when he reaches the exit.
 var _play_green_zone: Callable

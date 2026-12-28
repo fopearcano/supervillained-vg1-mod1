@@ -165,9 +165,10 @@ func walk_sequel() -> Callable:
 		_to_story(done)
 
 
-## Level End shows the story's coins beside the run's.
+## Level End shows the story's coins beside the run's; null in a replay of 1.0, which adds none (StoryFlow.add_walk): the
+## run's alone, as in the edition.
 func saved_coins() -> Variant:
-	return float(story.state["coins"])
+	return null if story.replaying else float(story.state["coins"])
 
 
 ## CONTROLS shows every control: the knight's SWORD and SHIELD and the switcher come with the story.

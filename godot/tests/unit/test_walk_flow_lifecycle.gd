@@ -757,6 +757,10 @@ func test_the_full_games_hooks_the_storys_coins_controls_and_no_story_rows_outsi
 	var flow: Flow = Flow.new(game)
 	flow.story.state["coins"] = 5.0
 	check_eq(flow.saved_coins(), 5.0, "Level End's saved coins: the story's")
+	# A replay of 1.0 adds none (StoryFlow.add_walk): Level End shows the run's alone.
+	flow.story._replaying = true
+	check_eq(flow.saved_coins(), null, "a replay: no total")
+	flow.story._replaying = false
 	check_eq(flow.controls_scope(), "story", "CONTROLS: every control")
 	var more: Dictionary = flow.more_options()
 	check(more.has("settings") and more.has("screens"), "OPTIONS: the story's rows")

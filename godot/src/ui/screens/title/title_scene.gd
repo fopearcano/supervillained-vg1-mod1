@@ -244,6 +244,10 @@ func _layout_sideways(width: float, height: float) -> void:
 	var tail: float = Config.TITLE.INSERT_BRAIN_GAP + row_h + 5 + speed_text.text_height
 	var col_top: float = header_bottom + 2 if banner else m
 	var room: float = height - col_top - (4.0 if banner else m) - tail
+	# Godot-only: on the lowest views (198 and 199 px: a 16:10 tablet, 320 x 198) the six rows are 2 px short of one column
+	# under the lettering, and two columns are wider than the side they are on: the margin under them gives the 2 px.
+	if banner and menu.width_within(room) > menu_w:
+		room += 2.0
 	var menu_h: float = menu.height_within(room)
 	var menu_y: float = col_top + JsMath.max(0, JsMath.round((room - menu_h) / 2)) if banner \
 		else JsMath.max(m, JsMath.round((height - menu_h - tail) / 2))

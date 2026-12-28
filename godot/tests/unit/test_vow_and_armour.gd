@@ -1557,6 +1557,21 @@ func test_2_3_the_kit_in_any_order_unlocks_the_knight_once_and_the_sword_waits()
 	_end(r)
 
 
+## 2.3 done without the arms (SKIP SCENE before they were found, and no replay gives them): in armour he has them.
+func test_2_3_skipped_before_the_arms_he_has_them_all_the_same() -> void:
+	for done: bool in [false, true]:
+		var r: Run = _begin()
+		var state: Dictionary = CampaignRules.new_campaign()
+		if done:
+			CampaignRules.mark_complete(state, "2.3")
+		var scene: LogScene = _scene(r, 2, state)
+		scene.player.set_skin("zampanoKnight")
+		check_eq(scene.knighted, done, "in armour, 2.3 %s" % ("done" if done else "not done"))
+		scene.player.set_skin("zampano")
+		check(not scene.knighted, "out of it: no arms")
+		_end(r)
+
+
 func test_2_3_the_supply_run_has_its_numbers_arcs_and_circuit() -> void:
 	var game: Game = ErrandCases.begin()
 	var scene: StoryScene = ErrandCases.scene_on(game, "2.3", "farms", "S")

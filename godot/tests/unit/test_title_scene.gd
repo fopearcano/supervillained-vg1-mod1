@@ -22,6 +22,10 @@ extends TestCase
 
 const SCRATCH: String = "user://test-storage/title-scene/"
 const DT: float = 1.0 / 60.0
+## The full game's title on the lowest view (a 16:10 tablet on its side) is not the TS's: there OPTIONS, GLOSSARY and QUIT ran
+## off the right edge, in a second column (2026-12-28). What moved: the six rows in one column (`x`, the first one's `top` and
+## their `step`), and INSERT BRAIN, its lives and LIFE FOR SPEED under them (`down` px lower); the rest is the TS's.
+const LOWEST: Dictionary = {"w": 320.0, "h": 198.0, "x": 160.0, "top": 41.0, "step": 20.0, "down": 27.0}
 const EDITION_TAGS: Array[String] = ["TEST: THE GREEN ZONE", "TEST: GREEN ZONE"]
 
 func _init() -> void:
@@ -150,11 +154,52 @@ func test_fixture_layouts() -> void:
 		check_bits(scene.menu.selected, c["selected"], "%s: the selection" % c["name"])
 		for fr: Dictionary in c["frames"]:
 			scene.resize(fr["w"], fr["h"])
-			_check_frame(scene, fr, "%s %sx%s" % [c["name"], fr["w"], fr["h"]])
+			var want: Dictionary = fr
+			if str(c["name"]) != "edition" and float(fr["w"]) == LOWEST["w"] and float(fr["h"]) == LOWEST["h"]:
+				want = _lowest(fr)
+			_check_frame(scene, want, "%s %sx%s" % [c["name"], fr["w"], fr["h"]])
 			frames_compared += 1
 		scene.exit()
 		scene.root.free()
 	check(frames_compared >= 36, "frames compared: %d" % frames_compared)
+	_end(game)
+
+
+## The TS's frame of the lowest view with what LOWEST moves.
+static func _lowest(fr: Dictionary) -> Dictionary:
+	var out: Dictionary = fr.duplicate(true)
+	for at: Array in [["best", 2], ["speed", 2], ["lives", 1], ["livesText", 2], ["icon", 1]]:
+		out[at[0]][at[1]] = float(out[at[0]][at[1]]) + float(LOWEST["down"])
+	for k: int in (out["rows"] as Array).size():
+		out["rows"][k][0] = LOWEST["x"]
+		out["rows"][k][1] = float(LOWEST["top"]) + k * float(LOWEST["step"])
+	out["columns"] = false
+	return out
+
+
+## The rows, INSERT BRAIN and LIFE FOR SPEED on the views where the lettering goes across the top (from the lowest up): one
+## column under CRUSADER, on the glass, nothing over anything.
+func test_under_the_lettering_the_rows_are_one_column_on_the_glass() -> void:
+	var game: Game = _begin()
+	for c: Dictionary in Fixtures.load("title_scene/layouts"):
+		game.settings.lives = c["lives"]
+		var scene: TitleScene = TitleScene.new(game, _actions(c["name"], {}))
+		for view: Array in [[320.0, 198.0], [322.0, 199.0], [333.0, 200.0], [341.0, 211.0], [373.0, 198.0]]:
+			var at: String = "%s %dx%d" % [c["name"], view[0], view[1]]
+			scene.resize(view[0], view[1])
+			# CRUSADER is centred on its place.
+			var bottom: float = scene.logo.edition.position.y + scene.logo.edition.text_height / 2
+			for k: int in scene.menu.rows.size():
+				var r: Depth.Rect = scene.menu.row_rect(k)
+				check(r.x >= 0.0 and r.x + r.w <= view[0] and r.y >= bottom, "%s: row %d at %.0f, %.0f" % [at, k, r.x, r.y])
+				check_eq(r.x, scene.menu.row_rect(0).x, "%s: one column" % at)
+				bottom = r.y + r.h
+			for t: PixelText in [scene.best, scene.speed_text]:
+				check(t.position.y >= bottom, "%s: a line under them at %.0f, from %.0f" % [at, t.position.y, bottom])
+				bottom = t.position.y + t.text_height
+			check(bottom <= view[1], "%s: LIFE FOR SPEED on the glass (%.0f)" % [at, bottom])
+		scene.exit()
+		scene.root.free()
 	_end(game)
 
 func _check_frame(scene: TitleScene, fr: Dictionary, at: String) -> void:

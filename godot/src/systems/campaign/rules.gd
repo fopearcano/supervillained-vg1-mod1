@@ -111,6 +111,14 @@ static func mark_complete(state: Dictionary, id: String) -> void:
 static func is_complete(state: Dictionary, id: String) -> bool:
 	return (state["completed"] as Array).has(id)
 
+## The scene where he is armed.
+const ARMING_SCENE: String = "2.3"
+
+## The SWORD and the SHIELD are his: the `knight` ability, which 2.3's script gives, or 2.3 behind him. SKIP SCENE keeps only
+## what was done, so a 2.3 skipped before its arms were found is done without the ability, and no replay gives it.
+static func is_armed(state: Dictionary) -> bool:
+	return (state["abilities"] as Array).has("knight") or is_complete(state, ARMING_SCENE)
+
 ## The last scene of the dream: Supervillained can be full only once it is done.
 const LAST_DREAM_SCENE: String = "7.9"
 
