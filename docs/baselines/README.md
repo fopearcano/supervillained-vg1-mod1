@@ -293,3 +293,16 @@ that carries it).
   the belly's counts and the play time. The 51 pixel captures hold. DECISIONS.md, "The last card is heard in 2.3, 3.1 and 8.2 too".
 - **Nine captures that show an arrow (2026-12-28; the owner asked for the change).** `npm run lock -- record pixels --only story-3.4,story-4.1,story-7.5,story-8.1,story-3.4-new,story-7.1,story-7.5-fog,story-1.1`, on the commit that moved the walks' arrow (`78ce7ee`) and on nothing else: the arrow, and the name beside it, stand level with who they point at.
   Nothing else in them moves, and their draws are the same. The other 42 captures, the two playtests and their saves hold. DECISIONS.md, "The arrow stands where he would come in, and two smaller wrongs of it".
+- **Campaign and walk revision (2026-12-29).** Recorded the two playtest reports and saves from
+  gameplay commit `9ff041f`, based on `bowl-and-character` at `28a7b7d`. Windows x86-64, Godot
+  4.8 stable, dummy audio, 60 fixed steps per second, skill 0.7, seed 1. Each run had a separate
+  data directory. Both reports and both saves were byte-identical across two runs, including
+  after the last changes to the placement of the pilgrims and the timing of their answer.
+  See [the decision log](../../DECISIONS.md) for the changes to walk completion, input and objectives.
+  The first route now takes 37.0 simulated minutes (previously 36.9), with 591,451 draws.
+  Random choices take 37.3 minutes as before, with 594,304 draws. On the latter route the
+  ladders now finish cleanly and the temporary two-point difference in Supervillained ends
+  on the lawn. In both saves only play time and the belly counters differ from the previous
+  baseline. The additional last-choice run using the Witness policy took 37.6 minutes and
+  recorded Niketas's words. All three finished 36 scripted scenes without a skip, flag or error.
+  The park has its own smoke tests. The Linux pixel baselines were left unchanged.
