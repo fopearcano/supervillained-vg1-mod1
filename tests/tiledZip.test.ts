@@ -14,6 +14,10 @@ const fixture = (lines: string[]): Buffer => Buffer.from(lines.join(''), 'base64
 const linkDirectory = (target: string, path: string) =>
   symlinkSync(target, path, process.platform === 'win32' ? 'junction' : 'dir');
 
+const unzip = process.platform === 'win32'
+  ? join(process.env.ProgramFiles ?? 'C:\\Program Files', 'Git', 'usr', 'bin', 'unzip.exe')
+  : '/usr/bin/unzip';
+
 /** Info-ZIP 3.0 (`zip -r -z`, Linux): a folder entry, stored and deflated files, UT/ux extra fields,
  * a UTF-8 name without the UTF-8 flag, and an archive comment ("SV fixture"). */
 const INFOZIP = fixture([
@@ -282,10 +286,10 @@ describe('writeZip', () => {
     expect(() => writeZip([{ name: 'a'.repeat(0x10000), data: text('x') }])).toThrow('is too long');
   });
 
-  it.skipIf(!existsSync('/usr/bin/unzip'))('writes archives Info-ZIP unzip accepts', () => {
+  it.skipIf(!existsSync(unzip))('writes archives Info-ZIP unzip accepts', () => {
     const file = join(tempDir(), 'sample.zip');
     writeFileSync(file, writeZip(sample));
-    expect(() => execFileSync('/usr/bin/unzip', ['-tq', file], { stdio: 'pipe' })).not.toThrow();
+    expect(() => execFileSync(unzip, ['-tq', file], { stdio: 'pipe' })).not.toThrow();
   });
 });
 
