@@ -543,7 +543,7 @@ func test_1_2_names_every_lesson_in_dialogue_and_has_no_heading_card() -> void:
 	check_eq(cards, [" / THE PROFESSOR'S SLIPPER."], "the one card left is the slipper")
 	var all: String = " | ".join(texts)
 	for must: String in ["COURAGE? EVEN THE BRAVEST TREMBLED. THEY WENT ON AT A WALK.", "A GREAT HEART IN THAT LITTLE BODY?",
-			"A WISE KNIGHT TOOK COUNSEL.", "A POOR KNIGHT IS STILL A KNIGHT.", "AND HONOUR. FLANDERS TURNED BACK."]:
+			"A WISE KNIGHT TOOK COUNSEL.", "A POOR KNIGHT IS STILL A KNIGHT.", "AND HONOUR. THE COUNT OF FLANDERS TURNED BACK."]:
 		check(all.contains(must), "named in a line: %s" % must)
 	check(all.contains("AND A DOG DREAMS LECTURES."), "the voice to protect, shown")
 	var said: Array = res["said"]
@@ -613,7 +613,7 @@ func test_1_2_a_replay_shows_the_lessons_without_notices() -> void:
 		if e[0] == "SayStep":
 			all += " | " + str(e[1])
 	for must: String in ["COURAGE? EVEN THE BRAVEST", "A GREAT HEART IN THAT LITTLE BODY?", "A WISE KNIGHT TOOK COUNSEL.",
-			"A POOR KNIGHT IS STILL A KNIGHT.", "AND HONOUR. FLANDERS TURNED BACK."]:
+			"A POOR KNIGHT IS STILL A KNIGHT.", "AND HONOUR. THE COUNT OF FLANDERS TURNED BACK."]:
 		check(all.contains(must), "the replay still says: %s" % must)
 
 

@@ -15,9 +15,8 @@
 ## `sprite`, `bob`, then `effects`, `detail` when given, then `at`). `errand()` is a helper of the recording mode
 ## (story/steps/s.gd's header): it notes its call (`errand`, [def]) and returns the `S.call_fn` step the TS returns,
 ## whose closure captures `def` and nothing that holds it back. The TS's throws are `push_error` with the TS's message
-## and a return (the closure stops there, inserting nothing, as the throw did); `errandPickups`'s ("no free tile")
-## returns the pickups placed so far and sets `_no_free_tile`, which the errand's closure checks (Godot-only: the TS's
-## throw left it at once). A Rect's numbers are whole tiles (every area the chapters write): `freeTiles` walks them as
+## and a return. A failed placement returns an empty list. No foe is added until all checks pass.
+## A Rect's numbers are whole tiles (every area the chapters write): `freeTiles` walks them as
 ## ints; the loops over `count` and `CANDIDATES` count as the TS's (`n < count`).
 class_name Errand
 extends RefCounted
@@ -45,15 +44,11 @@ const TOLL_LINES: Dictionary = {
 	"routed": "SEE YOU AT THE BOWL.",
 }
 
-## Godot-only (see the header): the last `errand_pickups` found no free tile for a thing (the TS throws there).
-static var _no_free_tile: bool = false
-
 
 ## The free tiles a thing may lie on: walkable, no prop, reachable from where he stands.
-static func _free_tiles(ctx: StoryScene, area: Dictionary) -> Array[SvProjection.Vec2]:
+static func _free_tiles(ctx: StoryScene, area: Dictionary, reach: PackedInt32Array) -> Array[SvProjection.Vec2]:
 	var map: GameMap = ctx.world.map
 	var p: Zampano = ctx.player
-	var reach: PackedInt32Array = map.bfs(floori(p.gx), floori(p.gy))
 	var out: Array[SvProjection.Vec2] = []
 	var ax: int = int(area["x"])
 	var ay: int = int(area["y"])
@@ -71,8 +66,8 @@ static func _free_tiles(ctx: StoryScene, area: Dictionary) -> Array[SvProjection
 ## Where each thing lies (pure given the map: tests and the lock rely on it). Scattered things are
 ## placed one by one at the best of a few random free tiles, the farthest from those already placed.
 static func errand_pickups(ctx: StoryScene, def: Dictionary) -> Array:
-	_no_free_tile = false
 	var map: GameMap = ctx.world.map
+	var reach: PackedInt32Array = PackedInt32Array()
 	var rng: Rng = Rng.new(float(def["seed"]))
 	var placed: Array[SvProjection.Vec2] = []
 	var out: Array = []
@@ -99,11 +94,13 @@ static func errand_pickups(ctx: StoryScene, def: Dictionary) -> Array:
 			area = def.get("area")
 		if area == null:
 			area = whole
-		var free: Array[SvProjection.Vec2] = Errand._free_tiles(ctx, area)
+		# Every kind of scattered item uses the same start and the same map.
+		if reach.is_empty():
+			reach = map.bfs(floori(ctx.player.gx), floori(ctx.player.gy))
+		var free: Array[SvProjection.Vec2] = Errand._free_tiles(ctx, area, reach)
 		if free.is_empty():
 			push_error("errand %s: no free tile for %s" % [JsJson.number_text(float(def["seed"])), t["label"]])
-			_no_free_tile = true
-			return out
+			return []
 		var n: float = 0
 		while n < float(t["count"]):
 			n += 1
@@ -121,6 +118,8 @@ static func errand_pickups(ctx: StoryScene, def: Dictionary) -> Array:
 					bd = d
 			placed.append(best)
 			out.append(base.merged({"at": best}, true))
+	if out.is_empty():
+		push_error("errand %s: nothing to gather" % JsJson.number_text(float(def["seed"])))
 	return out
 
 
@@ -131,60 +130,57 @@ static func errand(def: Dictionary) -> Step:
 	return S.call_fn(func(ctx: StoryScene) -> void: Errand._start(ctx, def))
 
 
-## The errand's call: its foes, the checks the TS throws on, the pickups, then the walk and the foes' leaving inserted.
+## Prepare the whole errand before changing the stage. An invalid definition has no walk to take its foes away.
 static func _start(ctx: StoryScene, def: Dictionary) -> void:
 	var foes: Array = def["foes"] if def.get("foes") != null else []
+	var id: String = JsJson.number_text(float(def["seed"]))
 	var names: Array = []
-	for k: int in foes.size():
-		var f: Dictionary = foes[k]
-		var actor_name: String = "errand%s-%d" % [JsJson.number_text(float(def["seed"])), k]
-		ctx.add_actor(actor_name, f["who"], f["at"], {"kind": "idle", "face": "player"})
-		names.append(actor_name)
 	var cut_off: Array = []
 	var trick: Array = []
 	var toll: Array = []
-	for k: int in names.size():
-		if WalkStep._truthy((def["foes"][k] as Dictionary).get("cutOff")):
-			cut_off.append(names[k])
-	for k: int in names.size():
-		if WalkStep._truthy((def["foes"][k] as Dictionary).get("trick")):
-			trick.append(names[k])
-	for k: int in names.size():
-		if WalkStep._truthy((def["foes"][k] as Dictionary).get("toll")):
-			toll.append(names[k])
+	for k: int in foes.size():
+		var f: Dictionary = foes[k]
+		var actor_name: String = "errand%s-%d" % [id, k]
+		names.append(actor_name)
+		if WalkStep._truthy(f.get("cutOff")):
+			cut_off.append(actor_name)
+		if WalkStep._truthy(f.get("trick")):
+			trick.append(actor_name)
+		if WalkStep._truthy(f.get("toll")):
+			toll.append(actor_name)
 	if toll.size() > 1:
-		push_error("errand %s: only one foe can take a toll" % JsJson.number_text(float(def["seed"])))
+		push_error("errand %s: only one foe can take a toll" % id)
 		return
 	for f: Dictionary in foes:
 		if not WalkStep._truthy(f.get("toll")):
 			continue
 		if WalkStep._truthy(f.get("cutOff")) or WalkStep._truthy(f.get("trick")):
-			push_error("errand %s: %s cannot take a toll and make another move" % [JsJson.number_text(float(def["seed"])), f["who"]])
+			push_error("errand %s: %s cannot take a toll and make another move" % [id, f["who"]])
 			return
 		# Without the paw drawn, the store would vanish out of nowhere.
 		var key: String = ctx.dress(f["who"])
 		if not Manifest.CHARACTERS.has(key) or Manifest.CHARACTERS[key].anims.get("eat") == null:
-			push_error("errand %s: %s (%s) has no eat clip for a toll" % [JsJson.number_text(float(def["seed"])), f["who"], key])
+			push_error("errand %s: %s (%s) has no eat clip for a toll" % [id, f["who"], key])
 			return
 	for f: Dictionary in foes:
 		if not WalkStep._truthy(f.get("trick")):
 			continue
 		if WalkStep._truthy(f.get("cutOff")):
-			push_error("errand %s: %s cannot both cut across and play a dirty trick" % [JsJson.number_text(float(def["seed"])), f["who"]])
+			push_error("errand %s: %s cannot both cut across and play a dirty trick" % [id, f["who"]])
 			return
 		# Without the squat drawn, the trick would leave a pile out of nowhere.
 		var key: String = ctx.dress(f["who"])
 		if not Manifest.CHARACTERS.has(key) or Manifest.CHARACTERS[key].anims.get("poop") == null:
-			push_error("errand %s: %s (%s) has no poop clip for a dirty trick" % [JsJson.number_text(float(def["seed"])), f["who"], key])
+			push_error("errand %s: %s (%s) has no poop clip for a dirty trick" % [id, f["who"], key])
 			return
 	var pickups: Array = Errand.errand_pickups(ctx, def)
-	if _no_free_tile:
+	if pickups.is_empty():
 		return
 	var need: float = minf(float(def["need"]) if def.get("need") != null else float(pickups.size()), float(pickups.size()))
 	# A toll takes only stores over the quota plus KEEP: with none, it could never start.
 	if not toll.is_empty() and pickups.size() - need <= Config.COMBAT.TOLL.KEEP:
 		push_error("errand %s: a toll needs more stores than the quota plus KEEP (%d for %s)" % [
-			JsJson.number_text(float(def["seed"])), pickups.size(), JsJson.number_text(need)])
+			id, pickups.size(), JsJson.number_text(need)])
 		return
 	var walk_def: Dictionary = (def["walk"] as Dictionary).duplicate() if def.get("walk") != null else {}
 	walk_def["objective"] = def["objective"]
@@ -209,6 +205,9 @@ static func _start(ctx: StoryScene, def: Dictionary) -> void:
 			fight["toll"] = toll
 			fight["tollLines"] = own["tollLines"] if own != null and own.get("tollLines") != null else TOLL_LINES
 		walk_def["fight"] = fight
+	for k: int in foes.size():
+		var f: Dictionary = foes[k]
+		ctx.add_actor(names[k], f["who"], f["at"], {"kind": "idle", "face": "player"})
 	var leave: Callable = func(c: StoryScene) -> void:
 		for n: String in names:
 			c.remove_actor(n)

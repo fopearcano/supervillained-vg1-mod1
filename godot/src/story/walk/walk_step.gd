@@ -10,8 +10,8 @@
 ## Pickup). The TS's `PilotFight` is the inner class `PilotFight` (`target`, `dodge`: a Vec2 or null); a cut-off
 ## reaction (the TS's `{ seen, out }`) is the inner class `RushReact`, whose `out` (Point, null or undefined) keeps the
 ## three states: a Vec2, null, or `false` for the TS's undefined. The private members are
-## `_`-prefixed (`_start0`, `_alert_gain`, `_goal_top`, `_scramble_angle`...); the TS's getter `need` is `_need` (a
-## read-only property), `objectiveText` `_objective_text`. The TS's Map keyed by an Actor (`reacts`, `rushReacts`,
+## `_`-prefixed (`_start0`, `_alert_gain`, `_goal_top`, `_scramble_angle`...); the TS's getter `need` is `_need`,
+## fixed at the start, `objectiveText` `_objective_text`. The TS's Map keyed by an Actor (`reacts`, `rushReacts`,
 ## `trickReacts`, `tollReacts`) is a Dictionary keyed by the Actor (insertion order). What the TS's closures read of
 ## the scene comes from `_ctx_ref`, a WeakRef made in `start` (and the `world` they captured from `_world_ref`, the
 ## World the walk started on): `w.spawn`, the toll stores, `pickupSpots` and
@@ -19,6 +19,11 @@
 ## Combat and the WalkState the step holds hold nothing back. automation/trace.gd reads the member `w` by name.
 class_name WalkStep
 extends Step
+
+## Press order. The round button uses the selected mode. Space ("pee") always does the scene's action.
+const PRESS_MODES: Dictionary[String, String] = {
+	"action": "", "pee": "scene", "bark": "bark", "strike": "sword", "guard": "shield",
+}
 
 ## The kinds of pickup and the sprite each lies as (null: a spot is only marked by a ring).
 const PICKUP_SPRITE: Dictionary = {
@@ -173,6 +178,8 @@ static func can_see(map: GameMap, a: Actor, x: float, y: float) -> bool:
 
 var w: WalkState = WalkState.new()
 var _pickups: Array[PickupEntity] = []
+## The quota defaults to the initial non-extra pickups in a walk without a destination.
+var _need: float = 0.0
 var _deco: Node2D = Node2D.new()
 var _cones: SightCones = SightCones.new()
 ## OPTIONS > DIFFICULTY: how fast a sight cone that sees him fills (DifficultyLevel.ALERT_GAIN; set in start).
@@ -268,6 +275,10 @@ func start(ctx: StoryScene) -> void:
 	var pickups: Variant = _def.get("pickups")
 	for p: Variant in (pickups if pickups != null else []):
 		w.spawn.call(p)
+	if _def.get("need") != null:
+		_need = float(_def["need"])
+	elif _goal == null:
+		_need = _stores_left()
 	if _truthy(_def.get("thirst")):
 		_mirage = ctx.marker(_def["thirst"]["mirage"])
 	world.decal_layer.add_child(_deco)
@@ -341,16 +352,27 @@ func _pickup_spots() -> Array[SvProjection.Vec2]:
 	if _need > 0 and w.collected >= _need:
 		return out
 	for e: PickupEntity in _pickups:
-		out.append(SvProjection.Vec2.new(e.gx, e.gy))
+		if not _truthy(e.def.get("extra")):
+			out.append(SvProjection.Vec2.new(e.gx, e.gy))
 	return out
 
 
+## Optional discoveries such as the bread seller's loaf never satisfy or increase the quota.
+func _stores_left() -> float:
+	var n: float = 0.0
+	for e: PickupEntity in _pickups:
+		if not _truthy(e.def.get("extra")):
+			n += 1
+	return n
+
+
 static func _tollable(d: Dictionary) -> bool:
-	return (d["kind"] == "coin" or d["kind"] == "relic") and not _truthy(d.get("text")) and not _truthy(d.get("effects"))
+	return (d["kind"] == "coin" or d["kind"] == "relic") and not _truthy(d.get("extra")) \
+		and not _truthy(d.get("text")) and not _truthy(d.get("effects"))
 
 
 func _spare() -> bool:
-	return Toll.toll_allowed(Toll.spare_for(_pickups.size(), _need, w.collected), _combat.tolls_taken)
+	return Toll.toll_allowed(Toll.spare_for(_stores_left(), _need, w.collected), _combat.tolls_taken)
 
 
 static func _lying_at(e: PickupEntity, q: SvProjection.Vec2) -> bool:
@@ -367,22 +389,23 @@ func _toll_spare() -> Array[SvProjection.Vec2]:
 	return out
 
 
+## Two pickups can share a tile. Only the store that was eligible for the toll can disappear.
+func _toll_index(q: SvProjection.Vec2) -> int:
+	for i: int in _pickups.size():
+		if _lying_at(_pickups[i], q) and _tollable(_pickups[i].def):
+			return i
+	return -1
+
+
 func _toll_lies(q: SvProjection.Vec2) -> bool:
-	for e: PickupEntity in _pickups:
-		if _lying_at(e, q):
-			return true
-	return false
+	return _toll_index(q) >= 0
 
 
 ## Gone, not counted: no sound, no sparkle, no effects, no onPickup (the fight plays his).
 func _toll_take(q: SvProjection.Vec2) -> bool:
 	if not _spare():
 		return false
-	var k: int = -1
-	for i: int in _pickups.size():
-		if _lying_at(_pickups[i], q):
-			k = i
-			break
+	var k: int = _toll_index(q)
 	if k < 0:
 		return false
 	var e: PickupEntity = _pickups[k]
@@ -413,17 +436,6 @@ func _action() -> String:
 	return str(_def["action"]) if _def.get("action") != null else "BARK"
 
 
-## How many pickups finish the walk (default: all, when there is no reach goal).
-var _need: float:
-	get:
-		if _def.get("need") != null:
-			return float(_def["need"])
-		if _goal != null:
-			return 0.0
-		var pickups: Variant = _def.get("pickups")
-		return float((pickups as Array).size()) if pickups != null else 0.0
-
-
 ## The objective, and the count of what is gathered when the walk keeps one (`counter`).
 func _objective_text() -> String:
 	var c: Variant = _def.get("counter")
@@ -433,12 +445,34 @@ func _objective_text() -> String:
 	return w.objective if w.objective != "" else str(_def["objective"])
 
 
-## The action button (in this mode), or BARK / SWORD / SHIELD directly. A scene whose own action is a BARK (1.1's
-## bucket echo, 2.1's shout in the helm) barks its own way from B and the gestures too.
-func _perform(ctx: StoryScene, mode: String) -> void:
+## The round button, keys and gestures can all arrive on one tick. Keep the selected mode first, and
+## dispatch each distinct action once. Space and B also coincide for the bucket, helm and band spots.
+func _actions(ctx: StoryScene, input: SvInput) -> void:
+	if input.consume("switch"):
+		ctx.cycle_action_mode()
+	var button: String = ""
+	var shared_bark: bool = false
+	for key: String in PRESS_MODES:
+		if not input.consume(key):
+			continue
+		var mode: String = ctx.action_mode if key == "action" else PRESS_MODES[key]
+		var voice: bool = mode == "scene" or mode == "bark"
+		if mode == button or (voice and shared_bark):
+			continue
+		var handled: bool = _perform(ctx, mode)
+		if w.complete or ctx.interrupt_pending:
+			return
+		if key == "action":
+			button = mode
+		if voice:
+			shared_bark = handled or _action() == "BARK"
+
+
+## True if the scene intercepted the press (e.g. LOOK and BARK play the same instrument beside it).
+func _perform(ctx: StoryScene, mode: String) -> bool:
 	var on_perform: Variant = _def.get("onPerform")
 	if _truthy(on_perform) and on_perform.call(ctx, w, mode):
-		return
+		return true
 	var on_action: Variant = _def.get("onAction")
 	if mode == "scene":
 		if _truthy(on_action):
@@ -454,6 +488,7 @@ func _perform(ctx: StoryScene, mode: String) -> void:
 		_blow(ctx, "sword", _combat.strike(ctx))
 	else:
 		_combat.raise_shield(ctx)
+	return false
 
 
 ## A bark or a swing happened (`did`): the walk's `onBlow`.
@@ -509,20 +544,7 @@ func update(dt: float, ctx: StoryScene) -> String:
 		my = ry
 	p.set_intent(mx, my, input.run_held, input.move_analog)
 
-	# The action button does what its mode says; Space always does the scene's own action;
-	# B / U / I and the gestures go straight to BARK / SWORD / SHIELD.
-	if input.consume("switch"):
-		ctx.cycle_action_mode()
-	if input.consume("action"):
-		_perform(ctx, ctx.action_mode)
-	if input.consume("pee"):
-		_perform(ctx, "scene")
-	if input.consume("bark"):
-		_perform(ctx, "bark")
-	if input.consume("strike"):
-		_perform(ctx, "sword")
-	if input.consume("guard"):
-		_perform(ctx, "shield")
+	_actions(ctx, input)
 	_combat.update(dt, ctx, input.guard_held or (ctx.action_mode == "shield" and input.action_held))
 
 	# Pickups
@@ -575,7 +597,11 @@ func update(dt: float, ctx: StoryScene) -> String:
 		_start0 = SvProjection.Vec2.new(at.x, at.y)
 		ctx.notice("CHECKPOINT", Config.C.green)
 		ctx.game.audio.play("star")
-	_update_detection(dt, ctx)
+	# A catch owns this tick. Advancing a leader here can award a checkpoint after the catch;
+	# in the palace, checking for a run as well used to queue a second failure and reset.
+	if _update_detection(dt, ctx):
+		_draw_goal(ctx)
+		return "running"
 	if _truthy(_def.get("pace")):
 		_update_pace(dt, ctx)
 	if _truthy(_def.get("thirst")):
@@ -611,7 +637,7 @@ func update(dt: float, ctx: StoryScene) -> String:
 	return "running"
 
 
-func _update_detection(dt: float, ctx: StoryScene) -> void:
+func _update_detection(dt: float, ctx: StoryScene) -> bool:
 	var world: World = ctx.world
 	var p: Zampano = ctx.player
 	var caught: bool = false
@@ -645,6 +671,8 @@ func _update_detection(dt: float, ctx: StoryScene) -> void:
 			var steps: Array[Step] = []
 			steps.assign(caught_def.call(ctx, w))
 			ctx.interrupt(steps)
+		return true
+	return false
 
 
 func _update_pace(dt: float, ctx: StoryScene) -> void:
@@ -816,40 +844,55 @@ func _ignite(ctx: StoryScene, i: int, j: int) -> void:
 	_fire.light(k, i, j)
 
 
+## The arrow and the pilot agree on the nearest thing still needed. Ties keep placement order.
+func _nearest_pickup(p: Zampano) -> PickupEntity:
+	var best: PickupEntity = null
+	var distance: float = INF
+	for e: PickupEntity in _pickups:
+		if _truthy(e.def.get("extra")):
+			continue
+		var d: float = JsMath.hypot(e.gx - p.gx, e.gy - p.gy)
+		if d < distance:
+			best = e
+			distance = d
+	return best
+
+
+## Exactly one target, in the same form as a chapter's pointer. A scene can take priority
+## (7.9's sacks), and a hidden destination (7.7) never gives away the way in.
+func _pointer_target(ctx: StoryScene) -> Dictionary:
+	var pointer: Variant = _def.get("pointer")
+	var own: Variant = pointer.call(ctx, w) if _truthy(pointer) else null
+	if own != null:
+		return own
+	var goal_def: Variant = _def.get("goal")
+	if goal_def != null and _truthy(goal_def.get("hidden")):
+		return {}
+	var p: Zampano = ctx.player
+	if w.collected < _need or (_goal == null and _need == 0):
+		var nearest: PickupEntity = _nearest_pickup(p)
+		if nearest != null:
+			var kind_name: String = nearest.def["kind"]
+			var named: bool = kind_name == "spot" or kind_name == "shard"
+			return {"at": SvProjection.Vec2.new(nearest.gx, nearest.gy), "label": nearest.def.get("label") if named else null}
+	if _goal != null:
+		return {"at": _goal, "label": goal_def.get("label"), "ring": true, "top": _goal_top}
+	if not _combat.won:
+		# In an errand, name the foe after the quota. On the armourer's road or in a dream
+		# trial, only an edge arrow is needed when the last foe is out of sight.
+		var foe: Actor = _combat.nearest_standing(p.gx, p.gy)
+		if foe != null:
+			return {"at": SvProjection.Vec2.new(foe.gx, foe.gy), "label": "STILL STANDING" if _need > 0 else null}
+	return {}
+
+
 func _draw_goal(ctx: StoryScene) -> void:
 	var r: GoalMarkers = _ring
 	r.clear()
 	_arrow.clear()
-	var p: Zampano = ctx.player
-	var targets: Array[SvProjection.Vec2] = []
-	var goal_def: Variant = _def.get("goal")
-	var hidden: bool = goal_def != null and _truthy(goal_def.get("hidden"))
-	if _goal != null and not hidden:
-		targets.append(_goal)
 	if _mirage != null:
 		r.draw_mirage(_mirage, ctx.time)
-	var nearest: PickupEntity = null
-	var foe: Actor = null
-	var gathered: bool = _need > 0 and w.collected >= _need
-	# The scene's own pointer (7.9's sacks) comes first.
-	var pointer: Variant = _def.get("pointer")
-	var own: Variant = pointer.call(ctx, w) if _truthy(pointer) else null
-	if own != null:
-		targets = [own["at"]]
-	elif targets.is_empty() and _goal == null and not _pickups.is_empty() and not gathered:
-		# Point to the nearest pickup.
-		var best: PickupEntity = _pickups[0]
-		for e: PickupEntity in _pickups:
-			if JsMath.hypot(e.gx - p.gx, e.gy - p.gy) < JsMath.hypot(best.gx - p.gx, best.gy - p.gy):
-				best = e
-		nearest = best
-		targets.append(SvProjection.Vec2.new(best.gx, best.gy))
-	elif targets.is_empty() and _goal == null and _combat.active and not _combat.won and gathered:
-		# Everything gathered (an errand), and a foe still standing somewhere: point to the nearest one. A fight with
-		# nothing to gather (an arena) has no pointer: the foes are in view.
-		foe = _combat.nearest_standing(p.gx, p.gy)
-		if foe != null:
-			targets.append(SvProjection.Vec2.new(foe.gx, foe.gy))
+	var target: Dictionary = _pointer_target(ctx)
 	# Spots (a person to hear, a horse to feed, an empty berth, a thing to pick up): a ring on the ground, so the place
 	# is always visible.
 	for e: PickupEntity in _pickups:
@@ -862,35 +905,22 @@ func _draw_goal(ctx: StoryScene) -> void:
 	if _truthy(rings):
 		for q: Dictionary in rings.call(ctx, w):
 			r.draw_reach(SvProjection.grid_to_screen(q["at"].x, q["at"].y), q["reach"], q["open"])
-	# The pointer's name: the goal's, or the nearest spot's or shard's (never a marvel's or a coin's: finding those is
-	# the hunt).
-	var near_kind: String = str(nearest.def["kind"]) if nearest != null else ""
-	var caption: Variant = null
-	if own != null:
-		caption = own.get("label")
-	elif _goal != null and not hidden:
-		caption = goal_def.get("label")
-	elif near_kind == "spot" or near_kind == "shard":
-		caption = nearest.def.get("label")
-	elif foe != null:
-		caption = "STILL STANDING"
-	_arrow.set_caption(caption)
+	_arrow.set_caption(target.get("label"))
+	if target.is_empty():
+		return
+	var t: SvProjection.Vec2 = target["at"]
+	var s: SvProjection.Vec2 = SvProjection.grid_to_screen(t.x, t.y)
+	if t == _goal or _truthy(target.get("ring")):
+		r.draw_goal_ring(s, ctx.time)
+	elif target.has("reach"):
+		r.draw_reach(s, target["reach"], target["open"])
 	# Under the visor a target in view can still be behind a band (the slit as last drawn).
 	var view: VisorSlit.Slit = ctx.screen_overlay.slit
 	var slit: VisorSlit.Slit = view if ctx.visor > 0.01 and view.bottom > view.top else null
-	for t: SvProjection.Vec2 in targets:
-		var s: SvProjection.Vec2 = SvProjection.grid_to_screen(t.x, t.y)
-		if t == _goal or (own != null and _truthy(own.get("ring")) and t == own["at"]):
-			r.draw_goal_ring(s, ctx.time)
-		elif own != null and own.has("reach") and t == own["at"]:
-			r.draw_reach(s, own["reach"], own["open"])
-		# Edge arrow when the target is off-screen or behind a band; its name.
-		var near: bool = JsMath.hypot(t.x - p.gx, t.y - p.gy) < Config.STORY.GOAL_POINTER.CAPTION_NEAR
-		# Where the target is shown: lower in the curved world (no change while flat).
-		var shown: SvProjection.Vec2 = SvProjection.Vec2.new(s.x, s.y + ctx.world.curve.drop_near(s.x, s.y, ctx.world.camera.view_rect()))
-		# (`top`: how tall a scene's own target stands, its name above it.)
-		var top: float = _goal_top if t == _goal and own == null else float(own.get("top", 0.0)) if own != null else 0.0
-		_arrow.point_at(shown, ctx.world.camera, ctx.w, ctx.h, slit, near, top, ctx.hud.bottom)
+	var p: Zampano = ctx.player
+	var near: bool = JsMath.hypot(t.x - p.gx, t.y - p.gy) < Config.STORY.GOAL_POINTER.CAPTION_NEAR
+	var shown: SvProjection.Vec2 = SvProjection.Vec2.new(s.x, s.y + ctx.world.curve.drop_near(s.x, s.y, ctx.world.camera.view_rect()))
+	_arrow.point_at(shown, ctx.world.camera, ctx.w, ctx.h, slit, near, float(target.get("top", 0.0)), ctx.hud.bottom)
 
 
 ## Autopilot: reach pickups and the goal, keep out of sight, away from hostiles and fire.
@@ -940,12 +970,10 @@ func _pilot_move(ctx: StoryScene, pl: Autopilot, hint: Variant, fight: PilotFigh
 		target = fight.target
 	if target == null:
 		target = forage
-	if target == null and not _pickups.is_empty():
-		var best: PickupEntity = _pickups[0]
-		for e: PickupEntity in _pickups:
-			if JsMath.hypot(e.gx - p.gx, e.gy - p.gy) < JsMath.hypot(best.gx - p.gx, best.gy - p.gy):
-				best = e
-		target = SvProjection.Vec2.new(best.gx, best.gy)
+	if target == null and (_goal == null or w.collected < _need):
+		var best: PickupEntity = _nearest_pickup(p)
+		if best != null:
+			target = SvProjection.Vec2.new(best.gx, best.gy)
 	if target == null and _goal != null:
 		target = _goal
 	if target == null:
@@ -1131,6 +1159,7 @@ func stop(ctx: StoryScene) -> void:
 		_forage.end(ctx)
 	_combat.stop(ctx)
 	ctx.set_controls(false)
+	ctx.hud.hide_objective()
 	ctx.hud.set_mode(null)
 	ctx.player.speed_mul = 1
 	ctx.player.no_run = false

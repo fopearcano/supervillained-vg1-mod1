@@ -11,7 +11,7 @@
 ## StoryMaps loads (godot/data/plans/venice.json, `StoryMaps.VENICE_PLAN_DATA`; JsData decodes the `d:` bits): each
 ## point a SvProjection.Vec2, each list an Array of them (`_places`). `FARES_ERRAND` is an ErrandDef Dictionary
 ## (errand.gd's header), a static var, after THE_MARSHAL as in the TS; `THE_MARSHAL` a static var too (a goal
-## Dictionary the walks share, as the TS's one object). The TS's `DONE` is the static function `DONE()`; `tents` a
+## Dictionary the walks share, as the TS's one object). The `tents` helper is a
 ## static function whose `amount` is a Callable (k: int) -> String. The `let`s the TS's closures share are a Dictionary
 ## per script (`sc`): 3.1's `PULLEY` and `pulley`, 3.3's `moved` and `spreadT`, 3.4's `listen` (godot/CLAUDE.md, rule
 ## 7). A walk hook takes the walk's parameters (`onAction` (ctx, w), `onUpdate` (ctx, w, dt), `pilot` (ctx, w, p)), a
@@ -100,10 +100,6 @@ static func tents(spots: Array, who: String, amount: Callable) -> Array:
 ## at the end of 3.4.
 static var CROWD: Array = Ch3.M["CROWD"]
 
-## A walk's objective done with: off the HUD while the scene goes on without one.
-static func DONE() -> Step:
-	return S.objective("")
-
 ## The marshal at the landing (lido), L.MARSHAL: he and the Doge wait there. Zampano hands him the
 ## bowl from in front of him, the landing's start S (30 px below him on screen): reaching the
 ## marshal's own spot from the camp, up-screen, left him behind the marshal, hidden.
@@ -163,6 +159,10 @@ static var ISLAND_ARCS: Array[SvProjection.Vec2] = Ch3._points([
 ## market west, round the pitches rather than across them.
 static var FOOD_ARCS: Array[SvProjection.Vec2] = Ch3._points([
 	[56.5, 28.6], [52.5, 28.4], [48.5, 28.6], [44.5, 28.4], [40.5, 28.6], [36.5, 28.4]])
+
+## 3.4: the listening ring and the clock use the same test, even when he leaves and comes back.
+const EARSHOT: float = 1.8
+const LISTEN_SECONDS: float = 5.0
 
 
 static var CH3: CampaignTypes.ChapterDef = Ch3._chapter()
@@ -253,8 +253,7 @@ static func script_3_1() -> Array[Step]:
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.actor("sbrim").set_behavior({"kind": "follow", "target": ctx.player, "distance": 1.6, "speed": 2.4, "trail": true})),
 		S.fx({"item": "THE WONDERS BOOK"}),
 		S.card("WONDERS BOOK", "LOOK TO RECORD A MARVEL.", {"color": C.yellow, "seconds": 2.2}),
-		# In any order; the card of the one that ends the walk is heard too (Ch4.hold_last_card).
-		S.walk(Ch4.hold_last_card({
+		S.walk({
 			"objective": "LOOK AT THE SHIPS.",
 			"action": "LOOK",
 			"pickups": [
@@ -263,8 +262,7 @@ static func script_3_1() -> Array[Step]:
 				{"at": "3", "kind": "marvel", "label": "THE GREAT SHIPS", "text": "TALLER THAN THE CHURCH AT HOME", "effects": {"marvel": "THE GREAT SHIPS", "sentiment": 3.0}},
 			],
 			"onAction": func(ctx: StoryScene, _w: WalkStep.WalkState) -> void: ctx.say("OOOH.", SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy), C.yellow),
-		}.merged(squeak, true))),
-		Ch3.DONE(),
+		}.merged(squeak, true)),
 		S.say("sbrimbrulon", "NOW TURN AROUND. COUNT THE EMPTY BERTHS."),
 		S.walk({
 			"objective": "COUNT THE EMPTY BERTHS.",
@@ -275,7 +273,6 @@ static func script_3_1() -> Array[Step]:
 				{"at": "6", "kind": "spot", "label": "EMPTY, EMPTY, EMPTY"},
 			],
 		}),
-		Ch3.DONE(),
 		S.card("THE SHIPS WERE ALL HERE", "TOO FEW MEN CAME TO PAY.", {"color": C.orange, "seconds": 2.6}),
 		# The memory is kept here, in the Book, with no line to dismiss.
 		S.fx({"remembered": "THERE WERE SHIPS, AND THEY WERE TALLER THAN THE CHURCH."}),
@@ -306,7 +303,6 @@ static func script_3_2() -> Array[Step]:
 			"treatArcs": Ch3.ISLAND_ARCS,
 		}),
 		S.walk({"objective": "SHOW THE MARSHAL THE BOWL.", "goal": Ch3.THE_MARSHAL}),
-		Ch3.DONE(),
 		S.say("marshal", "SIX TENTS? THE WHOLE ISLAND, LITTLE KNIGHT."),
 		# The same island from San Nicolo's precinct: the marshal stays at the landing. The fares of the whole camp (an
 		# errand, the Green Zone's treats and bully): ADAPTATION.
@@ -315,7 +311,6 @@ static func script_3_2() -> Array[Step]:
 			ctx.add_actor("pierre", "sbrimbrulonKnight", Ch3.L["PIERRE_NICOLO"], {"kind": "idle", "face": "player"})),
 		S.carry("COLLECTING BOWL"),
 		Errand.errand(Ch3.FARES_ERRAND),
-		Ch3.DONE(),
 		S.card("50,000 STILL OWED", "BY CLARI'S COUNT", {"color": C.red, "seconds": 2.2}),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("lido")
@@ -327,7 +322,6 @@ static func script_3_2() -> Array[Step]:
 		S.walk({"objective": "TAKE THE GREAT LORDS' PLATE.", "pickups": Ch3.tents(Ch3.L["LORD"], "A LORD", func(k: int) -> String: return "%s" % ["HIS CUPS", "HIS PLATE", "HIS SPURS", "HIS BELT", "HIS RINGS"][k])}),
 		S.card("36,000 STILL OWED", "BY CLARI'S COUNT", {"color": C.red, "seconds": 2.2}),
 		S.walk({"objective": "HAND THE BOWL TO THE MARSHAL.", "goal": Ch3.THE_MARSHAL}),
-		Ch3.DONE(),
 		S.drop_carried(),
 		S.say("marshal", "THIRTY-FOUR THOUSAND STILL OWED."),
 		S.say("zampano", "I COUNTED THIRTY-SIX."),
@@ -394,7 +388,6 @@ static func script_3_3() -> Array[Step]:
 					k += 1,
 			"forage": false,
 		}),
-		Ch3.DONE(),
 		S.card("YES! YES!", "", {"color": C.cyan, "seconds": 2.2}),
 		S.fx({"flags": {"weptWell": true}}),
 		S.say("marshal", "THEY PROMISED THE SHIPS. WE PROMISED THE MONEY."),
@@ -449,14 +442,13 @@ static func script_3_4() -> Array[Step]:
 			"fight": {"hp": 1, "speed": 1.3, "health": 6, "routLines": ["NO MONEY, NO BREAD!", "TAKE IT, THEN, AND PAY!", "MAD DOG OF THE PILGRIMS!", "YIP! YIP!"]},
 			"walk": {"treatArcs": Ch3.FOOD_ARCS},
 		}),
-		Ch3.DONE(),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("lido", {"at": Ch3.L["MARKET"]})
 			ctx.add_actor("seller", "venetian", "9", {"kind": "idle", "face": "player"})
 			var g: Actor = ctx.add_actor("g1", "knight", Ch3.L["GUARD_A"], Helpers.patrol(ctx, [Ch3.L["GUARD_A"], Ch3.L["GUARD_B"]], 1, 1.2))
 			g.sight = Actor.Sight.new(3, 0.5)
 			ctx.add_actor("pierre", "sbrimbrulonKnight", Ch3.L["PIERRE_MARKET"], {"kind": "idle", "face": "player"})),
-		S.say("sbrimbrulon", "HALF A LOAF TODAY. TOMORROW TOO."),
+		S.say("sbrimbrulon", "HALF A LOAF FOR US. WHO'S THAT SELLER TAKING THE REST TO?"),
 		Helpers.follow_leader({
 			"objective": "FOLLOW THE BREAD SELLER. STAY HIDDEN.",
 			# No treat lies on the seller's way, at the awning or at the guards' beat: nothing to tempt him off it while he waits
@@ -475,7 +467,6 @@ static func script_3_4() -> Array[Step]:
 			"checkpoints": true,
 			"waitForGuards": true,
 		}),
-		Ch3.DONE(),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.actor("seller").set_behavior({"kind": "goto", "to": Ch3.L["SELLER_AWAY"], "speed": 2})
 			ctx.add_actor("council1", "doge", Ch3.L["COUNCIL_DOGE"], {"kind": "idle", "face": "SW"})
@@ -483,23 +474,24 @@ static func script_3_4() -> Array[Step]:
 		S.walk({
 			"objective": "STAY CLOSE TO HEAR THE COUNCIL.",
 			"treatClear": {"at": Ch3._along(Ch3._points([[38.5, 22.5], [35.0, 22.0]]), 2.0), "radius": 4.0},
+			"pointer": func(ctx: StoryScene, _w: WalkStep.WalkState) -> Variant:
+				var at: SvProjection.Vec2 = ctx.marker("8")
+				return {"at": at, "label": "THE AWNING", "reach": Ch3.EARSHOT, "open": Helpers.dist_to(ctx, at) < Ch3.EARSHOT},
 			"pilot": func(ctx: StoryScene, _w: WalkStep.WalkState, _p: Autopilot) -> Variant: return {"target": ctx.marker("8"), "hold": true},
 			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
-				var close: bool = Helpers.dist_to(ctx, ctx.marker("8")) < 1.8
+				var close: bool = Helpers.dist_to(ctx, ctx.marker("8")) < Ch3.EARSHOT
 				if close:
 					sc["listen"] += dt
-				ctx.hud.set_mode(StoryHud.Mode.new("LISTENING..." if close else "GET CLOSE TO THE AWNING", sc["listen"] / 5, 0xffe23a))
+				ctx.hud.set_mode(StoryHud.Mode.new("LISTENING..." if close else "GET CLOSE TO THE AWNING", sc["listen"] / Ch3.LISTEN_SECONDS, 0xffe23a))
 				if close and SvRandom.random() < dt * 0.8:
 					ctx.say(["...THE DEBT...", "...WINTER...", "...THE KING OF HUNGARY...", "...ZARA..."][floori(sc["listen"]) % 4], ctx.marker("8"), "#f0d8a0")
-				if sc["listen"] >= 5:
+				if sc["listen"] >= Ch3.LISTEN_SECONDS:
 					w.complete = true,
 		}),
-		Ch3.DONE(),
-		S.card("ZARA", "ONLY THE LEADERS KNOW. TAKE ZARA FOR VENICE AND THE DEBT CAN WAIT.", {"color": C.orange}),
+		S.card("ZARA", "THE LEADERS' SECRET. TAKE ZARA FOR VENICE AND THE DEBT CAN WAIT.", {"color": C.orange}),
 		S.fx({"flags": {"zaraDeal": true}}),
 		# The plank runs from the jetty over its stub ('7') to the Doge's galley, up-left on screen.
 		S.walk({"objective": "BACK TO THE GANGPLANK.", "goal": {"reach": "7", "label": "GANGPLANK", "landmark": {"style": "gangplank", "orientation": "NW"}}}),
-		Ch3.DONE(),
 		S.card("SAINT MARK'S", "ON SUNDAY THE DOGE TAKES THE CROSS ON HIS COTTON HAT.", {"color": "#f0d8a0", "seconds": 2.4}),
 		# In the church, before the ambo the Doge speaks from (stMarks '0'), the people round the
 		# crossing as in 3.3 (none in front of the Doge: tests/venicePlan.test.ts).

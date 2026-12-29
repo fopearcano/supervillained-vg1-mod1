@@ -370,7 +370,12 @@ func test_pickups_count_all_by_default_need_or_none_with_a_goal_and_the_counter_
 		"counter": "C", "forage": false})
 	check_eq(_objective(r.scene), "ONE - C 0/1", "need 1")
 	_step_at(r, p.x, p.y)
-	check_eq([r.done, w.w.collected, _objective(r.scene)], [true, 2.0, "ONE - C 1/1"], "two gathered, shown as 1/1")
+	check_eq([r.done, w.w.collected, _objective(r.scene)], [true, 2.0, "ONE - C 1/1"], "two gathered, count capped at 1/1")
+	check(not r.scene.hud._objective.visible, "the next beat does not ask him to gather again")
+	r.scene.resize(430, 200)
+	check(not r.scene.hud._objective_shown, "turning the screen does not restore the retired objective")
+	r.scene.hud.set_objective("THE NEXT WALK")
+	check(r.scene.hud._objective_shown, "the next objective is visible")
 	_end(r)
 	# With a goal the count is none (need 0): the goal alone ends it.
 	r = _begin()
@@ -382,16 +387,58 @@ func test_pickups_count_all_by_default_need_or_none_with_a_goal_and_the_counter_
 	_end(r)
 	# A goal and `need`: both.
 	r = _begin()
-	w = _walk_scene(r, {"objective": "BOTH", "goal": {"reach": "7"}, "pickups": [{"at": "2", "kind": "coin"}], "need": 1.0,
+	w = _walk_scene(r, {"objective": "BOTH", "goal": {"reach": "7", "label": "THE GATE"},
+		"pickups": [{"at": "2", "kind": "spot", "label": "THE KEY"}], "need": 1.0,
 		"forage": false})
 	g = r.scene.marker("7")
 	_step_at(r, g.x, g.y)
-	check(not r.done, "at the goal without the coin: running")
+	check(not r.done, "at the gate without the key: running")
+	check_eq(w._arrow._caption_text, "THE KEY", "point to what is missing")
 	at = r.scene.marker("2")
 	_step_at(r, at.x, at.y)
-	check(not r.done, "the coin away from the goal: running")
+	check(not r.done, "the key away from the gate: running")
+	check_eq(w._arrow._caption_text, "THE GATE", "now the gate can be reached")
 	_step_at(r, g.x, g.y)
 	check(r.done, "both: done")
+	_end(r)
+
+
+func test_extras_cannot_block_a_walk_or_buy_a_toll() -> void:
+	var r: Run = _begin()
+	var extra: Dictionary = {"at": _v(13.5, 22.5), "kind": "relic", "extra": true}
+	var w: WalkStep = _walk_scene(r, {"objective": "HEAR THE NEWS", "forage": false,
+		"pickups": [extra, {"at": "2", "kind": "spot", "label": "THE TENT"}]})
+	_step(r)
+	check_eq([w._need, w._arrow._caption_text], [1.0, "THE TENT"], "ignore the nearer bonus in the quota and pointer")
+	var at: SvProjection.Vec2 = r.scene.marker("2")
+	_step_at(r, at.x, at.y)
+	check(r.done and w.w.collected == 1, "the discovery was optional")
+	_end(r)
+
+	r = _begin()
+	var shared: SvProjection.Vec2 = _v(5.5, 20.5)
+	var story: Dictionary = {"at": shared, "kind": "relic", "text": "HIS LETTER."}
+	w = _walk_scene(r, {"objective": "GATHER", "forage": false, "need": 1.0,
+		"pickups": [story, {"at": shared, "kind": "coin"}, extra]})
+	check(w._toll_spare().is_empty(), "the extra cannot be used to calculate spare stores")
+	w.w.spawn.call({"at": "2", "kind": "coin"})
+	check_eq(w._toll_spare().size(), 2, "only the ordinary coins can be taken")
+	check(w._toll_take(shared), "a coin can be taken from the shared spot")
+	check(not w._toll_lies(shared) and w._pickups[0].def == story, "the story pickup remains protected")
+	_end(r)
+
+
+func test_a_required_foe_who_leaves_the_view_gets_an_edge_arrow() -> void:
+	var r: Run = _begin()
+	var setup: Callable = func(ctx: StoryScene) -> void:
+		ctx.add_actor("bully", "jack", "7", {"kind": "idle"})
+	var w: WalkStep = _walk_scene(r, {"objective": "BARK", "fight": {"foes": ["bully"]}, "forage": false}, setup)
+	_step(r)
+	check(w._arrow._arrow_at != null, "a distant opponent can be found again")
+	var p: Zampano = r.scene.player
+	r.scene.actor("bully").set_grid_position(p.gx - 1.0, p.gy)
+	_step(r)
+	check(w._arrow._arrow_at == null and w._arrow._caption_text == null, "nothing covers a foe already in view")
 	_end(r)
 
 
@@ -439,6 +486,40 @@ func test_pickups_are_picked_backwards_with_their_sounds_effects_labels_close_up
 			"the card")
 	check(r.scene._runner.queue.size() >= 1 and r.scene._runner.queue[0] is Step.ResumeStep, "the walk resumes after it")
 	check_eq([w._pickups.size(), w.w.collected], [0, 3.0], "all gathered")
+	_end(r)
+
+
+func test_a_resumed_walk_plays_every_final_pickup_card_in_collection_order_before_finishing() -> void:
+	var r: Run = _begin()
+	var picked: Array[String] = []
+	var first: SvProjection.Vec2 = _v(5.5, 20.5)
+	var last: SvProjection.Vec2 = _v(7.5, 20.5)
+	var w: WalkStep = _walk_scene(r, {
+		"objective": "HEAR ALL THREE.", "forage": false,
+		"pickups": [
+			{"at": first, "kind": "spot", "label": "ONE", "text": "FIRST."},
+			{"at": last, "kind": "spot", "label": "THREE", "text": "LAST.", "effects": {"coins": 2.0}},
+			{"at": last, "kind": "spot", "label": "TWO", "text": "SECOND."},
+		],
+		"onPickup": func(_ctx: StoryScene, d: Dictionary, _ws: WalkStep.WalkState) -> void: picked.append(d["label"]),
+	})
+	_step_at(r, first.x, first.y)
+	check(r.scene.current is CardSteps.CardStep, "the first card opens")
+	r.scene.debug_skip()
+	check(_walk(r.scene) == w, "resumed the original walk")
+	_step_at(r, last.x, last.y)
+	for label: String in ["TWO", "THREE"]:
+		var card: CardSteps.CardStep = r.scene.current as CardSteps.CardStep
+		check(card != null and card._big == label, "a full turn for " + label)
+		check(not r.done and not r.scene.controls_wanted, "still reading " + label)
+		_step(r)
+		check(r.scene.current == card, "the walk cannot dismiss " + label)
+		r.scene.debug_skip()
+	check(_walk(r.scene) == w, "only one resume after both cards")
+	_step(r)
+	check(r.done, "the next beat starts when the resumed walk checks its goal")
+	check_eq(picked, ["ONE", "TWO", "THREE"], "each callback once")
+	check_eq(r.scene.state["coins"], 2.0, "the reward once")
 	_end(r)
 
 
@@ -1225,6 +1306,38 @@ func test_the_buttons_perform_and_blow() -> void:
 	r.game.input.trigger("pee")
 	_step(r)
 	check_eq(rec.calls, [["blow", "bark"], ["blow", "bark"]], "J and Space bark")
+	_end(r)
+
+
+func test_a_button_and_its_shortcut_on_one_tick_perform_once_without_losing_distinct_actions() -> void:
+	var r: Run = _begin()
+	var calls: Array[String] = []
+	var on_action: Callable = func(_ctx: StoryScene, _w: WalkStep.WalkState) -> void: calls.append("drink")
+	var on_blow: Callable = func(_ctx: StoryScene, _w: WalkStep.WalkState, kind: String) -> void: calls.append(kind)
+	_walk_scene(r, {"objective": "DRINK", "action": "DRINK", "onAction": on_action, "onBlow": on_blow, "forage": false})
+	for key: String in ["action", "pee", "bark"]:
+		r.game.input.trigger(key)
+	_step(r)
+	_step(r)
+	check_eq(calls, ["drink", "bark"], "DRINK once, BARK still works, no press carried to the next tick")
+	r.scene.cycle_action_mode()
+	r.game.input.trigger("action")
+	r.game.input.trigger("pee")
+	_step(r)
+	check_eq(calls.back(), "drink", "Space still drinks with the button set to BARK")
+	_end(r)
+
+	r = _begin()
+	calls.clear()
+	var echo: Callable = func(_ctx: StoryScene, _w: WalkStep.WalkState) -> void: calls.append("echo")
+	_walk_scene(r, {"objective": "ECHO", "onAction": echo, "forage": false})
+	for key: String in ["action", "pee", "bark"]:
+		r.game.input.trigger(key)
+	_step(r)
+	check_eq(calls, ["echo"], "the bucket echoes once across all three bindings")
+	r.game.input.trigger("bark")
+	_step(r)
+	check_eq(calls, ["echo", "echo"], "a fresh press still works on the very next tick")
 	_end(r)
 
 

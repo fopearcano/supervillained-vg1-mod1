@@ -299,7 +299,7 @@ static func script_1_2() -> Array[Step]:
 		S.fx({"shard": "SELF-RESPECT: A POOR KNIGHT IS STILL A KNIGHT"}),
 
 		# V. Honour: shame of turning back (and vanity). Put to the test at Jack's gate.
-		S.prof("AND HONOUR. FLANDERS TURNED BACK. SHAME BROUGHT HIM ROUND AGAIN."),
+		S.prof("AND HONOUR. THE COUNT OF FLANDERS TURNED BACK. SHAME BROUGHT HIM ROUND AGAIN."),
 		S.say("professor", "A SAILOR DREAMS OF ROPES. A COMMUTER DREAMS OF TRAINS."),
 		S.say("zampano", "AND A DOG DREAMS LECTURES.", {"remembered": true}),
 		S.call_fn(func(ctx: StoryScene) -> void:
@@ -383,7 +383,7 @@ static func _sub_1_3() -> CampaignTypes.SubLevelDef:
 ## 1.3's escape: the treats the scene reserves for the walk that lays the stage (the walk option `treatArcs`,
 ## story/walk/forage.gd; ADAPTATION): three at the hedge mouth, then the lane forks at the corner of the lower lawn: the
 ## quick inside bend along the path (five) or the outer sweep through the south opening and back up the far side (seven),
-## both rejoining at the far gap (two). Sixteen of the stage's twenty; the rest lie where the stage's own placement puts them.
+## both rejoining at the far gap (two). Seventeen of the stage's twenty; the rest lie where the stage's own placement puts them.
 static var BOWL_ARCS: Array[SvProjection.Vec2] = Ch1._bowl_arcs()
 
 
@@ -396,12 +396,6 @@ static func _bowl_arcs() -> Array[SvProjection.Vec2]:
 			[13.9, 11.5], [14.5, 12.5], [15.7, 13.5], [17.6, 13.6], [19.6, 13.6], [21.3, 12.8], [21.4, 11.4]]:
 		out.append(SvProjection.Vec2.new(float(xy[0]), float(xy[1])))
 	return out
-
-
-## Where another dog drinks from (1.3 and, the same picture, 8.4): this far along both axes from the bowl, level with it on the
-## screen on its right side, turned left to it: his muzzle comes down in the bowl and neither hides the other.
-const SIP_SIDE: float = 0.5
-const SIP_FACE: String = "W"
 
 
 ## The optional exchange at the bowl, only on a deliberate return to Bagnaskiz (the walk's `onPerform`): the old paw
@@ -423,14 +417,15 @@ static func script_1_3() -> Array[Step]:
 		"paw": {"left": false, "near": 0.0, "armed": false, "armedAt": 0.0, "answered": false}}
 	# The second garden gate on the lane, where Jack cuts him off.
 	var cut_gate: Callable = Helpers.block_gap({"x0": 17.4, "x1": 18.9, "y0": 2, "y1": 5})
+	var hedge_gap: SvProjection.Vec2 = SvProjection.Vec2.new(12.5, 7.8)
 	# The toll's stand (combat.gd: 0.6 tiles toward the top of the screen from the store), the bowl as it starts,
 	# where Watson drags it and where Sbrimbrulon sips: level with it on its right on the screen, turned left to it, so the
 	# bowl and his muzzle in it are both seen (SV-Bowl prompt 14: from below it he hid it as long as he drank).
-	var lean: float = Config.COMBAT.TOLL.STAND / JsMath.SQRT2
-	var rim: SvProjection.Vec2 = SvProjection.Vec2.new(13.5, 3.5)
-	var stand: SvProjection.Vec2 = SvProjection.Vec2.new(rim.x - lean, rim.y - lean)
-	var dragged: SvProjection.Vec2 = SvProjection.Vec2.new(14.6, 2.4)
-	var sip_at: SvProjection.Vec2 = SvProjection.Vec2.new(rim.x + SIP_SIDE, rim.y - SIP_SIDE)
+	var rim: SvProjection.Vec2 = Home.LAWN_RIM
+	var approach: SvProjection.Vec2 = SvProjection.Vec2.new(rim.x - 0.8, rim.y)
+	var stand: SvProjection.Vec2 = Home.toll_stand(rim)
+	var dragged: SvProjection.Vec2 = Home.LAWN_BOWL
+	var sip_at: SvProjection.Vec2 = Home.sip_at()
 	# Sbrimbrulon, after the bowl is taken from him: along the lane, through the east gate, out of the scene.
 	var sbrim_off: Callable = func(ctx: StoryScene) -> void:
 		var sb: Actor = ctx.actor("sbrim") if ctx.actors.has("sbrim") else null
@@ -444,23 +439,23 @@ static func script_1_3() -> Array[Step]:
 			ctx.remove_actor("sbrim")
 	return [
 		S.call_fn(func(ctx: StoryScene) -> void:
-			ctx.set_stage("neighborhood", {"skin": "plain", "at": SvProjection.Vec2.new(10.5, 3.5), "face": "E"})
-			sc["bowl"] = Helpers.place_object(ctx, "bowl", "1")
+			ctx.set_stage("neighborhood", {"skin": "plain", "at": SvProjection.Vec2.new(Ch1.BOWL_SPAWN_X, Ch1.BOWL_SPAWN_Y), "face": "E"})
+			sc["bowl"] = Helpers.place_object(ctx, "bowl", rim)
 			ctx.add_actor("bag", "bagnaskiz", SvProjection.Vec2.new(12.9, 2.1), {"kind": "idle", "face": "S"})
-			ctx.add_actor("sbrim", "sbrimbrulon", sip_at, {"kind": "idle", "face": SIP_FACE})
-			ctx.add_actor("jack", "jack", SvProjection.Vec2.new(16.5, 4.5), {"kind": "idle", "face": "player"})
-			ctx.add_actor("watson", "watson", SvProjection.Vec2.new(15.3, 2.6), {"kind": "idle", "face": "W"})),
+			ctx.add_actor("sbrim", "sbrimbrulon", sip_at, {"kind": "idle", "face": Home.SIP_FACE})
+			ctx.add_actor("jack", "jack", Home.JACK_BACK, {"kind": "idle", "face": "player"})
+			ctx.add_actor("watson", "watson", Home.WATSON_AT, {"kind": "idle", "face": "W"})),
 		# The prank: another dog drinks, the pug covers the water, the gang springs out. Nothing here waits for a tap.
 		S.walk({
 			"objective": "REACH THE WATER BOWL.",
-			"goal": {"reach": SvProjection.Vec2.new(12.7, 3.5), "label": "THE WATER BOWL"},
+			"goal": {"reach": approach, "label": "THE WATER BOWL"},
 			"forage": false,
 			"doneWhen": func(_ctx: StoryScene, w: WalkStep.WalkState) -> bool: return bool(w.data.get("over", false)),
 			"pilot": func(ctx: StoryScene, w: WalkStep.WalkState, _p: Autopilot) -> Variant:
 				if w.data.get("phase", "approach") == "fright":
 					# Bark back.
 					return {"target": SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy), "act": true}
-				return {"target": SvProjection.Vec2.new(12.7, 3.5)},
+				return {"target": approach},
 			"onBlow": func(ctx: StoryScene, w: WalkStep.WalkState, kind: String) -> void:
 				# A bark in the fright cuts it short and the gang recoils; a bark before or after is only a bark.
 				if kind != "bark" or w.data.get("phase", "approach") != "fright" or w.data.get("barked", false):
@@ -481,13 +476,18 @@ static func script_1_3() -> Array[Step]:
 				var bowl: PropEntity = sc["bowl"]
 				var phase: String = w.data.get("phase", "approach")
 				sbrim_off.call(ctx)
+				# Sbrimbrulon, then the pug, occupy the lane. A held stick must not run through them and past
+				# Jack's gate before the ambush even starts. He can still turn away or back up at any time.
+				if phase in ["approach", "cover"] and p.gy < 6.0 and p.gx > approach.x and p.gx < rim.x:
+					p.gx = approach.x
+					p.vx = minf(0.0, p.vx)
 				if phase == "approach":
 					# Sbrimbrulon sips, as long as it takes; the pug says his invitation once.
 					var sb: Actor = ctx.actor("sbrim")
 					w.data["sipT"] = float(w.data.get("sipT", 0.0)) - dt
 					if float(w.data["sipT"]) <= 0.0:
 						w.data["sipT"] = 1.6
-						sb.face(SIP_FACE)
+						sb.face(Home.SIP_FACE)
 						sb.play_action("eat", 1.4)
 						ctx.game.audio.play("drink", {"volume": 0.7})
 					if not w.data.get("invited", false) and w.time > 0.3:
@@ -510,8 +510,9 @@ static func script_1_3() -> Array[Step]:
 						bag.set_grid_position(stand.x, stand.y)
 						bag.set_behavior({"kind": "idle", "face": "S"})
 						bag.play_action("eat", 1.4)
-						ctx.say("YOU KNOW THE TOLL.", SvProjection.Vec2.new(stand.x, stand.y), "#f0b060")
-					if d0 >= 1.8:
+						ctx.say(Home.LAWN_TOLL, stand, "#f0b060")
+					# If he backed out, the gang waits for him. No scare across the hedge.
+					if d0 >= 1.8 and Helpers.dist_to(ctx, rim) < 2.6:
 						w.data["phase"] = "fright"
 						w.data["t1"] = w.time
 						p.face(SvProjection.dir_from_grid_vector(stand.x - p.gx, stand.y - p.gy, p.facing))
@@ -519,9 +520,12 @@ static func script_1_3() -> Array[Step]:
 						ctx.game.audio.play("hurt")
 						ctx.shake(2.0)
 						bag.emote("bark", 0.6)
-						jack.set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(14.4, 4.3), "speed": 7.0, "run": true})
+						jack.set_behavior({"kind": "goto", "to": Home.JACK_SPRING, "speed": 7.0, "run": true})
 				elif phase == "fright":
 					var d1: float = w.time - float(w.data["t1"])
+					# A bark can free him early enough to sprint to Jack's gate before the CLONG.
+					if w.data.get("barked", false):
+						cut_gate.call(ctx)
 					if d1 >= 0.3 and not w.data.get("cued", false) and not w.data.get("barked", false):
 						w.data["cued"] = true
 						ctx.notice("BARK BACK!", Config.C.cyan)
@@ -545,7 +549,7 @@ static func script_1_3() -> Array[Step]:
 						ctx.say("HA! HE JUMPED!", SvProjection.Vec2.new(jack.gx, jack.gy), "#f0b060")
 						jack.emote("bark", 0.6)
 					# Over: he is free again (the fright ran out or the bark cut it) and the CLONG has sounded.
-					if d1 >= 0.9 and p.state == "free" and w.data.get("clonged", false):
+					if d1 >= 0.9 and p.controllable and w.data.get("clonged", false):
 						w.data["phase"] = "over"
 						w.data["over"] = true
 						bag.set_behavior({"kind": "idle", "face": "player"})
@@ -559,11 +563,16 @@ static func script_1_3() -> Array[Step]:
 			"goal": {"reach": "8", "label": "SANTINA'S GATE"},
 			"checkpoints": ["6"],
 			"treatArcs": Ch1.BOWL_ARCS,
+			# The gate lies straight through Jack. Point out of the lane first, then let the Treats show the fork.
+			"pointer": func(ctx: StoryScene, _w: WalkStep.WalkState) -> Variant:
+				if ctx.player.gy < 7.2 and ctx.player.gx < 19.0:
+					return {"at": hedge_gap, "ring": true, "label": "THE HEDGE GAP"}
+				return null,
 			"pilot": func(ctx: StoryScene, _w: WalkStep.WalkState, _p: Autopilot) -> Variant:
 				# Through the hedge gap, along the lower lane, up through the far gap.
 				var p: Zampano = ctx.player
 				if p.gy < 7.2 and p.gx < 19:
-					return {"target": SvProjection.Vec2.new(12.5, 7.8)}
+					return {"target": hedge_gap}
 				if p.gy >= 7.2 and p.gx < 19.8:
 					return {"target": SvProjection.Vec2.new(20.5, 7.6)}
 				return null,

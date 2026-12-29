@@ -656,7 +656,7 @@ func test_3_1_any_order_of_piers_with_or_without_the_pulley_opens_the_book_and_r
 		_end(r)
 
 
-## The card of the last ship he looks at is heard too, whichever it is (Ch4.hold_last_card).
+## The card of the last ship he looks at is heard too, whichever it is.
 func test_3_1_the_card_of_the_last_ship_is_heard_too() -> void:
 	const CARDS: Dictionary = {"1": "THE HORSE TRANSPORTS / UISSIERS. HORSES WALK IN THE SIDE DOOR. KNIGHTS WILL RIDE OUT.",
 		"2": "THE GALLEYS / LONG, LOW AND ALL OARS", "3": "THE GREAT SHIPS / TALLER THAN THE CHURCH AT HOME"}
@@ -1089,7 +1089,7 @@ const FOOD: String = "BRING THE BOATS' FOOD TO THE TENTS."
 const SELLER: String = "FOLLOW THE BREAD SELLER. STAY HIDDEN."
 const COUNCIL: String = "STAY CLOSE TO HEAR THE COUNCIL."
 const GANGPLANK: String = "BACK TO THE GANGPLANK."
-const ZARA_CARD: String = "ZARA / ONLY THE LEADERS KNOW. TAKE ZARA FOR VENICE AND THE DEBT CAN WAIT."
+const ZARA_CARD: String = "ZARA / THE LEADERS' SECRET. TAKE ZARA FOR VENICE AND THE DEBT CAN WAIT."
 
 
 ## The whole scene by the autopilot: from the ban on bread to the pickup, the bargain, the cross, the steering joke, FIRST ZARA.
@@ -1100,7 +1100,7 @@ func test_3_4_the_ordinary_run_cuts_from_the_ban_to_the_bread_and_ends_on_the_cr
 	check_eq(_texts(scene), [
 		"UNTIL YOU PAY, NOBODY LEAVES. NOT A LOAF CROSSES THE LAGOON.",
 		FOOD,
-		"HALF A LOAF TODAY. TOMORROW TOO.",
+		"HALF A LOAF FOR US. WHO'S THAT SELLER TAKING THE REST TO?",
 		SELLER, COUNCIL, ZARA_CARD, GANGPLANK,
 		"SAINT MARK'S / ON SUNDAY THE DOGE TAKES THE CROSS ON HIS COTTON HAT.",
 		"I AM OLD AND BLIND. I WILL GO. SOMEBODY HAS TO STEER.",
@@ -1188,14 +1188,21 @@ func test_3_4_listening_pauses_and_resumes_and_the_bargain_is_told() -> void:
 		_end(r)
 		return
 	var awning: SvProjection.Vec2 = scene.marker("8")
+	var pointer: Callable = w._def["pointer"]
 	var meter: Callable = func() -> float: return (scene.hud._mode as StoryHud.Mode).value
 	# Out of earshot: nothing heard.
 	_put(r, awning.x + 6.0, awning.y + 0.0, 4)
+	var ring: Dictionary = pointer.call(scene, w.w)
+	check_near((ring["at"] as SvProjection.Vec2).x, awning.x, "the ring marks the awning")
+	check_near((ring["at"] as SvProjection.Vec2).y, awning.y, "where the seller left him")
+	check_near(ring["reach"], 1.8, "ring shows the listening distance")
+	check_eq(ring["open"], false, "outside the ring")
 	for k: int in 60 * 2:
 		_step(r)
 	check_near(meter.call(), 0.0, "nothing heard from afar")
 	# Close: two seconds.
 	_put(r, awning.x + 1.0, awning.y + 0.5, 2)
+	check_eq(pointer.call(scene, w.w)["open"], true, "the ring fills in earshot")
 	for k: int in 60 * 2:
 		_step(r)
 	var heard: float = meter.call()
@@ -1277,7 +1284,7 @@ func test_the_new_cards_fit_the_view_upright_and_sideways() -> void:
 		["THE SHIPS WERE ALL HERE", "TOO FEW MEN CAME TO PAY."],
 		["SAINT MARK'S, 1201", "THE MARSHAL REMEMBERS. ZAMPANO WASN'T THERE."],
 		["YES! YES!", ""],
-		["ZARA", "ONLY THE LEADERS KNOW. TAKE ZARA FOR VENICE AND THE DEBT CAN WAIT."],
+		["ZARA", "THE LEADERS' SECRET. TAKE ZARA FOR VENICE AND THE DEBT CAN WAIT."],
 		["SAINT MARK'S", "ON SUNDAY THE DOGE TAKES THE CROSS ON HIS COTTON HAT."],
 	]
 	var r: Run = _begin()

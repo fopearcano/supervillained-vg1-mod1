@@ -384,7 +384,13 @@ static func _little_one(ctx: StoryScene, who: String) -> void:
 
 
 static func script_2_2() -> Array[Step]:
-	var crowd: Array[String] = ["1", "2", "3", "4", "5", "7"]
+	# Stage the two banks on either side of the projected aisle. A pilgrim is
+	# taller than the dog, so a clear tile directly in front of him hides him.
+	var crowd: Array[SvProjection.Vec2] = [
+		SvProjection.Vec2.new(4.5, 12.5), SvProjection.Vec2.new(4.5, 6.5),
+		SvProjection.Vec2.new(12.5, 6.5), SvProjection.Vec2.new(13.5, 4.5),
+		SvProjection.Vec2.new(14.5, 2.5), SvProjection.Vec2.new(6.5, 11.5),
+	]
 	return [
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("fair", {"at": "S"})
@@ -420,12 +426,9 @@ static func script_2_2() -> Array[Step]:
 					w.data["answer"] = 1.0
 					ctx.notice(place["heard"], C.yellow, 2.2)
 					return
-				# Before Fulk the whole crowd turns, and makes room.
-				for k: int in 6:
-					var a: Actor = ctx.actor("c%d" % k)
-					a.face_toward(ctx.player.gx, ctx.player.gy)
-					a.set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(a.gx + (2.5 if k % 2 != 0 else -2.5), a.gy), "speed": 1.6})
-				Ch2._little_one(ctx, "c5")
+				# Give the small knight the crowd's attention before the counts take it.
+				for k: int in crowd.size():
+					ctx.actor("c%d" % k).set_behavior({"kind": "idle", "face": "player"})
 				# This is the one that binds: said aloud, it counts now.
 				ctx.notice("A VOW. HE HAS SAID IT ALOUD.", C.yellow, 0.5),
 			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
@@ -435,13 +438,26 @@ static func script_2_2() -> Array[Step]:
 					Ch2._little_one(ctx, "v%d1" % (int(w.data["heard"]) - 1)),
 		}),
 		S.fx({"unlock": "sermon", "grace": 5.0, "flags": {"vow": true}}),
+		S.wait(0.6),
+		S.call_fn(func(ctx: StoryScene) -> void:
+			# Let the 1.2 s shout finish. The answer follows him as he steps aside,
+			# without holding up the counts or the next choice.
+			ctx.later(0.65, func() -> void:
+				if ctx.actors.has("c5"):
+					Ch2._little_one(ctx, "c5"))
+			# Part to either side of the aisle before turning to the counts.
+			for k: int in crowd.size():
+				var a: Actor = ctx.actor("c%d" % k)
+				var x: float = a.gx + (2.0 if a.gx >= 9.5 else -2.0)
+				a.set_behavior({"kind": "goto", "to": SvProjection.Vec2.new(x, a.gy), "speed": 2.0})),
+		S.wait(1.0),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.add_actor("count1", "marquis", SvProjection.Vec2.new(7.5, 5.5), {"kind": "idle", "face": "S"})
 			ctx.add_actor("count2", "knight", SvProjection.Vec2.new(9.5, 5.5), {"kind": "idle", "face": "S"})
-			for k: int in 6:
-				var c: Actor = ctx.actors.get("c%d" % k)
-				if c != null:
-					c.face_toward(8.5, 5.5)
+			for k: int in crowd.size():
+				var c: Actor = ctx.actor("c%d" % k)
+				c.set_behavior({"kind": "idle"})
+				c.face_toward(8.5, 5.5)
 			# The faces that turned to him turn to them: the line shows as they do, and has its time before the clerk asks.
 			ctx.notice("THE COUNTS OF CHAMPAGNE AND BLOIS TAKE THE CROSS.", C.yellow)),
 		S.wait(1.6),
@@ -490,7 +506,7 @@ static func script_2_3() -> Array[Step]:
 			ctx.set_stage("road", {"at": "S"})
 			ctx.add_actor("conf", "confusione", SvProjection.Vec2.new(9.5, 26.5), {"kind": "follow", "target": ctx.player, "distance": 1.4, "speed": 3, "side": -0.8})),
 		S.card("CONFUSIONE", "ALEAUME, CLARI'S BROTHER", {"color": C.cyan, "seconds": 2.4}),
-		S.say("confusione", "BROTHER. FETCH YOUR SWORD, BELT AND SHIELD."),
+		S.say("confusione", "BROTHER, I BORROWED A SWORD, A BELT AND A SHIELD. FETCH!"),
 		# The first fight: barking only (no sword and no shield yet).
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.add_actor("jack", "jack", SvProjection.Vec2.new(8.5, 21.5), {"kind": "idle", "face": "player"})
@@ -515,15 +531,14 @@ static func script_2_3() -> Array[Step]:
 		S.call_fn(func(ctx: StoryScene) -> void:
 			for n: String in ["jack", "lad1", "lad2"]:
 				ctx.remove_actor(n)),
-		# In any order; the card of the one that ends the walk is heard too (Ch4.hold_last_card).
-		S.walk(Ch4.hold_last_card({
+		S.walk({
 			"objective": "GET THE SWORD, BELT AND SHIELD.",
 			"pickups": [
 				{"at": "2", "kind": "spot", "label": "A SWORD", "text": "BLUNT. HE HOLDS IT LIKE A BONE.", "sprite": "sword"},
 				{"at": "3", "kind": "spot", "label": "A SWORD BELT", "text": "TWO SIZES TOO BIG. CLINK.", "sprite": "belt"},
 				{"at": "4", "kind": "spot", "label": "A SHIELD", "text": "STILL WET.", "sprite": "shieldItem"},
 			],
-		})),
+		}),
 		S.fx({"unlock": "knight", "supervillained": 8.0}),
 		S.sound("star"),
 		S.skin("zampanoKnight"),

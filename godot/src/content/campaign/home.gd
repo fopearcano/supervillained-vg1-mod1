@@ -1,9 +1,33 @@
 ## Port of src/content/campaign/home.ts
-## 8.2 "What he can tell": each marvel of the dream is furniture of the study, borrowed (Wonders Book,
+## The neighbourhood shared by levels 1 and 8. In 8.2, "What he can tell": each marvel of the dream is furniture of the study, borrowed (Wonders Book,
 ## the book of impressions). Nothing comes back from the dream; the dream took these from home.
 ## Pure data so it can be tested.
 class_name Home
 extends RefCounted
+
+## The same lane in 1.3 and 8.3. On his return, the bowl starts where Watson dragged it and Jack where he sprang to.
+static var LAWN_RIM: SvProjection.Vec2 = SvProjection.Vec2.new(13.5, 3.5)
+static var LAWN_BOWL: SvProjection.Vec2 = SvProjection.Vec2.new(14.6, 2.4)
+static var JACK_SPRING: SvProjection.Vec2 = SvProjection.Vec2.new(14.4, 4.3)
+static var JACK_BACK: SvProjection.Vec2 = SvProjection.Vec2.new(16.5, 4.5)
+static var WATSON_AT: SvProjection.Vec2 = SvProjection.Vec2.new(15.3, 2.6)
+const LAWN_TOLL: String = "YOU KNOW THE TOLL."
+
+## Where another dog drinks from (1.3 and, the same picture, 8.4): this far along both axes from the bowl, level with it on the
+## screen on its right side, turned left to it: his muzzle comes down in the bowl and neither hides the other.
+const SIP_SIDE: float = 0.5
+const SIP_FACE: String = "W"
+
+
+static func sip_at() -> SvProjection.Vec2:
+	return SvProjection.Vec2.new(LAWN_RIM.x + SIP_SIDE, LAWN_RIM.y - SIP_SIDE)
+
+
+## The same paw over the water, wherever the bowl now stands.
+static func toll_stand(bowl: SvProjection.Vec2) -> SvProjection.Vec2:
+	var lean: float = Config.COMBAT.TOLL.STAND / JsMath.SQRT2
+	return SvProjection.Vec2.new(bowl.x - lean, bowl.y - lean)
+
 
 const HOME_OBJECTS: Dictionary[String, String] = {
 	"THE GREAT SHIPS": "A TOY SHIP ON THE SHELF",

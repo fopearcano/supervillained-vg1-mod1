@@ -311,8 +311,10 @@ const PICKS: Dictionary = {
 	"2.3-armour": [0, 3, 6, 14, 15, 18, 22, 26, 27],
 	# SV-Bowl prompt 04 (3.1 to 3.4): the steps of the live scripts that the TS's picks were.
 	"3.1-pulley": [0, 2, 5],
-	"3.2-island": [0, 7, 12, 15, 17],
-	"3.4-council": [0, 2, 5, 9, 10, 13, 17],
+	# WalkStep now clears its own objective. Venice no longer needs a step after each walk.
+	"3.2-island": [0, 6, 10, 13, 15],
+	"3.3-weeping": [1, 4, 6],
+	"3.4-council": [0, 2, 4, 7, 8, 10, 13],
 }
 const RENAMED: Dictionary = {
 	"PICK UP THE ALMS BEFORE THE CUTPURSES DO": "GET THE ALMS TO THE BOX BEFORE THE CUTPURSES DO.",

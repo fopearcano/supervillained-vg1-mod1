@@ -1,40 +1,36 @@
 # SUPERVILLAINED
 
-A 2D isometric game about **Zampanò**, a bullied Maltese dog, with a retro video-game HUD.
-Android, iPhone and the browser, made with the **Godot engine** (4.8, typed GDScript, the Compatibility renderer).
-It was first written from scratch in TypeScript with no game engine; in December 2026 it was ported to Godot, which is
-the game now. The TypeScript game is kept in git under the tag `web-ts-final`; the port's record is
-[`docs/godot-port/`](docs/godot-port/).
+Every other dog can drink from the bowl. When **Zampanò** tries, the pug puts a paw over the
+water. By bedtime Zampanò knows exactly what would solve his problem.
 
-> MAKE A WALK. COLLECT ENOUGH TREATS TO COMPENSATE THE HUNGER. PEE ENOUGH TO COMPENSATE THE POOPS
-> AS TOO MANY POOPS CAN ENDANGER THE ENVIRONMENT OF THE ZONE YOU ARE PLAYING IN. CATS MEAN MONEY.
-> DON'T GET DISTRACTED BY THE BALLS.
+> If I were a knight, they'd let me drink.
 
-One game, one story (title menu: NEW GAME, CONTINUE, COUCH, OPTIONS, GLOSSARY, QUIT; COUCH shows
-the saved story at a glance). It starts in the Green
-Zone: the walk in the park above (1.0, the level of the owner's first brief, [`docs/history/SPEC.md`](docs/history/SPEC.md))
-and the bullying of the lawn.
-Then Zampanò falls asleep in his dog bed under the Professor's desk and dreams one
-story, the Fourth Crusade (1202–1204), from the place of a small knight of Picardy, Robert de
-Clari: the preaching and the list of names, the fleet bought on credit in Venice, Zara, the
-winter, the prince who promised everything, Constantinople in 1203 and its sack in 1204. The
-marshal Villehardouin speaks for the leaders, Niketas Choniates for the city. At the end he wakes
-up *supervillained* (with character), not to be bullied again in the Green Zone.
+SUPERVILLAINED is an isometric game for Android, iPhone and the web. It has **eight chapters,
+37 scenes and two endings**. The first scene is the [Green Zone walk](docs/history/SPEC.md).
+Eat Treats, keep the park clean, bark back and try to get home with enough energy to spare.
 
-8 levels (The Greenzone, On the edge of dreams, Venice, The sea, Zara, The long winter,
-Constantinople, Back to the Greenzone), 1.0 + 36 scenes, built from the design documents
-*Supervillained — VG1 implemented* and *Levels implementation 2* and rewritten around the
-chronicles: the Green Zone walk, then dialogue with choices, dream walks (following someone,
-carrying things, acting in a lull, stealth, a nerve gauge beside Pierre, smoke and fire,
-scrambled controls), mini-games, the Wonders Book of marvels (which ends on an empty
-pedestal), and two endings — THE KNIGHT or THE WITNESS — decided by whether he calls the
-pilgrims to their oath himself at the sack. The story, scene by scene, is in
-[`docs/STORY.md`](docs/STORY.md); its sources and what is invented, in
-[`docs/STORY-SOURCES.md`](docs/STORY-SOURCES.md). Saves from the earlier version of the dream are
-migrated (the walk and the unchanged Level 1 scenes are kept; the old save is kept aside). Progress is saved after every scene; OPTIONS has
-sound on/off, separate MUSIC and SOUNDS (sound effects) levels (OFF, 25, 50, 70, 100 %), the
-DIFFICULTY (SQUIRE: easy, KNIGHT: medium, the default, CRUSADER: hard; it changes the fights, the
-sight cones and the rhythm, ladders and boat games, never the story), text speed, the controls, level replays, the book, and ART: CURRENT / NEW (TEST).
+Under his father's desk, with Santina's red ball beside him, Zampanò falls asleep to a lecture
+on the Fourth Crusade. In the dream he takes the place of Robert de Clari, a knight of modest
+means. Carry the collecting bowl round the tents in Venice. Find out why a fleet meant for
+Jerusalem is going to Zara. Stand by the Doge's banner and ride beside Pierre. In Constantinople
+the people looking back from the roofs have a different story to tell.
+
+The speaker heard over the noise of the sack determines whether Zampanò comes home as
+**THE KNIGHT** or **THE WITNESS**. Both paths lead back to the same bowl, the same ball and a
+question from Santina.
+
+- Read the [scene guide](docs/STORY.md) for choices, consequences and spoilers, or the
+  [sources](docs/STORY-SOURCES.md) for the witnesses behind the dream.
+- **CONTINUE** resumes the first unfinished scene. **COUCH** shows the saved campaign.
+  The game saves after each scene. A replay keeps newly found instruments and kit pieces
+  while leaving the campaign's choices, meters and coins alone.
+- **OPTIONS** includes text speed, controls, sound levels, art and difficulty. Squire, Knight
+  (default) and Crusader change the fights, sight cones and action games. The story is the same.
+
+The game uses **Godot 4.8**, typed GDScript and the Compatibility renderer.
+The earlier TypeScript game is archived at the tag `web-ts-final`. See the [port record](docs/godot-port/)
+for the transition and the [phone checklist](docs/PHONE_TESTS.md) for manual testing.
+
 Vibrant Color Ink is the default for fresh settings. Both art banks include the terrain edges,
 regional ground details and parallax backdrops. WORLD: FLAT / CURVED / GLOBE draws the ground as a dome under the screen
 (flat in the middle, sinking towards the edges) for a sense of depth. LANDSCAPE (on by default) lays the game out
@@ -94,6 +90,20 @@ the cloud environment's setup script. `npm run prepare` is needed after a fresh 
 On another computer (Windows, a Mac): install Godot 4.8 (the "standard" build, not .NET) from godotengine.org, open
 `godot/project.godot` in the editor and press Play. The art is committed in `godot/art/`, so nothing else is needed to
 see the game.
+
+### Reviewing the campaign
+
+The [phone checklist](docs/PHONE_TESTS.md) covers the two ways through the oath and the trip home.
+To compare the vow and the two visits to the bowl, run the following screenshot groups on a machine
+with the Linux tools installed.
+
+```bash
+npm run screens -- vow bowl
+npm run screens -- vow bowl --landscape
+```
+
+The bowl group follows the player in 1.3 and 8.3. It skips the long errand in 8.4, then plays the
+ball return and the other dog's drink. The full campaign playtest plays the errand too.
 
 The debug arguments go after `--` on the command line, for example `godot --path godot -- --story=7.3 --auto=1`:
 `--skip=game` (straight into the Green Zone walk, outside the story), `--story=7.3` (straight into a story sub-level),

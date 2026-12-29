@@ -205,20 +205,30 @@ static func _sub_5_2() -> CampaignTypes.SubLevelDef:
 
 static func script_5_2() -> Array[Step]:
 	var sc: Dictionary = {"clothT": 0.0}
+	var ladder: SvProjection.Vec2 = SvProjection.Vec2.new(9.5, 5.5)
+	const HOLD_RADIUS: float = 1.4
+	const HOLD_SECONDS: float = 3.0
 	return [
 		S.stage("zara", [], {"at": "4"}),
 		S.card("HIS CROSS SNAGS", "\"GET A MOVE ON!\"", {"color": C.yellow, "seconds": 1.8}),
 		S.mini(func() -> MiniGame: return ActionGames.LaddersGame.new({"rungs": 99.0, "objective": "CLIMB THE LADDER, AVOID THE STONES", "won": "UP AND OVER!"}), {"won": {"supervillained": 4.0}, "rough": {"supervillained": 2.0}}),
 		S.call_fn(func(ctx: StoryScene) -> void:
-			ctx.set_stage("zara", {"at": SvProjection.Vec2.new(9.5, 5.5)})
+			ctx.set_stage("zara", {"at": ladder})
 			ctx.add_actor("sbrim", "sbrimbrulonKnight", SvProjection.Vec2.new(10.5, 5.5), {"kind": "idle", "face": "W"})),
 		S.say("sbrimbrulon", "HOLD STEADY. THE NEXT ONE IS SMALLER THAN YOU."),
 		S.walk({
 			"objective": "HOLD THE LADDER. STAND STILL.",
-			"survive": 3.0,
-			"pilot": func(_ctx: StoryScene, _w: WalkStep.WalkState, _p: Autopilot) -> Variant: return {"target": SvProjection.Vec2.new(9.5, 5.5), "hold": true},
+			"survive": HOLD_SECONDS,
+			"pilot": func(_ctx: StoryScene, _w: WalkStep.WalkState, _p: Autopilot) -> Variant: return {"target": ladder, "hold": true},
+			"pointer": func(ctx: StoryScene, _w: WalkStep.WalkState) -> Variant:
+				return {"at": ladder, "ring": true, "label": "THE LADDER"} if Helpers.dist_to(ctx, ladder) > HOLD_RADIUS else null,
 			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, _dt: float) -> void:
-				ctx.hud.set_mode(StoryHud.Mode.new("STEADY...", JsMath.min(1, w.time / 3), 0x5ac8ff))
+				# A still player across the square cannot be holding the ladder.
+				if Helpers.dist_to(ctx, ladder) > HOLD_RADIUS:
+					w.time = 0.0
+					ctx.hud.set_mode(StoryHud.Mode.new("BACK TO THE LADDER", 0.0, 0xff7a1f))
+					return
+				ctx.hud.set_mode(StoryHud.Mode.new("STEADY...", JsMath.min(1, w.time / HOLD_SECONDS), 0x5ac8ff))
 				if JsMath.hypot(ctx.player.vx, ctx.player.vy) > 0.3:
 					w.time = 0.0
 					if not WalkStep._truthy(w.data.get("warned")):
@@ -287,8 +297,7 @@ static func script_5_3() -> Array[Step]:
 			ctx.actor("conf").set_behavior({"kind": "follow", "target": ctx.player, "distance": 1.2, "speed": 3, "side": 0.8})
 			for n: String in ["b1", "b2"]:
 				ctx.actor(n).set_behavior({"kind": "flail", "speed": 1.4, "center": SvProjection.Vec2.new(11, 11.5), "radius": 1.2})),
-		# Three claims, the last one too: the card of the pickup that ends a walk is cut off by the walk's end (Ch4.hold_last_card).
-		S.walk(Ch4.hold_last_card({
+		S.walk({
 			"objective": "HEAR THE ABBOT, MARSHAL AND VENETIAN.",
 			"pickups": [
 				{"at": SvProjection.Vec2.new(13.5, 13.5), "kind": "spot", "label": "THE ABBOT", "text": "\"YOU OWE THE POPE AN APOLOGY. YOU OWE THIS CITY MORE.\""},
@@ -301,7 +310,7 @@ static func script_5_3() -> Array[Step]:
 					return
 				sc["brawlT"] = 1.5
 				ctx.say(["YOU CHEATED US!", "GET OFF MY STREET!", "VENICE!", "PICARDY!"][floori(SvRandom.random() * 4)], SvProjection.Vec2.new(11, 11.5), C.orange),
-		})),
+		}),
 		S.ask("confusione", "SO, BROTHER. WHO DO WE OWE?", [
 			{
 				"label": "THE POPE. WE WERE FORBIDDEN, AND WE DID IT.",
@@ -457,8 +466,8 @@ static func script_5_5() -> Array[Step]:
 			"objective": "CHALK THE DEBT ON THE BOARD.",
 			"action": "CHALK",
 			"goal": {"reach": "1", "label": "ACCOUNT BOARD"},
-			# Reaching the board is not enough: only the chalk finishes the walk.
-			"survive": 1.0e9,
+			# Keep the marker for navigation. Only the CHALK action can finish this walk.
+			"doneWhen": func(_ctx: StoryScene, w: WalkStep.WalkState) -> bool: return w.complete,
 			"pilot": func(ctx: StoryScene, _w: WalkStep.WalkState, _p: Autopilot) -> Variant: return {"target": ctx.marker("1"), "hold": true, "act": Helpers.dist_to(ctx, ctx.marker("1")) < 1.2},
 			"onAction": func(ctx: StoryScene, w: WalkStep.WalkState) -> void:
 				if Helpers.dist_to(ctx, ctx.marker("1")) > 1.5:

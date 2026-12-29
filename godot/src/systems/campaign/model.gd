@@ -52,7 +52,7 @@
 ## - Change: A human-readable change, used for popups ("+10 SENTIMENT"): a Dictionary {"label": String,
 ##   "positive": bool}.
 ## - Ending: The 7.8 choice decides the ending: he called the pilgrims to their oath himself (THE KNIGHT, 'knight'), or
-##   stood silent while Niketas did (THE WITNESS; internal key 'alpha', kept for save compatibility).
+##   Niketas was heard instead (THE WITNESS, including a drowned-out attempt, internal key 'alpha').
 ## - GraceTier: Grace, as the telling in 8.2 and the ending show it: 'high' | 'mid' | 'low'.
 class_name CampaignModel
 extends RefCounted

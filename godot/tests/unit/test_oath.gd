@@ -574,7 +574,7 @@ const DOORWAY_MEMORY: String = "THERE WAS A DOORWAY, AND IT WAS SOMEBODY ELSE'S.
 const OWN_WORDS_MEMORY: String = "NO HAND ON A WOMAN! YOU SWORE! (IN HIS OWN WORDS)"
 const NIKETAS_MEMORY: String = "\"YOU SWORE AN OATH! LET HER GO!\" (NIKETAS, OVERHEARD)"
 const DROWNED: String = "NOBODY HEARS HIM OVER THE LOOTING. WAIT FOR A LULL"
-const POOR: String = "IT TAKES ALL HE HAS LEFT"
+const POOR: String = "HE FINDS HIS VOICE ANYWAY"
 
 
 ## The beats of a scene, with its mini-games as "MiniGame".
@@ -1479,7 +1479,7 @@ func test_7_8_a_call_with_low_sentiment_still_counts_and_never_drives_the_meter_
 		_step(r)
 		check_eq(_oath_now(scene), "enforced", "%s: the call counts" % str(low))
 		check_near(_meter(scene, "sentiment"), low, "%s: the reserve is untouched" % str(low))
-		check_eq(_count_of(_noticed(scene), POOR), 1, "%s: IT TAKES ALL HE HAS LEFT" % str(low))
+		check_eq(_count_of(_noticed(scene), POOR), 1, "%s: no claim to have spent the reserve" % str(low))
 		check_eq(_count_of(_remembered_texts(scene), OWN_WORDS_MEMORY), 1, "%s: his words" % str(low))
 		_end(r)
 

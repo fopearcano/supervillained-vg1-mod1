@@ -7439,3 +7439,57 @@ ledger `STATUS.md`, `FILES.md`, the phases, the working notes). What phase 18 de
   view) a name of two lines lies over his legs a little more often, when who waits is just under the view.
 - **Where the TS's fixtures no longer hold**: the arrow's place and angle (`test_goal_pointer.gd` checks each of their targets by the rule itself, and still what is seen against the TS). The drawings (`test_walk_markers.gd`) and the recorded walks (`test_walk_runs.gd`) run with an arrow at the TS's own places (`godot/tests/ts_arrow.gd`), so every field of them is still compared.
 - **Tests**: `test_goal_pointer.gd`, `test_walk_markers.gd`, `test_curve.gd`, `test_follow_leader.gd` (the three looks of the world), `test_venice_debt.gd` (the bell, on three screen shapes), `test_kept_popups.gd`; mutation-checked. The `follow` screenshots are taken again; so are the nine baselines that show an arrow (docs/baselines/README.md). Both playtests and their saves are the same.
+
+## A walk and the words it opens (2026-12-29)
+
+Based on _bowl-and-character_ at 28a7b7d. The story still has 37 scenes, including the park,
+and the same two endings. No scene number, save key, version, meter threshold or store quota changed.
+
+- **Who finishes a walk.** The runner used to read “done” from a walk after the walk had replaced
+  itself with a pickup card. It then closed the new card. Chapter 4 supplied a workaround that
+  other chapters had to install on top of their own pickup hooks. StoryRunner now takes
+  interruptions together at the end of one update, shows them in collection order and resumes
+  the walk once. Resuming checks the actual goal again, including after a checkpoint reset.
+  WalkStep retires its own HUD instruction at the end. Venice no longer needs ten extra steps
+  to remove it. In portrait, speech clears the visible notices above it.
+- **What the player can do.** A catch takes precedence over a simultaneous running fault. A button
+  and a key that trigger the same action on one tick count once. The pointer leads to outstanding
+  required pickups before the exit, or a remaining enemy after the quota. Optional discoveries
+  neither inflate the target nor count as spare supplies for a toll. Only an eligible store can
+  be taken, even if it shares a tile. Errands validate their placement before adding actors.
+- **What the player sees.** The first visit to the bowl permits a retreat without a distant scare.
+  The hedge gap is the first visible way out. After the dream, the toll caption leaves the paw
+  visible and the final dog can drink without a stale PUSH instruction. Both visits read the
+  same positions and words from Home. In Champagne the pilgrims stand clear of the last ring,
+  turn to the little knight, then part for the counts. Their last answer follows his shout.
+  The listening ring in Venice matches the distance at which the council can be heard.
+  At Zara the ladder demands three still seconds within 1.4 tiles and the account board requires
+  CHALK. Leaving the six-tile defence area at the landing pauses the banner hold. Routing every
+  attacker still ends the defence.
+- **What he remembers.** The clerk, Marshal and prince exchanges make the chain of obligations
+  clearer. A heard shout takes precedence over Niketas even at the last opportunity. An unheard
+  attempt leaves the words to Niketas. The street, Book and retelling share the two lines in
+  Endings. The hidden lamp changes what Aleaume says even when most sacks reach the pile.
+  The [scene guide](docs/STORY.md) describes the choices, exact rewards and sources.
+- **What continues.** The title, chapter flow and COUCH use the same search for the first unfinished
+  scene. A gap in a migrated save blocks jumping to a later chapter. When the next unplayed scene
+  is in the middle of a chapter there is no second introduction. COUCH shows the same equipment
+  that combat offers even when 2.3 was skipped.
+- **Evidence.** The campaign fixture recorder regenerated the affected skeletons, text and chapter
+  literals. The original port fixtures are preserved. The new bowl screenshot group checks the
+  before and after poses. The [phone checklist](docs/PHONE_TESTS.md) separates player observation
+  from automated results.
+
+## Windows verification of the same campaign (2026-12-29)
+
+On the unmodified Godot 4.8 Windows build, the number-formatting fixtures exposed rounding of
+0.995 and loss of low digits in large integers. JsMath uses an exact decimal scale for the common
+case and falls back to the existing binary-to-decimal conversion at rounding boundaries. Large
+angles and the tiny sine near the end of a half turn use the tangent half-angle identity. The
+original number, pad animation and sound fixtures remain in use.
+
+Single-item circles now consist of one centred Treat. The previous formula divided by the
+residual of sin(PI), placing the item outside the map. The authored multi-item groups retain their
+spacing. The projection tests list the measured Windows boundary cases alongside the Linux cases
+and still check the angular error for each difference. Windows tools tests use the Python executable,
+compare command output across newline conventions and check ZIP extraction against directory junctions.

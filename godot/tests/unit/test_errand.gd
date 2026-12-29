@@ -87,6 +87,8 @@ func _walk_of(game: Game, def: Dictionary, plain: bool) -> Variant:
 		var foes: Variant = def.get("foes")
 		check_eq(scene.added.size(), (foes as Array).size() if foes != null else 0, "every foe added")
 		out = (scene.inserted[0] as WalkStep)._def
+	else:
+		check(scene.added.is_empty(), "a rejected errand leaves no foes behind")
 	scene.inserted.clear()
 	ErrandCases.free_scene(scene)
 	return out
@@ -795,10 +797,16 @@ func test_a_thing_with_no_free_tile_is_an_error() -> void:
 	var p: Zampano = scene.player
 	# Every tile of this area is within START_CLEAR of where he stands.
 	var near: Dictionary = {"x": floori(p.gx), "y": floori(p.gy), "w": 1, "h": 1}
-	var def: Dictionary = _with(BREAD, {"things": [{"sprite": "loaf", "label": "A LOAF", "count": 2, "area": near}]})
+	var def: Dictionary = _with(BREAD, {"things": [
+		{"sprite": "waterskin", "label": "WATER", "at": ["1"]},
+		{"sprite": "loaf", "label": "A LOAF", "count": 2, "area": near},
+	]})
 	expect_errors(1, func() -> void:
-		check_eq(Errand.errand_pickups(scene, def), [])
+		check_eq(Errand.errand_pickups(scene, def), [], "a failed placement returns no partial list")
 		check(str(logged_errors.back()).contains("errand 23: no free tile for A LOAF"), str(logged_errors.back())))
+	expect_errors(1, func() -> void:
+		check_eq(_walk_of(game, _with(BREAD, {"things": []}), false), null, "an empty errand cannot trap the player"))
+	check_eq(Errand.errand_pickups(scene, BREAD).size(), 44, "the next placement is independent")
 	ErrandCases.free_scene(scene)
 	expect_errors(1, func() -> void: check_eq(_walk_of(game, _with(def, {"foes": [{"who": "knight", "at": _v(20.5, 20.5)}]}), false), null, "nothing inserted"))
 	ErrandCases.end(game)

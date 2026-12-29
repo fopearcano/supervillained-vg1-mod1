@@ -56,21 +56,6 @@ static func _points(xy: Array) -> Array[SvProjection.Vec2]:
 	return out
 
 
-## A walk whose pickups speak (each with a `text`, its card): the card of the pickup that ends the walk is cut off by the walk's
-## end in the same update (the runner starts the card, then reads the walk's "done" and moves on past it), so the last rumour and
-## the last horse were never heard. Holds the end one update when a card has just been queued, so that the card plays first
-## (ADAPTATION, SV-Bowl prompt 05: the knight's debt objection and Pierre's horse are lines to keep).
-static func hold_last_card(def: Dictionary) -> Dictionary:
-	def["onPickup"] = func(_ctx: StoryScene, _d: Dictionary, w: WalkStep.WalkState) -> void:
-		w.data["cardQueued"] = true
-	def["doneWhen"] = func(_ctx: StoryScene, w: WalkStep.WalkState) -> bool:
-		if w.data.get("cardQueued", false):
-			w.data["cardQueued"] = false
-			return false
-		return true
-	return def
-
-
 ## Whether the grid point is inside the view the camera has now (its screen point).
 static func _in_view(ctx: StoryScene, at: SvProjection.Vec2) -> bool:
 	var s: SvProjection.Vec2 = SvProjection.grid_to_screen(at.x, at.y)
@@ -339,14 +324,14 @@ static func script_4_2() -> Array[Step]:
 			var w: Actor = ctx.actor("watson")
 			w.set_grid_position(m.x + 1.4, m.y - 0.3)
 			w.set_behavior({"kind": "follow", "target": ctx.player, "distance": 1.4, "speed": 2.6, "side": 0.8})),
-		S.walk(Ch4.hold_last_card({
+		S.walk({
 			"objective": "FEED THE THREE HORSES BELOW DECK.",
 			"pickups": [
 				{"at": "8", "kind": "spot", "label": "A GREY HORSE", "text": "HE BITES THE PAW A LITTLE."},
 				{"at": "2", "kind": "spot", "label": "A BAY HORSE", "text": "TOO SICK TO EAT. HE DRINKS."},
 				{"at": "7", "kind": "spot", "label": "PIERRE'S HORSE", "text": "HE LOOKS DOWN A LONG WAY."},
 			],
-		})),
+		}),
 		S.drop_carried(),
 		# The last horse is fed, whichever it was: the thirst, and the bucket beside him goes out of reach as the bowl did on the
 		# lawn (the hit, the slide, the CLONG.), then Watson (ADAPTATION; no DRINK, no toll, no input asked).
@@ -388,7 +373,7 @@ static func script_4_3() -> Array[Step]:
 			{"name": "marshal", "who": "bagnaskizMarshal", "at": "3", "face": "S"},
 		], {"at": "S"}),
 		S.say("voice", "EVERYBODY KNOWS. NOBODY AGREES."),
-		S.walk(Ch4.hold_last_card({
+		S.walk({
 			"objective": "ASK FOUR MEN WHERE THE FLEET IS GOING.",
 			"pickups": [
 				{"at": SvProjection.Vec2.new(float(at[0][0]), float(at[0][1]) + 0.4), "kind": "spot", "label": "A SERGEANT", "text": "\"BABYLON. THAT IS EGYPT, MY COUSIN SAYS.\""},
@@ -396,9 +381,9 @@ static func script_4_3() -> Array[Step]:
 				{"at": SvProjection.Vec2.new(float(at[2][0]), float(at[2][1]) + 0.4), "kind": "spot", "label": "JACK", "text": "\"JERUSALEM! BY TUESDAY! I HEARD IT FROM A COOK!\""},
 				{"at": SvProjection.Vec2.new(float(at[3][0]), float(at[3][1]) + 0.4), "kind": "spot", "label": "A KNIGHT", "text": "\"NOWHERE, UNTIL THE DEBT IS PAID.\""},
 			],
-		})),
+		}),
 		S.walk({"objective": "ASK THE MARSHAL AT THE BOW.", "goal": {"reach": "3", "radius": 1.1, "label": "THE MARSHAL"}}),
-		S.say("marshal", "ZARA FOR VENICE. IN RETURN THE DOGE WAITS FOR HIS MONEY."),
+		S.say("marshal", "WE AGREED TO TAKE ZARA FOR VENICE. THE DOGE WILL WAIT FOR HIS MONEY."),
 		S.say("zampano", "AND JERUSALEM?"),
 		S.say("marshal", "IF THE HOST BREAKS UP, NOBODY GOES ANYWHERE."),
 		S.fx({"flags": {"heardZara": true}}),

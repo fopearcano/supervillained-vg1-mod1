@@ -15,6 +15,12 @@ var current: Step = null
 var finished: bool = false
 var _scene_ref: WeakRef
 var _hooks: StoryHooks
+var _updating: bool = false
+var _interrupts: Array[Step] = []
+
+var interrupt_pending: bool:
+	get:
+		return not _interrupts.is_empty()
 
 
 func _init(p_scene: StoryScene, p_hooks: StoryHooks) -> void:
@@ -45,8 +51,29 @@ func next() -> void:
 	step.start(scene)
 
 
-## Runs `steps` now, then resumes the current step.
+## Resolve one update before changing the running step. A walk can both reach its goal and
+## open a card, or collect two speaking pickups together. Play them in collection order,
+## then let the resumed walk check its goal (a catch may have moved him back).
+func update(dt: float) -> void:
+	if current == null:
+		return
+	_updating = true
+	var status: String = current.update(dt, _scene)
+	_updating = false
+	if interrupt_pending:
+		var steps: Array[Step] = _interrupts
+		_interrupts = []
+		interrupt(steps)
+	elif status == "done":
+		next()
+
+
+## Calls outside update still interrupt immediately. Inside one update there is only one
+## step to resume, however many callbacks asked to interrupt it.
 func interrupt(steps: Array[Step]) -> void:
+	if _updating:
+		_interrupts.append_array(steps)
+		return
 	var cur: Step = current
 	current = null
 	_scene.set_controls(false)

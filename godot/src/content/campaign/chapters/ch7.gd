@@ -21,7 +21,7 @@
 ## `PLUNDER_THINGS.map(...)` spread of ASHES_ERRAND `_plunder_north()` (each thing's keys in the spread's order). The
 ## `let`s the TS's closures share are a Dictionary per script (`sc`, godot/CLAUDE.md, rule 7): 7.2's `banner`, 7.3's
 ## charge (`started`, `nerve`, `warnT`, `order`, `sinceCall`, `leg`, `legT`, `halted`, `fl`, `envoys`, `spokenT`,
-## `tauntT`, `windowT`, `windowLine`, `bothBooks`, `potAt`, `pot`: the TS's names as keys), 7.8's `called`; 7.9's `race`
+## `tauntT`, `windowT`, `windowLine`, `bothBooks`, `potAt`, `pot`: the TS's names as keys); 7.9's `race`
 ## is a SackRace made when the script is built and held by the closure that clears it (its walk's hooks are bound
 ## methods, which hold nothing). 7.3's local helpers (`shout`, `rejoin`, `keepLevel`, ...) and
 ## 7.6's (`stickHint`, `runCheck`) are lambdas (`keep_level`, ...), `R` (STORY.CHARGE) a local const; `x || 1`
@@ -242,6 +242,8 @@ const OATH_BARE: float = 16.0
 ## test_oath.gd that Jack, the girl, Zampano and Niketas are seen).
 static var OATH_STREET: Dictionary = Ch7.CITY_SPOTS["oath"]
 static var LAMP_STREET: Dictionary = Ch7.CITY_SPOTS["lamp"]
+
+const CALL_WINDOW: float = 16.0
 
 
 ## 7.5: how far the woman he leads is from him (tiles).
@@ -562,14 +564,13 @@ static func _sub_7_1() -> CampaignTypes.SubLevelDef:
 
 static func script_7_1() -> Array[Step]:
 	var lookers: Lookers = Lookers.new(Ch7.LOOKERS)
-	# The three marvels, in any order; the card of the one that ends the walk is heard too (Ch4.hold_last_card), and the roofs, whichever
-	# is last or first, turn the view round: the city looks back.
+	# Whichever sight he visits first, the city looks back when he reaches the roofs.
 	var sights: Array = [
 		{"at": Ch7.CITY_SPOTS["walls71"], "kind": "marvel", "label": "THE GREAT WALLS", "text": "TOWER AFTER TOWER, AS FAR AS THE SEA", "effects": {"marvel": "THE GREAT WALLS", "sentiment": 3.0}},
 		{"at": Ch7.CITY_SPOTS["roofs71"], "kind": "marvel", "label": "THE CITY OF ROOFS", "text": "EVERY ROOF IS FULL OF PEOPLE STARING BACK", "effects": {"marvel": "THE CITY OF ROOFS", "sentiment": 3.0}},
 		{"at": "4", "kind": "marvel", "label": "THE GOLDEN DOMES", "text": "THEY SHINE EVEN WHEN THE SUN DOES NOT", "effects": {"marvel": "THE GOLDEN DOMES", "sentiment": 3.0}},
 	]
-	var look: Dictionary = Ch4.hold_last_card({
+	var look: Dictionary = {
 		"objective": "LOOK AT WALLS, ROOFS AND DOMES.",
 		"action": "LOOK",
 		"treatArcs": Ch7.LOOK_ARCS,
@@ -582,14 +583,10 @@ static func script_7_1() -> Array[Step]:
 		"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void: lookers.update(ctx, w, dt),
 		"pointer": func(ctx: StoryScene, _w: WalkStep.WalkState) -> Variant: return lookers.pointer(ctx, sights),
 		"pilot": func(ctx: StoryScene, _w: WalkStep.WalkState, p: Autopilot) -> Variant: return lookers.pilot(ctx, p, sights),
-	})
-	var held: Callable = look["onPickup"]
-	look["onPickup"] = func(ctx: StoryScene, d: Dictionary, w: WalkStep.WalkState) -> void:
-		held.call(ctx, d, w)
-		lookers.sight(ctx, d["label"])
-	# Nor does the walk end over the words of a man who has just looked up (the great walls seen last).
-	var last: Callable = look["doneWhen"]
-	look["doneWhen"] = func(ctx: StoryScene, w: WalkStep.WalkState) -> bool: return last.call(ctx, w) and not lookers.answering(ctx)
+		"onPickup": func(ctx: StoryScene, d: Dictionary, _w: WalkStep.WalkState) -> void: lookers.sight(ctx, d["label"]),
+		# Let the man beside him finish his answer even when he sees the walls last.
+		"doneWhen": func(ctx: StoryScene, _w: WalkStep.WalkState) -> bool: return not lookers.answering(ctx),
+	}
 	return [
 		S.call_fn(func(ctx: StoryScene) -> void:
 			# On the Golden Horn's quay, outside the sea wall (the camp's side of the water), at its west end.
@@ -639,6 +636,10 @@ static func script_7_2() -> Array[Step]:
 	var sc: Dictionary = {"banner": null}
 	var landing: Volleys = Volleys.new(Ch7.LANDING_BOLTS)
 	var road: Volleys = Volleys.new(Ch7.ROAD_BOLTS)
+	# The landing ends at the parapet. Give him room to dodge the axes, but he cannot defend it from the camp.
+	const HOLD: String = "HOLD BY THE BANNER. SHIELD UP."
+	const DEFENCE_RADIUS: float = 6.0
+	var away: Callable = func(ctx: StoryScene) -> bool: return Helpers.dist_to(ctx, ctx.marker("1")) > DEFENCE_RADIUS
 	return [
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.set_stage("field", {"at": "S"})
@@ -677,8 +678,21 @@ static func script_7_2() -> Array[Step]:
 				a.set_behavior({"kind": "idle", "face": "player"})),
 		S.card("HOLD THE BANNER", "STAND BY IT. SHIELD UP UNTIL THE TOWERS ARE OURS.", {"color": C.red, "seconds": 2.6}),
 		S.walk({
-			"objective": "HOLD BY THE BANNER. SHIELD UP.",
+			"objective": HOLD,
 			"survive": 18,
+			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, dt: float) -> void:
+				if away.call(ctx):
+					w.time = maxf(0.0, w.time - dt)
+					if w.objective == "":
+						w.objective = "BACK TO THE BANNER. HOLD PAUSED."
+						ctx.hud.set_objective(w.objective)
+				elif w.objective != "":
+					w.objective = ""
+					ctx.hud.set_objective(HOLD),
+			"pointer": func(ctx: StoryScene, _w: WalkStep.WalkState) -> Variant:
+				return {"at": ctx.marker("1"), "ring": true, "label": "THE BANNER"} if away.call(ctx) else null,
+			"pilot": func(ctx: StoryScene, _w: WalkStep.WalkState, _p: Autopilot) -> Variant:
+				return {"target": ctx.marker("1")} if away.call(ctx) else null,
 			"fight": {
 				"foes": ["v0", "v1", "v2"],
 				"rout": 0,
@@ -1089,7 +1103,7 @@ static func script_7_4() -> Array[Step]:
 			# In his gateway, looking out at the street.
 			{"name": "niketas", "who": "niketas", "at": Ch7.DOORWAY, "face": "SE"},
 			# His household, in the courtyard behind him: the woman 7.5 will lead home through the smoke (ADAPTATION, SV-Bowl prompt 09).
-			{"name": "woman", "who": "householdWoman", "at": SvProjection.Vec2.new(41.1, 49.4), "face": "E"},
+			{"name": "woman", "who": "householdWoman", "at": Ch7.WOMAN_IN_COURTYARD, "face": "E"},
 			{"name": "baker", "who": "greek", "at": BreadSeller._vec(Ch7.BREAD["at"]), "face": "S"},
 		], {"at": "S", "tiles": [Ch7.BREAD_STALL]}),
 		# The door is the same threshold as 7.5's goal, drawn on this first visit too.
@@ -1097,9 +1111,8 @@ static func script_7_4() -> Array[Step]:
 		S.card("ALEXIOS III FLEES", "ISAAC II IS RESTORED. HIS SON IS CROWNED ALEXIOS IV.", {"color": C.yellow, "seconds": 2.4}),
 		# Round the city's corners by his trail (a big city: STORY.TRAIL).
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.actor("watson").set_behavior({"kind": "follow", "target": ctx.player, "distance": 1.4, "speed": 3, "side": -0.8, "trail": true})),
-		# The four sights in any order; the card of the one that ends the walk is heard too (Ch4.hold_last_card). The Treats mark the ways to the
-		# corner by the courtyard (CORNER_ARCS: the one 7.5 leads the woman round in smoke) and the ways off it to the other sights.
-		S.walk(Ch4.hold_last_card({
+		# Treats lead to the courtyard corner that the woman will have to turn in the smoke in 7.5.
+		S.walk({
 			"objective": "EXPLORE THE CITY. LOOK AROUND.",
 			"action": "LOOK",
 			"treatArcs": Ch7.CORNER_ARCS + Ch7.VISIT_ARCS + Ch7.LANE_ARCS,
@@ -1120,7 +1133,7 @@ static func script_7_4() -> Array[Step]:
 				ctx.say("VISITORS NOW, MAN. DO NOT TOUCH.", SvProjection.Vec2.new(wa.gx, wa.gy), "#d8d4c8"),
 			"pointer": func(ctx: StoryScene, _w: WalkStep.WalkState) -> Variant: return bread.pointer(ctx),
 			"pilot": func(_ctx: StoryScene, _w: WalkStep.WalkState, p: Autopilot) -> Variant: return bread.pilot(p),
-		})),
+		}),
 		S.say("niketas", "YOU MAY LOOK. YOUR PRINCE PROMISED THEM OUR MONEY. LOOK WHILE IT IS HERE."),
 		S.say("zampano", "I HAVE A CUSHION LIKE THAT."),
 		S.say("niketas", "THEN YOU KNOW WHAT IT IS TO COME HOME TO ONE."),
@@ -1142,7 +1155,6 @@ static func script_7_5() -> Array[Step]:
 	return [
 		S.stage("city", [], {"at": "8"}),
 		S.carry("A CHEST"),
-		# The card of the chest that ends the walk is heard too (as Ch4.hold_last_card): the empty chest's apology was cut off when it came last.
 		S.walk({
 			"objective": "CARRY ALEXIOS IV'S FIRST PAYMENT OUT OF THE PALACE.",
 			# The Treat line round 7.4's corner, laid by the walk that lays the stage (the escort lies on it).
@@ -1155,14 +1167,8 @@ static func script_7_5() -> Array[Step]:
 			],
 			"need": 3.0,
 			"onPickup": func(_ctx: StoryScene, _p: Dictionary, w: WalkStep.WalkState) -> void:
-				w.data["cardQueued"] = true
 				if w.collected == 2.0:
 					w.spawn.call({"at": Ch7.CITY_SPOTS["chests"][2], "kind": "coin", "label": "THE LAST CHEST", "text": "EMPTY, WITH AN APOLOGY IN IT."}),
-			"doneWhen": func(_ctx: StoryScene, w: WalkStep.WalkState) -> bool:
-				if w.data.get("cardQueued", false):
-					w.data["cardQueued"] = false
-					return false
-				return true,
 		}),
 		S.drop_carried(),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.add_actor("doge", "doge", Helpers.in_sight_near(ctx, SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy), Ch7.DOGE_BESIDE), {"kind": "idle", "face": "player"})),
@@ -1442,15 +1448,13 @@ static func _sub_7_8() -> CampaignTypes.SubLevelDef:
 
 
 static func script_7_8() -> Array[Step]:
-	var sc: Dictionary = {"called": false}
 	var lost: LostThings = LostThings.new(Ch7.LOST)
 	return [
 		S.fx({"flags": {"oath": "undecided"}}),
 		S.stage("city", [], {"at": "S", "tiles": [Ch7.BREAD_STALL] + (Ch7.LOST["tiles"] as Array)}),
 		S.call_fn(func(ctx: StoryScene) -> void: lost.lay(ctx)),
 		S.card("THE CITY FALLS", "CLARI WRITES \"NO HARM WAS DONE TO POOR OR RICH.\"", {"color": C.orange, "seconds": 2.4}),
-		# The two sights in either order; the card of the one that ends the walk is heard too (Ch4.hold_last_card), then the page turns.
-		S.walk(Ch4.hold_last_card({
+		S.walk({
 			"objective": "LOOK AT THE CHURCH AND THE HIPPODROME.",
 			"action": "LOOK",
 			"pickups": [
@@ -1465,7 +1469,7 @@ static func script_7_8() -> Array[Step]:
 			"treatArcs": Ch7.LOST_ARCS,
 			"treatClear": {"at": lost.spots(), "radius": Config.STORY.LOST.CLEAR},
 			"pilot": func(ctx: StoryScene, _w: WalkStep.WalkState, p: Autopilot) -> Variant: return lost.pilot(ctx, p),
-		})),
+		}),
 		S.sound("glitch"),
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.game.transition.play(Callable(), 0.6, 1)),
 		S.card("TURN THE PAGE", "NIKETAS WRITES: THE GREAT ALTAR BROKEN UP. NO ONE WITHOUT A SHARE IN THE GRIEF.", {"color": "#c8a0ff", "seconds": 3.0}),
@@ -1498,28 +1502,27 @@ static func script_7_8() -> Array[Step]:
 			"noise": ["LOOT!", "THIS WAY!", "GOLD!", "WHO HAS A SACK?"],
 			"noiseLabel": "THE STREET IS LOUD",
 			"drowned": "NOBODY HEARS HIM OVER THE LOOTING. WAIT FOR A LULL",
-			"actText": "NO HAND ON A WOMAN! YOU SWORE!",
+			"actText": Endings.KNIGHT_CALL,
 			"need": 1,
 			"pilotActs": func(p: Autopilot) -> bool: return p.policy.ending == "knight",
 			"onGood": func(ctx: StoryScene, _w: WalkStep.WalkState, _n: float) -> void:
 				if not CampaignRules.spend(ctx.state, "sentiment", Config.STORY.COST.OATH_BARK):
-					ctx.notice("IT TAKES ALL HE HAS LEFT", C.orange)
+					ctx.notice("HE FINDS HIS VOICE ANYWAY", C.orange)
 				else:
 					ctx.notice("-%s SENTIMENT" % JsJson.number_text(Config.STORY.COST.OATH_BARK), C.red)
-				sc["called"] = true
-				ctx.apply({"flags": {"oath": "enforced"}, "supervillained": 15.0, "grace": 5.0, "standing": -6.0, "value": "Kept oaths", "remembered": "NO HAND ON A WOMAN! YOU SWORE! (IN HIS OWN WORDS)"}),
+				ctx.apply({"flags": {"oath": "enforced"}, "supervillained": 15.0, "grace": 5.0, "standing": -6.0, "value": "Kept oaths", "remembered": Endings.KNIGHT_CALL + " (IN HIS OWN WORDS)"}),
 			"onUpdate": func(ctx: StoryScene, w: WalkStep.WalkState, _dt: float) -> void:
-				# Silence: Niketas calls them himself.
-				if not sc["called"] and w.time > 16:
-					ctx.say("YOU SWORE AN OATH! LET HER GO!", ctx.marker(Ch7.DOORWAY), "#f0f0f0")
-					ctx.apply({"flags": {"oath": "silent"}, "remembered": "\"YOU SWORE AN OATH! LET HER GO!\" (NIKETAS, OVERHEARD)"})
+				# The lull walk counts a heard call before this hook, even on the last tick.
+				if not w.complete and w.time > Ch7.CALL_WINDOW:
+					ctx.say(Endings.NIKETAS_CALL, ctx.marker(Ch7.DOORWAY), "#f0f0f0")
+					ctx.apply({"flags": {"oath": "silent"}, "remembered": "\"%s\" (NIKETAS, OVERHEARD)" % Endings.NIKETAS_CALL})
 					w.complete = true,
 		}),
 		S.call_fn(func(ctx: StoryScene) -> void:
 			ctx.actor("jack").set_behavior({"kind": "flee", "speed": 3, "radius": 6})
 			ctx.actor("girl").set_behavior({"kind": "goto", "to": Ch7.OATH_STREET["girlBack"], "speed": 1.6})),
 		S.branch(
-			func(s: Dictionary) -> bool: return (s["flags"] as Dictionary).get("oath") == "enforced",
+			func(s: Dictionary) -> bool: return CampaignRules.ending(s) == "knight",
 			[S.say("pilgrim", "HE IS RIGHT. WE SWORE. LET HER GO, JACK."), S.say("jack", "ALL RIGHT! ALL RIGHT! I WAS ONLY... CARRYING HER. FOR SAFETY.")],
 			[S.say("pilgrim", "THE GREEK IS RIGHT. WE SWORE. LET HER GO, JACK."), S.say("voice", "ZAMPANO HEARD EVERY WORD NIKETAS SAID.")],
 		),
@@ -1560,16 +1563,16 @@ static func script_7_9() -> Array[Step]:
 			ctx.world.replace_building("hercules", "pedestal")
 			# Her gate, drawn as 7.4, 7.5 and 7.8 drew it.
 			ctx.ensure_exit_landmark(Ch7.COURTYARD_DOOR, ctx.marker(Ch7.DOORWAY))),
-		S.walk(Ch4.hold_last_card({
+		S.walk({
 			"objective": "PICK UP THE LAMP.",
-			"pickups": [{"at": Ch7.LAMP_STREET["lamp"], "kind": "spot", "label": "THE LAMP FROM NIKETAS'S COURTYARD", "text": "STILL WARM FROM LAST NIGHT", "sprite": "lamp"}],
-		})),
+			"pickups": [{"at": Ch7.LAMP_STREET["lamp"], "kind": "spot", "label": "THE LAMP FROM NIKETAS'S COURTYARD", "text": "DROPPED AS THEY FLED. STILL WARM.", "sprite": "lamp"}],
+		}),
 		S.carry("A LAMP"),
 		S.ask("confusione", "WE SWORE TO BRING EVERYTHING IN, BROTHER. EVERYTHING. EVEN LAMPS.", [
 			{
 				"label": "(CARRY IT TO THE COMMON PILE, AS SWORN.)",
 				"effects": {"grace": 6.0, "flags": {"lamp": "declared"}, "value": "An honest share"},
-				"then": [S.say("confusione", "IT WILL END UP IN SOMEBODY ELSE'S HOUSE. NOT BY US.")],
+				"then": [S.say("confusione", "THE PILE GETS HER LAMP. WHAT DOES SHE GET?")],
 			},
 			{
 				"label": "(HIDE IT UNDER YOUR CLOAK.)",
@@ -1584,7 +1587,7 @@ static func script_7_9() -> Array[Step]:
 		]),
 		# Declared or kept, it is not hers any more: she turns back into the courtyard.
 		S.call_fn(func(ctx: StoryScene) -> void: ctx.actor("woman").set_behavior({"kind": "idle", "face": "NW"})),
-		S.walk(Ch4.hold_last_card({
+		S.walk({
 			"objective": "REVISIT THE PEDESTAL AND COLUMN.",
 			"action": "LOOK",
 			"pickups": [
@@ -1592,7 +1595,7 @@ static func script_7_9() -> Array[Step]:
 				{"at": Ch7.COLUMN, "kind": "spot", "label": "THE CARVED COLUMN", "text": "SHIPS, LADDERS, LITTLE MEN CLIMBING. NOW EVERYONE SAYS THEY KNEW WHAT IT MEANT", "effects": {"flags": {"columnAgain": true}}},
 			],
 			"onAction": func(ctx: StoryScene, _w: WalkStep.WalkState) -> void: ctx.say("...", SvProjection.Vec2.new(ctx.player.gx, ctx.player.gy)),
-		})),
+		}),
 		# The burned quarter on the way to the pile (an errand, the Green Zone's treats and bully): ADAPTATION. (Its card is cut, SV-Bowl
 		# prompt 11: the objective says where he is.)
 		S.call_fn(func(ctx: StoryScene) -> void:
@@ -1628,7 +1631,10 @@ static func script_7_9() -> Array[Step]:
 			if lost != 0.0 and not is_nan(lost):
 				steps.append(S.say("emperor", "(FROM THE DECK OF A SHIP, WAVING) EVERYONE PAYS, SIGNOR VILLANO. SOME PAY ME."))
 			if race.kept:
-				steps.append_array([S.say("confusione", "MOST REACHED THE PILE. WE KEPT OUR OATH."), S.fx({"grace": 2.0})])
+				# Recovering the sacks earns Grace either way. A lamp hidden under his cloak still breaks the oath.
+				var hidden: bool = (ctx.state["flags"] as Dictionary).get("lamp") == "kept"
+				var words: String = "MOST OF THE SACKS, BROTHER. I'M ONLY COUNTING SACKS." if hidden else "MOST REACHED THE PILE. WE KEPT OUR OATH."
+				steps.append_array([S.say("confusione", words), S.fx({"grace": 2.0})])
 			else:
 				steps.append(S.say("confusione", "%s SACKS WENT TO THE SHIPS. WE SWORE. THEY DID NOT." % JsJson.number_text(lost)))
 			ctx.insert(steps)),

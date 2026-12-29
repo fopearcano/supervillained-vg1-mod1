@@ -223,6 +223,7 @@ const TS_SCENARIOS: Dictionary[String, Array] = {
 	"progress": [MENUS_HELPER, "scenario_progress"],
 	"band": [STORY_HELPER, "scenario_band"],
 	"story1": [STORY_HELPER, "scenario_story1"],
+	"bowl": [STORY_HELPER, "scenario_bowl"],
 	"couch": [MENUS_HELPER, "scenario_couch"],
 	"migration": [MENUS_HELPER, "scenario_migration"],
 	"migration2": [MENUS_HELPER, "scenario_migration2"],

@@ -4,7 +4,7 @@
 {"t":2,"f":"mini","a":["<fn>",{"won":{"supervillained":4},"rough":{"supervillained":2}}]},
 {"t":3,"f":"call","a":["<fn>"]},
 {"t":4,"f":"say","a":["sbrimbrulon","HOLD STEADY. THE NEXT ONE IS SMALLER THAN YOU.",{}]},
-{"t":5,"f":"walk","a":[{"objective":"HOLD THE LADDER. STAND STILL.","survive":3,"pilot":"<fn:pilot>","onUpdate":"<fn:onUpdate>"}]},
+{"t":5,"f":"walk","a":[{"objective":"HOLD THE LADDER. STAND STILL.","survive":3,"pilot":"<fn:pilot>","pointer":"<fn:pointer>","onUpdate":"<fn:onUpdate>"}]},
 {"t":6,"f":"card","a":["ZARA SURRENDERS","",{"color":"#ff9a1f","seconds":"d:4003333333333333"}]},
 {"t":7,"f":"call","a":["<fn>"]},
 {"h":"followLeader","a":[{"objective":"FOLLOW THE RED CLOTH FROM THE HOUSE TO THE COMMON PILE.","leader":"porter","waits":"THE CLOTH WAITS","path":["4","6"],"speed":"d:3ff999999999999a","onUpdate":"<fn:onUpdate>"}]},

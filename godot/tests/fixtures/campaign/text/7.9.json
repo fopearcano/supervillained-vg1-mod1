@@ -1,11 +1,11 @@
 {"source":"src/content/campaign/chapters/ch7.ts","cases":[
 ["objective","PICK UP THE LAMP."],
-["pickup","THE LAMP FROM NIKETAS'S COURTYARD","STILL WARM FROM LAST NIGHT"],
+["pickup","THE LAMP FROM NIKETAS'S COURTYARD","DROPPED AS THEY FLED. STILL WARM."],
 ["carry","A LAMP"],
 ["ask","confusione","WE SWORE TO BRING EVERYTHING IN, BROTHER. EVERYTHING. EVEN LAMPS."],
 ["option","(CARRY IT TO THE COMMON PILE, AS SWORN.)"],
 ["value","An honest share"],
-["say","confusione","IT WILL END UP IN SOMEBODY ELSE'S HOUSE. NOT BY US."],
+["say","confusione","THE PILE GETS HER LAMP. WHAT DOES SHE GET?"],
 ["option","(HIDE IT UNDER YOUR CLOAK.)"],
 ["card","","SAINT-POL HANGS A KNIGHT WHO KEPT SOMETHING BACK."],
 ["say","zampano","(THE LAMP IS VERY HEAVY.)"],

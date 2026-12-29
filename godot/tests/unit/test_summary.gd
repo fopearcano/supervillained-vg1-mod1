@@ -492,6 +492,14 @@ func test_couch_shows_each_save_as_the_ts_lays_it_out() -> void:
 			root.append("dim" if n == scene.dim else "card" if n == scene.card else "body" if n == scene.body else "?")
 		check_eq(root, c["root"], "%s: the root's children" % c["name"])
 		for f: Dictionary in c["frames"]:
+			# Both TS saves finished 2.3 without the unlock. The corrected ARMOUR row
+			# is two glyphs wider than MAIL and keeps its right edge in every layout.
+			if c["name"] in ["half", "witness"]:
+				for child: Array in f["children"]:
+					if child[0] == "t" and child[1][0][0][0] == "MAIL":
+						child[1][0][0][0] = "ARMOUR"
+						child[1][5] -= 16.0
+						child[1][7] += 16.0
 			var before: Array[Node] = scene.body.get_children()
 			var got: Dictionary = _frame(scene, f["w"], f["h"])
 			# The layout destroyed the body's old children but its graphics and CLOSE (PIXI's destroy: remove_child plus

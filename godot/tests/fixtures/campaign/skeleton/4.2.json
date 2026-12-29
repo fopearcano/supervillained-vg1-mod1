@@ -4,7 +4,7 @@
 {"t":2,"f":"mini","a":["<fn>",{"won":{"sentiment":4},"rough":{"sentiment":2}}]},
 {"t":3,"f":"carry","a":["HAY AND WATER"]},
 {"t":4,"f":"call","a":["<fn>"]},
-{"t":5,"f":"walk","a":[{"objective":"FEED THE THREE HORSES BELOW DECK.","pickups":[{"at":"8","kind":"spot","label":"A GREY HORSE","text":"HE BITES THE PAW A LITTLE."},{"at":"2","kind":"spot","label":"A BAY HORSE","text":"TOO SICK TO EAT. HE DRINKS."},{"at":"7","kind":"spot","label":"PIERRE'S HORSE","text":"HE LOOKS DOWN A LONG WAY."}],"onPickup":"<fn:onPickup>","doneWhen":"<fn:doneWhen>"}]},
+{"t":5,"f":"walk","a":[{"objective":"FEED THE THREE HORSES BELOW DECK.","pickups":[{"at":"8","kind":"spot","label":"A GREY HORSE","text":"HE BITES THE PAW A LITTLE."},{"at":"2","kind":"spot","label":"A BAY HORSE","text":"TOO SICK TO EAT. HE DRINKS."},{"at":"7","kind":"spot","label":"PIERRE'S HORSE","text":"HE LOOKS DOWN A LONG WAY."}]}]},
 {"t":6,"f":"dropCarried","a":[]},
 {"t":7,"f":"call","a":["<fn>"]},
 {"t":8,"f":"say","a":["zampano","THERE WAS A BUCKET, AND IT WAS ALWAYS ONE STEP AWAY.",{"remembered":true}]},

@@ -1631,6 +1631,25 @@ func test_7_6_the_carpet_and_the_halls_side_openings_are_shut_to_a_walk() -> voi
 		_end(r)
 
 
+func test_7_6_caught_while_running_costs_one_retry_at_the_last_safe_doorway() -> void:
+	var r: Run = _begin()
+	var w: WalkStep = _way_out(r)
+	var scene: LogScene = r.scene
+	_step(r)
+	# Caught on the very step over the first threshold, before the next doorway has been earned.
+	scene.player.set_grid_position(15.1, 4.5)
+	scene.player.running = true
+	scene.actor("a0").set_grid_position(15.1, 4.5)
+	_step(r)
+	check_eq(_caught(r), 1, "caught by the axe-man")
+	check_eq(scene.metrics["ran"], 0.0, "the same step cannot fail twice")
+	check(_drive(r, func() -> bool: return _walk(scene) == w, 400), "back to the walk")
+	check(_has_shown(scene, "THE AXES CROSS") and not _has_shown(scene, YOU_RAN), "one failure card")
+	check_eq(scene.metrics["restarts"], 1.0, "one reset")
+	check(JsMath.hypot(scene.player.gx - 7.5, scene.player.gy - 8.5) < 0.5, "back before the threshold")
+	_end(r)
+
+
 func test_7_6_who_stays_is_stopped_and_starts_again_at_the_last_doorway_and_they_let_him_nearer_each_time() -> void:
 	# [what he had walked, where he starts again, the most seconds he may stand]
 	for c: Array in [[[], [7.5, 8.5], 20.0], [GARDEN, [18.5, 11.0], 6.0]]:

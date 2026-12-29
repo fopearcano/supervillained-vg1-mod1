@@ -9,20 +9,21 @@
 ##   "next": The next unfinished scene, {"level", "id", "title"}, or null when the story is finished.
 ##   "ending": The ending his choices lead to, once the story is finished (else null).
 ##   "meters", "values", "marvels", "items", "shards", "coins",
-##   "costume": The costume he wears in the dream: 'mail' from 2.1, 'knight' (sword and shield) with `knight` (2.3);
+##   "costume": The costume he wears in the dream: 'mail' from 2.1, 'knight' once armed (including a skipped 2.3);
 ##     null before the dream.
 ##   "abilities", "playTime", "savedAt"
 ## }
 class_name Progression
 extends RefCounted
 
-## The first unfinished scene after `id`, in story order, or null when none is left after it.
+## The first unfinished scene in story order, or null. With an id, start just after that scene.
 ## Scenes already done are skipped: a migrated save has gaps (its rewritten scenes are played
 ## again), and a finished scene must never be played again as new, its effects counted twice.
 ## Earlier unfinished scenes are not looked at (a `--from` playtest starts in the middle).
 ## Gives a Dictionary {"chapter": ChapterDef, "sub": SubLevelDef}, or null.
-static func next_unfinished(state: Dictionary, chapters: Array[CampaignTypes.ChapterDef], id: String) -> Variant:
-	var after: bool = false
+static func next_unfinished(state: Dictionary, chapters: Array[CampaignTypes.ChapterDef], id: Variant = null) -> Variant:
+	# Null starts the search at the beginning. An unknown id (even "") is never a restart.
+	var after: bool = id == null
 	for chapter: CampaignTypes.ChapterDef in chapters:
 		for sub: CampaignTypes.SubLevelDef in chapter.sub_levels:
 			if sub.id == id:
@@ -42,15 +43,11 @@ static func progress_summary(state: Dictionary, chapters: Array[CampaignTypes.Ch
 	var done: float = levels.reduce(func(n: float, l: Dictionary) -> float: return n + float(l["done"]), 0.0)
 	var total: float = levels.reduce(func(n: float, l: Dictionary) -> float: return n + float(l["total"]), 0.0)
 	var next: Variant = null
-	for ch: CampaignTypes.ChapterDef in chapters:
-		var sub: CampaignTypes.SubLevelDef = null
-		for s: CampaignTypes.SubLevelDef in ch.sub_levels:
-			if not CampaignRules.is_complete(state, s.id):
-				sub = s
-				break
-		if sub != null:
-			next = {"level": float(ch.number), "id": sub.id, "title": sub.title}
-			break
+	var pending: Variant = next_unfinished(state, chapters)
+	if pending != null:
+		var ch: CampaignTypes.ChapterDef = pending["chapter"]
+		var sub: CampaignTypes.SubLevelDef = pending["sub"]
+		next = {"level": float(ch.number), "id": sub.id, "title": sub.title}
 	var book: Dictionary = state["book"]
 	return {
 		"started": done > 0.0,
@@ -65,7 +62,7 @@ static func progress_summary(state: Dictionary, chapters: Array[CampaignTypes.Ch
 		"items": _length(book.get("items")),
 		"shards": _length(book.get("shards")),
 		"coins": state["coins"],
-		"costume": "knight" if (state["abilities"] as Array).has("knight")
+		"costume": "knight" if CampaignRules.is_armed(state)
 			else "mail" if (state["completed"] as Array).any(func(id: Variant) -> bool: return _in_dream(id)) else null,
 		"abilities": (state["abilities"] as Array).duplicate(),
 		"playTime": state["playTime"],

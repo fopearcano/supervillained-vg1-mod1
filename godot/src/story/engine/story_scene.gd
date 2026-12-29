@@ -222,7 +222,13 @@ func _next() -> void:
 	_runner.next()
 
 
-## Runs `steps` now, then resumes the current step.
+## True while the running step has asked for a card or another interruption this tick.
+var interrupt_pending: bool:
+	get:
+		return _runner.interrupt_pending
+
+
+## Runs `steps` after the current update, then resumes the interrupted step.
 func interrupt(steps: Array[Step]) -> void:
 	_runner.interrupt(steps)
 
@@ -512,8 +518,7 @@ func update(dt: float) -> void:
 		metrics["walkTime"] = float(metrics["walkTime"]) + dt
 	elif play == "mini":
 		metrics["miniTime"] = float(metrics["miniTime"]) + dt
-	if current != null and current.update(dt, self) == "done":
-		_next()
+	_runner.update(dt)
 	if world != null:
 		world.player.update_movement(dt, world.map)
 		for a: Actor in actors.values():
@@ -527,7 +532,7 @@ func update(dt: float) -> void:
 		var v: Depth.Rect = world.camera.view_rect()
 		const K := Config.STORY.SAY_INSET
 		var top: float = JsMath.max(JsMath.min(K.TOP, JsMath.round(hud.bottom + 4)), _notices.clear_below + K.LANDSCAPE_NOTICE_GAP) \
-			if Display.is_landscape(w, h) else K.TOP
+			if Display.is_landscape(w, h) else clampf(_notices.upright_bottom, K.TOP, h - 40.0)
 		popups.keep_in = Depth.Rect.new(v.x + K.SIDE, v.y + top, v.w - K.SIDE * 2, v.h - top)
 	else:
 		popups.keep_in = null

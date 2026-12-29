@@ -1,7 +1,11 @@
 ## Port of src/content/campaign/endings.ts
-## What the ending says about each meter.
+## The two voices at the oath and what the ending says about each meter.
 class_name Endings
 extends RefCounted
+
+## The words spoken in 7.8, recorded in the Book, and quoted back in 8.2.
+const KNIGHT_CALL: String = "NO HAND ON A WOMAN! YOU SWORE!"
+const NIKETAS_CALL: String = "YOU SWORE AN OATH! LET HER GO!"
 
 ## The ending's two notes, Grace's then Standing's, by tier (SV-Bowl prompt 13, FRAMING.md "Exact meter copy"; the TS's
 ## longer sentences were replaced on purpose: DECISIONS.md, "The framing"). Keys: Grace "high" / "mid" / "low",

@@ -705,6 +705,16 @@ func test_5_2_the_ladder_the_hold_and_the_cloth_run_with_no_foe_and_the_pile_is_
 		_step(r)
 	_stand(r)
 	check_eq(_count_of(_noticed(scene), "IT WOBBLES! STAND STILL"), 1, "the wobble is told once")
+	# Stopping elsewhere used to count as holding the ladder for the next climber.
+	_put(r, 13.5, 5.5, 210)
+	check(_walk(scene) == w, "standing away from the ladder for over three seconds does not clear the hold")
+	check_near(w.w.time, 0.0, "the hold is empty away from the ladder")
+	var pointer: Dictionary = (w._def["pointer"] as Callable).call(scene, w.w)
+	var ladder: SvProjection.Vec2 = pointer["at"]
+	check_near(ladder.x, 9.5, "back to the ladder (x)")
+	check_near(ladder.y, 5.5, "back to the ladder (y)")
+	_put(r, ladder.x, ladder.y, 1)
+	check((w._def["pointer"] as Callable).call(scene, w.w) == null, "the return marker clears at the ladder")
 	var held: int = 0
 	for k: int in 400:
 		_step(r)
@@ -1283,6 +1293,7 @@ func test_5_5_the_sail_is_in_hand_the_board_is_named_only_at_the_chalk_and_the_s
 	r.scene.pilot = r.pilot_on
 	w = _next_walk(r, CHALK, 6000)
 	check(w != null, "the board is the next objective")
+	check(not w._def.has("survive"), "the board is an action, with no survival timer")
 	check_eq(_carried(scene), "", "the sail is dropped")
 	for e: Array in scene.ran:
 		check(e[0] != "CardStep", "no card yet: the board's heading is not shown")

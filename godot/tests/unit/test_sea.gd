@@ -753,7 +753,7 @@ func test_4_3_the_ordinary_run_asks_four_men_then_the_marshal_and_rows_from_the_
 	for gone: String in ["JACK IS ALREADY PLAYING DICE", "THE WIND HAS THROWN THE STORES", "KEEP THE HOST TOGETHER", "A SQUALL IN THE NIGHT",
 			"A CROWDED DECK", "ZARA. A CITY ON THIS COAST", "GOOD. THAT IS WHAT KEEPING"]:
 		check(not _has_shown(scene, gone), "%s is not shown" % gone)
-	var want: Array[String] = ["EVERYBODY KNOWS. NOBODY AGREES.", ASK_FOUR, ASK_MARSHAL, "ZARA FOR VENICE. IN RETURN THE DOGE WAITS FOR HIS MONEY.",
+	var want: Array[String] = ["EVERYBODY KNOWS. NOBODY AGREES.", ASK_FOUR, ASK_MARSHAL, "WE AGREED TO TAKE ZARA FOR VENICE. THE DOGE WILL WAIT FOR HIS MONEY.",
 		"AND JERUSALEM?", "IF THE HOST BREAKS UP, NOBODY GOES ANYWHERE.", SQUALL_CARD, SQUALL, "THAT IS WHAT HOLDS US TOGETHER. BISCUIT.",
 		"RhythmGame", "ZARA / THE EVE OF SAINT MARTIN, 1202", FIVE_LINE]
 	var got: Array[String] = []
@@ -795,7 +795,7 @@ func test_4_3_the_four_men_stand_along_the_deck_and_the_marshal_is_not_reached_b
 	check(_walk(scene) != null and str(_walk(scene)._def.get("objective")) == ASK_FOUR, "still asking the four")
 	check(not (scene.state["flags"] as Dictionary).has("heardZara"), "no Zara yet")
 	for e: Array in scene.ran:
-		check(str(e[1]) != "ZARA FOR VENICE. IN RETURN THE DOGE WAITS FOR HIS MONEY.", "the marshal has not spoken")
+		check(str(e[1]) != "WE AGREED TO TAKE ZARA FOR VENICE. THE DOGE WILL WAIT FOR HIS MONEY.", "the marshal has not spoken")
 	# The four, bow-most first, and then the marshal (he is already at the bow).
 	var order: Array[SvProjection.Vec2] = spots.duplicate()
 	order.reverse()

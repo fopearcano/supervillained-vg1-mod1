@@ -6,7 +6,7 @@
 {"t":3,"f":"walk","a":[{"objective":"TAKE THE SAIL TO THE STOREHOUSE.","goal":{"reach":"3","label":"STOREHOUSE","landmark":{"style":"storehouse","orientation":"NE"}},"treatArcs":[{"x":8,"y":"d:4022666666666666"},{"x":"d:4019333333333333","y":"d:4025000000000000"},{"x":"d:401999999999999a","y":"d:4028cccccccccccd"},{"x":"d:401e666666666666","y":"d:402bcccccccccccd"},{"x":"d:4021333333333333","y":"d:402ccccccccccccd"}]}]},
 {"t":4,"f":"dropCarried","a":[]},
 {"t":5,"f":"call","a":["<fn>"]},
-{"t":6,"f":"walk","a":[{"objective":"CHALK THE DEBT ON THE BOARD.","action":"CHALK","goal":{"reach":"1","label":"ACCOUNT BOARD"},"survive":1000000000,"pilot":"<fn:pilot>","onAction":"<fn:onAction>"}]},
+{"t":6,"f":"walk","a":[{"objective":"CHALK THE DEBT ON THE BOARD.","action":"CHALK","goal":{"reach":"1","label":"ACCOUNT BOARD"},"doneWhen":"<fn:doneWhen>","pilot":"<fn:pilot>","onAction":"<fn:onAction>"}]},
 {"t":7,"f":"card","a":["JERUSALEM","36,000 OWED. NO MONEY FOR EGYPT. NO FOOD FOR SYRIA.",{"above":"SOMEONE HAS ALREADY WRITTEN","color":"#f0f0f0"}]},
 {"t":8,"f":"call","a":["<fn>"]},
 {"h":"bandWalk","a":[{"onPerform":"<fn:onPerform>","onUpdate":"<fn:onUpdate>"},{"objective":"LOOK AT THE STUB OR RETURN TO CAMP.","goal":{"reach":"4","label":"THE CAMP","landmark":{"style":"camp","orientation":"NW"}}}]},

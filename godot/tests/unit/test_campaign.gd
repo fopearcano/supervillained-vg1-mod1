@@ -80,6 +80,8 @@ func test_the_sword_and_the_shield_are_his_once_2_3_is_done_or_its_ability_given
 	var skipped: Dictionary = CampaignRules.new_campaign()
 	CampaignRules.mark_complete(skipped, "2.3")
 	check(CampaignRules.is_armed(skipped), "2.3 skipped before that")
+	check_eq(Progression.progress_summary(skipped, Chapters.CHAPTERS)["costume"], "knight",
+		"COUCH agrees with the combat buttons after a skip")
 	check_eq(skipped["abilities"], [], "nothing written in the save")
 
 
@@ -874,7 +876,11 @@ func test_progression_matches_the_fixture() -> void:
 			if logged.size() != 1 or not logged[0].contains(str(c["error"])):
 				misses.append("%s: expected the error \"%s\", logged %s" % [c["name"], c["error"], str(logged)])
 		else:
-			_note(misses, CampaignCases.diff(Progression.progress_summary(s, chapters), c["summary"], "%s summary" % c["name"],
+			var expected: Dictionary = c["summary"].duplicate()
+			# The TS lost the sword and shield on skipping 2.3. Keep the fixture for everything else.
+			if (s["completed"] as Array).has("2.3"):
+				expected["costume"] = "knight"
+			_note(misses, CampaignCases.diff(Progression.progress_summary(s, chapters), expected, "%s summary" % c["name"],
 				true))
 		for k: int in ids.size():
 			var n: Variant = Progression.next_unfinished(s, chapters, ids[k])

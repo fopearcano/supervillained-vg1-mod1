@@ -633,9 +633,9 @@ func test_the_split_of_the_scene_s_time_is_measured() -> void:
 # ------------------------------------------------------------------ the words of the scene
 
 const LAMP_OBJ: String = "PICK UP THE LAMP."
-const LAMP_CARD: String = "THE LAMP FROM NIKETAS'S COURTYARD / STILL WARM FROM LAST NIGHT"
+const LAMP_CARD: String = "THE LAMP FROM NIKETAS'S COURTYARD / DROPPED AS THEY FLED. STILL WARM."
 const SWORE: String = "WE SWORE TO BRING EVERYTHING IN, BROTHER. EVERYTHING. EVEN LAMPS."
-const SOMEBODY_ELSE: String = "IT WILL END UP IN SOMEBODY ELSE'S HOUSE. NOT BY US."
+const DECLARED_REPLY: String = "THE PILE GETS HER LAMP. WHAT DOES SHE GET?"
 const HANGED: String = " / SAINT-POL HANGS A KNIGHT WHO KEPT SOMETHING BACK."
 const HEAVY: String = "(THE LAMP IS VERY HEAVY.)"
 const REVISIT_OBJ: String = "REVISIT THE PEDESTAL AND COLUMN."
@@ -645,6 +645,7 @@ const SACKS_CARD: String = "SACKS FOR THE SHIPS / BARK AT OR CATCH A RUNNER. TAK
 const ASH_OBJ: String = "GATHER TREASURE IN THE ASHES."
 const LOST_LINE: String = "(FROM THE DECK OF A SHIP, WAVING) EVERYONE PAYS, SIGNOR VILLANO. SOME PAY ME."
 const KEPT_OATH: String = "MOST REACHED THE PILE. WE KEPT OUR OATH."
+const ONLY_SACKS: String = "MOST OF THE SACKS, BROTHER. I'M ONLY COUNTING SACKS."
 const UNDER_CLOAK: String = "(ONE LAMP STAYS UNDER THE CLOAK.)"
 const PILE_OBJ: String = "GO TO THE COMMON PILE."
 const PILE_CARD: String = "THE PILE / GOLD FOR THE RICH. COARSE SILVER FOR POOR KNIGHTS."
@@ -846,7 +847,7 @@ func test_7_9_the_run_in_order_on_both_lamp_answers_with_the_cut_lines_gone() ->
 		var got: Array[String] = _beats(scene)
 		var wants: Array[String] = [LAMP_OBJ, LAMP_CARD, SWORE]
 		if pick == 0:
-			wants.append(SOMEBODY_ELSE)
+			wants.append(DECLARED_REPLY)
 		else:
 			wants.append_array([HANGED, HEAVY])
 		wants.append_array([REVISIT_OBJ, SACKS_CARD, ASH_OBJ])
@@ -859,13 +860,13 @@ func test_7_9_the_run_in_order_on_both_lamp_answers_with_the_cut_lines_gone() ->
 		if pick == 0:
 			check(not got.has(HANGED) and not got.has(HEAVY) and not got.has(UNDER_CLOAK), "declared: no hanged knight, no weight, no cloak")
 		else:
-			check(not got.has(SOMEBODY_ELSE), "kept: no SOMEBODY ELSE'S HOUSE")
+			check(not got.has(DECLARED_REPLY), "kept: no reply about the pile")
 		# The pedestal and the column: both cards heard, whichever came last.
 		check(got.has(PEDESTAL_CARD) and got.has(COLUMN_CARD), "%d: the pedestal's and the column's cards are both heard" % pick)
 		check_eq(_count_of(got, LAMP_CARD), 1, "the lamp's card once")
 		check_eq(on_pile, [2] if pick == 0 else [1], "%d: declared, the lamp lies on the pile with the church's own; kept, only the church's" % pick)
 		# Speakers.
-		check_eq(str(r.speakers.get(SOMEBODY_ELSE if pick == 0 else HEAVY)), "confusione" if pick == 0 else "zampano", "the answer's speaker")
+		check_eq(str(r.speakers.get(DECLARED_REPLY if pick == 0 else HEAVY)), "confusione" if pick == 0 else "zampano", "the answer's speaker")
 		check_eq(str(r.speakers.get(HORSES)), "venetian", "the horses: the Venetian")
 		check_eq(str(r.speakers.get(CLERK)), "confusione", "the clerk's share: Aleaume")
 		check_eq(str(r.speakers.get(TOO_BIG)), "zampano", "TOO BIG FOR A SACK: Zampano")
@@ -945,7 +946,7 @@ func test_7_9_every_card_is_heard_when_its_pickup_ends_the_walk() -> void:
 			_step(r)
 		_stand(r)
 		check(_tap_to_walk(r, 900) or _inner(scene) is DialogueSteps.AskStep, "on to the question")
-		check(_has_shown(scene, "STILL WARM FROM LAST NIGHT"), "the lamp's card was shown")
+		check(_has_shown(scene, "DROPPED AS THEY FLED. STILL WARM."), "the lamp's card was shown")
 		r.scene.pilot = r.pilot_on
 		var w2: WalkStep = _to_walk(r, REVISIT_OBJ, 6000, [0])
 		check(w2 != null, "the pedestal's walk")
@@ -1289,9 +1290,9 @@ func test_7_9_a_retry_keeps_the_toll_s_count_and_a_new_play_starts_fresh() -> vo
 func test_7_9_four_or_five_sacks_and_the_lost_sack_line() -> void:
 	if _skip():
 		return
-	for c: Array in [[5.0, 3.0], [4.0, 4.0], [8.0, 0.0]]:
+	for c: Array in [[5.0, 3.0, "declared"], [4.0, 4.0, "declared"], [8.0, 0.0, "declared"], [5.0, 3.0, "kept"]]:
 		var r: Run = _begin()
-		var scene: LogScene = _ash_scene(r, _lamp_state(), "declared")
+		var scene: LogScene = _ash_scene(r, _lamp_state(), c[2])
 		var w: WalkStep = _to_walk(r, ASH_OBJ, 3000, [])
 		if w == null:
 			_end(r)
@@ -1305,12 +1306,13 @@ func test_7_9_four_or_five_sacks_and_the_lost_sack_line() -> void:
 			return w2 != null and str(w2._def.get("objective")) == PILE_OBJ, 3000, [])
 		check(ok, "on to the pile")
 		var got: Array[String] = _beats(scene)
-		var label: String = "%s declared, %s lost" % [JsJson.number_text(float(c[0])), JsJson.number_text(float(c[1]))]
+		var label: String = "%s declared, %s lost, lamp %s" % [JsJson.number_text(float(c[0])), JsJson.number_text(float(c[1])), c[2]]
 		check_eq(_count_of(got, LOST_LINE), 1 if float(c[1]) > 0.0 else 0, "%s: the line from the ship" % label)
 		if float(c[1]) > 0.0:
 			check_eq(str(r.speakers.get(LOST_LINE)), "emperor", "%s: said by the crowned emperor" % label)
 		if float(c[0]) >= 5.0:
-			check_eq(_count_of(got, KEPT_OATH), 1, "%s: the oath kept" % label)
+			check_eq(_count_of(got, KEPT_OATH), 1 if c[2] == "declared" else 0, "%s: the oath kept only if the lamp was declared" % label)
+			check_eq(_count_of(got, ONLY_SACKS), 1 if c[2] == "kept" else 0, "%s: only the sacks counted with the lamp hidden" % label)
 			check_near(_meter(scene, "grace") - grace0, 2.0, "%s: +2 Grace once" % label)
 		else:
 			check_eq(_count_of(got, "%s SACKS WENT TO THE SHIPS. WE SWORE. THEY DID NOT." % JsJson.number_text(float(c[1]))), 1,

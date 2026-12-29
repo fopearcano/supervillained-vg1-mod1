@@ -118,7 +118,16 @@ func set_title(id: String, title: String) -> void:
 
 func set_objective(text: String) -> void:
 	_objective.set_text(text)
-	_objective_shown = text.length() > 0
+	_objective.visible = true
+	_objective_shown = not text.is_empty()
+	_draw_plates()
+
+
+## Retire the prompt and its backing plate together. Keep the final count available
+## to traces, but leave the stage clear for dialogue until another walk starts.
+func hide_objective() -> void:
+	_objective.visible = false
+	_objective_shown = false
 	_draw_plates()
 
 

@@ -11,13 +11,11 @@
 ["marvel","THE GALLEYS"],
 ["pickup","THE GREAT SHIPS","TALLER THAN THE CHURCH AT HOME"],
 ["marvel","THE GREAT SHIPS"],
-["objective",""],
 ["say","sbrimbrulon","NOW TURN AROUND. COUNT THE EMPTY BERTHS."],
 ["objective","COUNT THE EMPTY BERTHS."],
 ["pickup","AN EMPTY BERTH"],
 ["pickup","ANOTHER EMPTY BERTH"],
 ["pickup","EMPTY, EMPTY, EMPTY"],
-["objective",""],
 ["card","THE SHIPS WERE ALL HERE","TOO FEW MEN CAME TO PAY."],
 ["remembered","THERE WERE SHIPS, AND THEY WERE TALLER THAN THE CHURCH."]
 ]}

@@ -156,8 +156,7 @@ static func script_6_1() -> Array[Step]:
 		]),
 		# His own half loaf over his head from here to the choice (the label leaves room for a treat).
 		S.carry("HALF A LOAF"),
-		# The ration news is at the tents (a spot each): the knight, the sergeant, the pilgrim, the last one too (Ch4.hold_last_card).
-		S.walk(Ch4.hold_last_card({
+		S.walk({
 			"objective": "TAKE RATIONS ROUND THE TENTS.",
 			"treatArcs": Ch6.TENT_ARCS,
 			"pickups": [
@@ -165,7 +164,7 @@ static func script_6_1() -> Array[Step]:
 				{"at": SvProjection.Vec2.new(14.5, 6.5), "kind": "spot", "label": "A SERGEANT", "text": "\"A SHIP LEFT FOR SYRIA THIS MORNING. THEY SWORE TO STAY WITH US.\""},
 				{"at": SvProjection.Vec2.new(6.5, 9.5), "kind": "spot", "label": "A PILGRIM", "text": "\"BABYLON? ALEXANDRIA? WITH WHAT MONEY? WITH WHAT FOOD?\""},
 			],
-		})),
+		}),
 		# The last approach: Jack's call from the fire is heard on the way (a popup over him, 1.2 s), and nothing lies by Aleaume.
 		S.walk({
 			"objective": "FIND ALEAUME AT THE LAST TENT.",
@@ -232,26 +231,19 @@ static func script_6_2() -> Array[Step]:
 			"pickups": [spot.call(0)],
 			"need": float(Ch6.NAME_TRAIL.size()),
 			"treatArcs": Ch6.TALK_ARCS,
-			# The card of the pickup that ends a walk is cut off by the walk's end (Ch4.hold_last_card): the council tent's too.
 			"onPickup": func(_ctx: StoryScene, _p: Dictionary, w: WalkStep.WalkState) -> void:
-				w.data["cardQueued"] = true
 				if sc["next"] < Ch6.NAME_TRAIL.size():
 					# spot(next++)
 					var k: int = sc["next"]
 					sc["next"] = k + 1
 					w.spawn.call(spot.call(k)),
-			"doneWhen": func(_ctx: StoryScene, w: WalkStep.WalkState) -> bool:
-				if w.data.get("cardQueued", false):
-					w.data["cardQueued"] = false
-					return false
-				return true,
 		}),
 		S.mini(func() -> MiniGame: return WordGames.RumourGame.new(), {"won": {"supervillained": 3.0}, "rough": {"supervillained": 2.0}}),
 		S.card("THE LEADERS AGREE", "ONLY A DOZEN SWEAR.", {"color": C.yellow, "seconds": 2.2}),
 		# Only now, after the puzzle: the host's money hangs on the prince's offer (Alexios, Isaac's son), and nothing is paid until
 		# his father has the throne back.
-		S.say("zampano", "SO WE TAKE ALEXIOS TO CONSTANTINOPLE, AND HIS FATHER ISAAC GETS HIS THRONE BACK. WHO PAYS FOR THE SHIPS?"),
-		S.say("marshal", "THE PRINCE WILL PAY. ONCE HE IS EMPEROR."),
+		S.say("zampano", "ALEXIOS GETS A SHIP TO CONSTANTINOPLE. HIS FATHER ISAAC GETS HIS THRONE BACK. WHO PAYS FOR THE SHIP?"),
+		S.say("marshal", "THE PRINCE. AS SOON AS HIS FATHER IS BACK ON THE THRONE."),
 		S.say("zampano", "THERE WAS A PRINCE, AND HE WAS PAYING WITH A THRONE HE DID NOT HAVE.", {"remembered": true}),
 	]
 
@@ -358,7 +350,7 @@ static func script_6_3() -> Array[Step]:
 				"then": [S.say("sbrimbrulon", "YOU ARE HARDER THAN YOU LOOK.")],
 			},
 		]),
-		S.say("sbrimbrulon", "WE STAY UNTIL MICHAELMAS. THEY SWORE IT."),
+		S.say("sbrimbrulon", "WE SAIL WITH THEM UNTIL MICHAELMAS. THAT WAS THE BARGAIN."),
 		S.card("THE BISHOPS APPROVE", "THE PRINCE SWEARS ON RELICS.", {"color": C.yellow, "seconds": 2.4}),
 		# Filling the ships before Pentecost (an errand, the Green Zone's treats and bully): ADAPTATION. The order is the objective.
 		S.call_fn(func(ctx: StoryScene) -> void:

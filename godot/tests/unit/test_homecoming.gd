@@ -537,6 +537,7 @@ func test_8_3_the_demand_and_the_paw_are_1_3_s_and_nothing_is_read_before_the_wa
 		check_eq(e0[3], "#f0b060", tag + ": in the lawn's colour")
 		check(_in_view(scene, bag.gx, bag.gy), tag + ": when the pug is on the view")
 		check_eq(paw, "eat", tag + ": the paw down over the bowl")
+		check(w._pointer_target(scene).get("label") == null, tag + ": no label across the paw")
 		var watson: Actor = scene.actor("watson")
 		_step(r)
 		check_eq(watson.animator.dir, "NW", tag + ": Watson leans to the bowl (up the screen and left of him)")
@@ -838,11 +839,12 @@ func test_8_4_the_next_dog_drinks_before_cut_and_the_question_stays_unanswered()
 					var dog: Actor = scene.actor("dog")
 					if str(dog._emote_anim) == "eat" and not sip:
 						sip = true
+						check(not scene.hud._objective_shown, tag + ": no PUSH prompt while the next dog drinks")
 						var bowl: PropEntity = _bowl(scene)
 						sip_in_view = _in_view(scene, bowl.gx, bowl.gy) and _in_view(scene, scene.player.gx, scene.player.gy) \
 							and _in_view(scene, scene.actor("santina").gx, scene.actor("santina").gy)
 						dog_in_view_at_sip = _in_view(scene, dog.gx, dog.gy)
-						check(JsMath.hypot(dog.gx - Ch8.SIP_AT.x, dog.gy - Ch8.SIP_AT.y) < 0.25, tag + ": the dog at the rim")
+						check(JsMath.hypot(dog.gx - Home.sip_at().x, dog.gy - Home.sip_at().y) < 0.25, tag + ": the dog at the rim")
 						check(JsMath.hypot(dog.gx - bowl.gx, dog.gy - bowl.gy) < 0.9, tag + ": by the bowl")
 						check_eq(dog.animator.dir, "W", tag + ": turned to it, 1.3's sip")
 						var beside: float = ((dog.gx - dog.gy) - (bowl.gx - bowl.gy)) * 16.0
@@ -976,7 +978,7 @@ func test_8_1_one_loss_card_two_flashes_and_the_waking_line() -> void:
 	_end(r)
 
 
-## The card of the last thing of the study he looks at is heard too, whichever it is (Ch4.hold_last_card).
+## The card of the last thing of the study he looks at is heard too, whichever it is.
 func test_8_2_the_card_of_the_last_thing_in_the_study_is_heard_too() -> void:
 	for last: int in Ch8.STUDY_SPOTS.size():
 		var r: Run = _begin()

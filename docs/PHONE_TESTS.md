@@ -1,5 +1,9 @@
 # What to test on the phone
 
+**Manual checks pending for the campaign revision.** Record the commit, build, phone, OS, orientation and
+difficulty with each result. For a failure, include the scene number, the last input and what appeared.
+Use a test save for NEW GAME, SKIP SCENE and both ending routes. Keep the player's existing save safe.
+
 The game is the Godot one (the TypeScript game's apps are gone: tag `web-ts-final`). Two Android apps, both built
 into `build/apk/` and signed with the repository's key (`godot/keystores/port-debug.keystore`), version 188 "2.1.7":
 
@@ -12,18 +16,17 @@ A release build has no DEBUG menu and runs on 64-bit and 32-bit ARM phones; a te
 and the game's test build has the DEBUG menu (the Green Zone app has none, in either build). Each installs over the
 other build of the same app and keeps its saves.
 
-**Uninstall the old app first.** The TypeScript game's apps had these names and ids but another key: Android refuses
-to install the new APK over them. Uninstalling an old app loses its saved progress (the Godot game cannot read it):
-start a new game. The port's test apps, **SV GODOT** and **SV GZ GODOT**, can be uninstalled too (their saves do not
-carry over either).
+**Keep existing saves.** Try an in-place update first. The old TypeScript apps used these IDs with a different
+signing key, so Android can refuse that update. Uninstalling deletes local progress. Use another device or a
+fresh test profile for an incompatible build. The old SV GODOT and SV GZ GODOT apps stored their saves separately.
 
-Without installing: `npm run build` and `npm run web:serve` on the computer, then the printed network address in
-Chrome on the phone (same Wi-Fi); or the Green Zone test on GitHub Pages (README). Hold the phone upright unless a test
-says otherwise. In a browser the sound starts after the first tap.
+For a browser check of the working copy, run `npm run build` and `npm run web:serve` on the computer.
+Open the printed network address in Chrome on the phone over the same Wi-Fi. GitHub Pages hosts a
+separate Green Zone test. Hold the phone upright unless a test says otherwise. In a browser the sound
+starts after the first tap.
 
 ## The apps
-- **Install** each release APK (open the file on the phone, allow installs from that source). If Android refuses,
-  uninstall that app (or the old one of the same name) first and say so.
+- **Install** each release APK. If Android refuses, record the error and the version already installed.
 - **The icon**: the purple square with the mint-green strokes and tree; on Android 13 and later with themed icons on
   (the wallpaper's colours), it turns to the theme's colours (the shape in one colour).
 - **The splash**: opening the app shows the system splash (the icon's shape) and then the white screen with the blue
@@ -52,8 +55,8 @@ says otherwise. In a browser the sound starts after the first tap.
   where it stutters.
 
 ## M1 — Scaffold and movement
-- Put your thumb anywhere on the left 60% of the screen: a joystick appears there; Zampanò walks
-  in the exact on-screen direction you push (up = up the screen). Push all the way to run.
+- In the right-handed layout, put your thumb on the joystick side. Zampanò should walk in the direction
+  you push. With RUN set to PUSH STICK, push all the way to run. Check the mirrored left-handed layout too.
 - **A resting thumb**: put your thumb on the joystick's side and keep it quite still for a second, then push: he walks. Lift
   it, push again: he walks. The same in the band's fright half way: bark with the other thumb while the first one rests
   on the joystick, then push (in 2.1.4 and before, nothing moved him any more, even after SKIP SCENE).
@@ -64,9 +67,8 @@ says otherwise. In a browser the sound starts after the first tap.
 - No pinch-zoom, no page scroll, no long-press menu. Text and pixels look crisp (not blurry).
 
 ## M2 — Core loop and HUD
-- Walk up the main gravel road: a bone every two or three steps all the way to the exit; plenty
-  more out on the side lanes, spread over every loop and the quiet lane along the west and south
-  edges (88 in all).
+- Walk the main road to the exit, then try the side lanes and loops. Look for groups of Treats on both
+  routes. The park holds 160 in total.
 - Half way: voices from off-screen ("HE'S COMING!", "GET READY!"), written only, with no bark (they
   are hiding, waiting for him), then a big NOW! fills the screen
   and Bagnaskiz, Jack and Watson rush in from the sides, frighten Zampanò, poop around him, run off.
@@ -82,8 +84,8 @@ says otherwise. In a browser the sound starts after the first tap.
   sound, music, sounds, quit. Switch app / lock the screen during play: it comes back paused.
 - With a saved story, tap NEW GAME twice, fast: NEW GAME? shows and stays, the story is still there (NO). The same on SKIP
   SCENE in the pause: the question stays.
-- Walk through the EXIT gate (top of the map, two posts under an iron rail): stars pop one by one, bonuses, NEXT/RETRY; best score
-  shows on the title. Starve twice → GAME OVER → RETRY.
+- Walk through the EXIT gate. Watch the stars and bonuses, then check NEXT in the campaign and
+  TITLE in the standalone Green Zone test. Try RETRY in both. Starve twice and try RETRY from GAME OVER.
 
 ## M4 — Threats and bonuses
 - Cats run away around trees: run to catch them (+5 coins); BARK at a cat makes it freeze.
@@ -107,43 +109,115 @@ says otherwise. In a browser the sound starts after the first tap.
 - Check 60 fps feel while running through the forest edges and during the attack effect.
 
 ## VG1 — Story mode
-- Title → NEW GAME (or LEVELS → 1 THE GREENZONE: the list has no BEGIN row). Level card, then each sub-level card ("what happens" +
-  source). Tap advances dialogue (a first tap finishes the typewriter). MENU pauses: resume,
-  restart, skip, Wonders Book, sound, quit.
-- **1.1** pastel Jerusalem in armour, walk to the city: it never gets closer; the slap wakes him.
-  **1.2** pick up the memory shards falling from the Professor's sentences (they unlock levels in
-  the story menu). **1.3** cross the lawn unseen (cones turn red when they see you; bushes hide you)
-  or pay the toll. **1.4** bark Gomona and Menomale away, bring the ball back, and he runs off with it. **1.5** find the dog bed under the desk.
-- **The arrow back to who leads** (1.2, 2.3, 3.1, 3.4, 5.2, 7.2): walk away from the one you follow until he is off the screen:
-  a second or so after he stops, a yellow arrow at the edge says PIERRE WAITS (or YOUR FATHER, THE SELLER, THE CLOTH, THE
-  DOGE); follow it back and it goes. Behind a house in Venice (3.1) only his name shows, above the place. Near him, or with him
-  in plain sight: nothing (close beside a house his name may show above him). The same held sideways. The arrow stands level
-  with him: walk straight at it and he comes in there. In 3.1 the bell's CLONG. is never under it or under PIERRE WAITS (the
-  bell still rings). With OPTIONS > WORLD on GLOBE it points the way he is, never down at the ground when he is up the street.
-- **2.x** dark wood (evade the beasts), falcon chase + flying stag, the preacher (BARK = preach,
-  spends Sentiment), Fortune's wheel.
-- **3.1** wonder hunt (LOOK at sparkles; MARVEL popups fill the book). **3.3** kneel at the front
-  and WEEP when the trumpets stop. **3.4** stealth: listen at the barons' tent for 6 s without
-  being seen.
-- The mini-games: **4.1** and **4.3** the beat games, **4.2** the boat, **5.2** the ladders, **5.4**
-  the letter, **6.2** the rumour, **7.1** the rowing tug, **7.7** the flying bridge and then the tug
-  at the breach (see Mini-games below).
-- **7.3 the vanguard (key test)**: walk at the usurper with the joystick at *walking* tilt. Full
-  tilt = "DO NOT CHARGE", pulling back = "DO NOT TURN BACK", standing still also drains the NERVE
-  bar; if it empties the line breaks and you restart. Sbrimbrulon and the count walk beside you.
-- **7.4** sightseeing, then a fire spreads: run to the far corner. **7.5** sneak past a flailing
-  emperor (no running). **7.6** walk in, speak, walk out — running restarts you. **7.7** the
-  flying bridge, then mash to hold Aleaume (Confusione) back by the foot (you are meant to lose),
-  then follow him through the hole.
-- **7.8 decides the ending**: BARK three times at Jack to make him let go (THE KNIGHT ending), or
-  walk on to the pile (THE ALPHA-DOG). Then JERUSALEM / LOADING… never loads.
-- **8.1** scrambled controls in a shattered dream with a hound behind you; they settle near the
-  end. **8.2** place the relics (one per marvel) and the altar. **8.3** the lawn vanguard without
-  armour → YOU HAVE BEEN SUPERVILLAINED. **8.4** the right answer is greyed out. Then the
-  Professor, the ending card, THE END.
-- Close the app mid-level and reopen: CONTINUE resumes at the first unfinished sub-level.
-- Music: the intro on the reading screens, the Green Zone track in the 1.0 walk and level 1, each
-  level's own recorded track in levels 2 to 8 (ASSETS.md, Sounds and music).
+
+Start a fresh **test campaign** in the full app. Play without opening the Book on the first run.
+At each chapter break, note what Zampanò wanted, where he was going and why the route changed.
+Record any point where an optional line, a missed popup or a prior playthrough was needed to understand the next task.
+
+### Getting through a scene
+
+- Choose NEW GAME. The Green Zone opens with one level card. Later chapters combine their opening and
+  the first scene cue on one card. Check that long cards can be read in both orientations.
+- Tap during a line to finish the typing, then tap to advance. Double tap as a choice opens. The choice should
+  wait for a fresh press. Turn the phone with the question open and check that all answers remain reachable.
+- Collect the last item in different orders in **2.3, 3.1, 4.2, 4.3, 5.3, 6.1, 7.1, 7.4 and 8.2**.
+  Read each card through to the end. The final card should appear once before the next scene action.
+  Keep a thumb down through two cards in one walk, then move. Check that the selected action still works.
+- In **1.2, 2.3, 3.1, 3.4, 5.2 and 7.2**, walk away from the leader. When the leader waits out of
+  sight, follow the yellow arrow and name back. A house hiding Pierre in Venice can leave just his name
+  above the roof. Check GLOBE, CURVED and FLAT upright and sideways. In **3.1**, the bell's CLONG. should stay
+  clear of PIERRE WAITS. In **6.3**, the arrow should lead to the missing men first.
+- With a keyboard connected, press the round button and Space together in **1.1**, then try B at the same
+  time. Listen for a single bucket echo per press. A new press should work immediately. Try DRINK with the
+  button and Space together in **8.3** and check for a single sip and sound.
+
+### 1 — The park, the bowl and the ball
+
+- **1.0–1.2** Finish the Green Zone walk. In the sandpit, stop or bark under the bucket, then walk to lift it.
+  Try both routes to the ivy gate. Follow the Professor, walk steadily to the dark corner, race to the desk
+  and finish the lessons. Check the five lessons in the Book on a later pass.
+- **1.3** Watch Sbrimbrulòn drink. Try the bowl with and without barking during the scare. Bagnaskiz
+  covers it, Watson slides it away with one CLONG. and Jack blocks the straight road. Follow the arrow
+  through the hedge to Santina's gate. On replay, leave the pug, return and press the button when prompted.
+  The optional paw question should appear only once.
+- **1.4–1.5** Bark near Gomona three times and Menomale once. Take Santina's ball to her gate and watch
+  Zampanò run off with it. Try either answer at bedtime. Look for the ball beside him and read his reason
+  for wanting to be a knight before the sail appears.
+
+### 2–4 — From Champagne to the Adriatic
+
+- **2.1–2.3** Try the gaps and the moving columns under the slipping helmet. VOW in a lull at each of
+  the three rings. On the road, bark Jack's group away. Leave a foe behind until he is offscreen and
+  use the arrow to find him. Collect sword, belt and shield. Block a squire's swing, then strike.
+- **3.1–3.2** Follow Pierre to Venice. Inspect the ships and count the empty berths. Take the collecting
+  bowl to six tents, then try the island fares and the lords' plate. Check whether the player understands
+  why the fleet is ready but the pilgrims cannot pay.
+- **3.3–3.4** WEEP twice in the pauses in Saint Mark's. On the Lido, collect the food, follow the bread
+  seller and deliberately get caught. Both should restart at the last safe checkpoint. Listen by the
+  council awning, leave the ring and return. The five seconds should accumulate only within earshot.
+  Check that the bargain over Zara is clear even if the whispered fragments were missed.
+- **4.1–4.3** Load the galleys, raise shields to the beat and row the skiff. Feed all three horses.
+  Hear four rumours, ask the Marshal where the fleet is going, retrieve the scattered stores and row
+  into harbour. Compare his explanation with the bargain heard in **3.4**.
+
+### 5–6 — Zara, winter and Corfu
+
+- **5.1–5.2** Carry the objection and reply across the quay. After climbing the wall, leave the ladder
+  and stand still elsewhere for more than three seconds. The hold should stay empty and point back.
+  Return, stand still for three seconds, then follow the stolen red cloth.
+- **5.3–5.5** Hear the three claims, choose whom to obey, get through the brawl and bring back the crosses.
+  Compare barking with landing a sword blow on a Christian. Only the sword hit should cost Grace.
+  Send a letter to Rome, stow the sail and use CHALK near the board to uncover the debt.
+- **6.1–6.3** Take rations to the tents. Share the last loaf or play dice and note the choice for **7.7**.
+  Follow the talk from the cook to the council. Each clue should reveal the next, with the last heard
+  before the puzzle. At Corfu, help Pierre gather his men and advise him before loading the ships.
+
+### 7 — Constantinople
+
+- **7.1–7.2** Inspect the walls, roofs and domes. Watch who looks back. Row the prince, then follow the
+  Doge's banner under the bolts. Hold for 18 seconds or rout all three axe-men. With a foe still standing,
+  move more than six tiles away and wait. Check for the paused hold and the arrow back. Return to finish,
+  then carry word past the fire to the land camp.
+- **7.3** Ride at Pierre's right shoulder. Follow the calls to walk, gallop and halt. The place ring turns
+  blue when level. Fall behind until Nerve breaks and check that the retry puts him beside Pierre.
+  Watch who turns back across the canal and whether a blow is struck.
+- **7.4–7.5** Visit four sights. Try the bread seller's lane and sit in the ring. Her loaf adds a Book
+  entry and leaves the four-sight requirement unchanged. On the next visit, collect both chests and
+  read the third, empty chest at the harbour. Lead the woman through smoke to the familiar courtyard.
+  Outrun her, follow the arrow back and check that the gate waits for both.
+- **7.6** Walk in and out with the envoys. Running in returns you to the entrance. On the way out,
+  try running, being caught, and running into a guard at a doorway. A simultaneous catch should give
+  only THE AXES CROSS and one reset to the previous doorway. Turn back and check the arrow follows
+  the room you occupy. Walk out through the side rooms.
+- **7.7** Listen to the oath, lower the bridge, then try to hold Aleaume by the foot. The tug always ends
+  with him getting free. Sharing the loaf in **6.1** gives his voice and a visible route. Otherwise follow
+  the rattle of mail without a goal marker.
+
+### Two endings and the return home
+
+Use separate test campaigns for the two full routes. A replay lets you try another choice within a scene
+while preserving the original campaign outcome.
+
+| Check | THE KNIGHT | THE WITNESS |
+|---|---|---|
+| **7.8** After the page turns from Clari to Niketas | Get close and use CALL once in a lull. The pilgrim hears Zampanò. | Wait through the 16-second window, or call only while the street is loud. Niketas intervenes once. |
+| **8.2** Who made them listen? | He quotes his own call. | He credits Niketas, even if his own call was drowned out. |
+| **After 8.4** | The ending card reads THE KNIGHT. | The ending card reads THE WITNESS. |
+
+- **7.8** In both cases Jack lets go and the girl gets away. Check the Book for the line they heard.
+  Try a drowned call followed by a heard one in the same window. Only the heard call should count.
+- **7.9** Try declaring the lamp and hiding it. Gather the treasures and intercept sacks. A sack in his
+  mouth slows him and muffles his bark. Deliver it at a post or the pile. If he hides the lamp and
+  returns most of the sacks, Aleaume should acknowledge only the sacks. Neither choice changes who spoke
+  in **7.8**. Below 90 Supervillained, fight through the dream trials until he can wake.
+- **8.1–8.2** Gather 16 dream scraps. Steer through scrambled controls until they settle. In the study,
+  compare four objects with the wonders seen in the dream. Check the account of the lamp and the drawing
+  choices. The bowl drawing should always be available.
+- **8.3–8.4** Walk unarmoured to the bowl. Stop and bark, then walk on. When Bagnaskiz steps aside,
+  use DRINK beside it and watch the bowl slide back before the title appears. Eat 27 Treats on the way
+  to Santina. PUSH her ball through the bars. Watch the background while she asks who told him.
+  Can the player see the next dog reach the same bowl and drink before the cut? Record the answer
+  separately in portrait and landscape.
 
 ## Mini-games
 Play each one upright, then again with the phone held sideways (OPTIONS > LANDSCAPE).
@@ -237,27 +311,33 @@ Play each one upright, then again with the phone held sideways (OPTIONS > LANDSC
   Bagnaskiz is at the ropes and a crowned king on the hillock. Miss twice or more (or tear and miss), then finish: THE BRIDGE
   HOLDS over 'MISSED TWICE' and A SMALLER REWARD on a yellow frame, +2 SUPERVILLAINED.
 
-## Playability and systems pass
-- At the start of each dream scene a grey notice says "-2 SENTIMENT: THE FEELING FADES". Looking
-  at marvels (and 3.3's weeping in the lulls) fills it again.
-- Big actions show their cost ("(-10 SENTIMENT)"). With too little the option is grey with
-  "TOO UNMOVED: NEEDS 10 SENTIMENT" — try 4.4 (atone), 5.1 (speak up), 6.5, 6.6, 7.6. At 7.8 each
-  bark at Jack costs 5.
-- 7.3: with Standing below 45 the count of Saint-Pol keeps his distance; above 65 Flanders comes
-  back beside you. The nerve bar drains less with more companions. 8.3: Watson crosses the lawn to
-  you only with Standing 60+.
-- 8.2: the altar card depends on Grace (glows / crooked / chew toys); the ending card has a Grace
-  line and a Standing line.
-- The ladders (5.2): tapping faster than about 5 a second does not help (a tap too soon waits its
-  turn, it is not lost).
-- 2.1: CHECKPOINT notices; being caught sends you back to the last one.
-- Pause → TEXT: NORMAL/FAST/INSTANT/SLOW changes the dialogue speed (kept after restarting the app).
-- Story menu → a level → its scene list: finished scenes in cyan can be replayed; the card says
-  REPLAY and your meters/book do not change afterwards.
-- Book (pause → WONDERS BOOK): icons per section, AT HOME first, no heading alone at the bottom
-  of a page.
+## Saves, meters and replays
 
-## Errands (every level holds the Green Zone walk's action time)
+- **CONTINUE** Close the app during a story scene. Reopen it and check that CONTINUE starts the first
+  unfinished scene. Complete it once. Check that the next scene opens and its predecessor appears in cyan
+  under OPTIONS → LEVELS (REPLAY). On a completed campaign, CONTINUE from the title should open LEVELS.
+- **Migrated saves** If a test save contains gaps, compare the earliest missing scene in LEVELS with the
+  CONTINUE destination. Finish it. Previously finished scenes should stay complete and the player should
+  have to finish any remaining gaps before seeing the ending.
+- **Replay** Note the campaign meters, purse, story choices and Book entries. Replay a finished scene and
+  make different choices. On returning to LEVELS, compare the saved values. Only newly discovered One-Dog
+  Band instruments, the radiator and knight's kit pieces should carry over from a completed story replay.
+  Replay the Green Zone and compare the campaign coins and play time on COUCH. Both should stay unchanged.
+- **Restart and skip** In a test save, collect a reward and restart before finishing. Check that the reward
+  can only be earned once. Where SKIP SCENE is available, check that it asks first and keeps what was already
+  earned. Skip **2.3** before getting the sword. COUCH should show ARMOUR, and sword and shield should work
+  in the next dream fight. In **8.2**, check which drawings are available after skipping a scene with marvels.
+- **Sentiment** In levels 2–7, check the fade of up to two points at each scene start. Restarting should
+  not stack the loss. Check the cost and lock at **5.1** (10 to speak up) and **6.1** (8 to share).
+  In **7.8**, a heard call costs 5 if available. Below 5 the call still works and the reserve stays intact.
+- **Grace and Standing** Compare the way he tells the story in **8.2** with his Grace. The ending has one
+  line each for Grace and Standing. Changing these should leave the ending chosen in **7.8** intact.
+- **Pause** Try every TEXT speed and check it survives reopening the app. In WONDERS BOOK, check section
+  icons, the AT HOME section and the last lines of each page. Look for headings separated from their entries.
+- **Music** Check the intro on reading screens, Green Zone music in level 1 and the chapter tracks in
+  levels 2–8. Note any overlap or silence after pause, restart or return to the title.
+
+## Errands
 - Each level from 2 to 8 has one or two errands: a big stage of its own, things to gather and
   foes to bark off or fight. The objective line ends with the count ("... - FOOD 12/40") and the
   fight bar says ROUTED n/N.
@@ -273,6 +353,8 @@ Play each one upright, then again with the phone held sideways (OPTIONS > LANDSC
 - Bagnaskiz's toll (2.2, 3.2, 5.2, 6.1, 7.9; crowned in 7.9): a few tiles off he trots to a store
   near you, a violet ring round it, and puts his paw over it; bark (or strike) before the ring
   fills, or take that store first. Is the ring easy to see, and is the store he goes for on screen?
+  Let him take a store, suffer a knockdown and continue. The stolen store should stay gone and there
+  should still be enough to finish the errand.
 - The things bob over the ground; the pointer at the edge goes to the nearest one. Once enough are
   gathered and a foe is still standing, it points to him ("STILL STANDING").
 - Knocked down in an errand: UP AGAIN where you fell (not back at the start), and the foes you
@@ -281,9 +363,11 @@ Play each one upright, then again with the phone held sideways (OPTIONS > LANDSC
   or too short somewhere? Note the scene.
 
 ## Treats in the dream, the bullies at the treats, the knight's kit
-- Every story walk has treats in the Green Zone's little groups along the ways, the lawn and the
-  study included (none on 7.3's ride; in 8.4 the treats are the errand's own things). Eating one: the treat sound and the hop, no
-  hunger bar, no score. After about 29 a poop bubble, POOP IN A BUSH! (once a scene), the
+- Follow the groups of Treats on the lawn and in the study. Check that the quiet stretches stay clear,
+  including the church in 3.3, the ride in 7.3, the throne room in 7.6, the breach in 7.7 and the
+  return to the bowl in 8.3. In 8.4 the Treats are the errand's own things. Eating one should produce
+  the Treat sound and hop without a hunger bar or score. After about 29 look for a poop bubble,
+  POOP IN A BUSH! (once a scene when cover is close), the
   hiding rings round the nearest bush, then the squat and the pile, as in the park. The digestion
   carries over from one scene to the next. Carrying a sack in 7.9 he eats nothing.
 - In a quiet walk (no sight cones, no chasers, no nerve), about ten seconds in, a bully in his
@@ -317,7 +401,8 @@ Play each one upright, then again with the phone held sideways (OPTIONS > LANDSC
 
 ## iPhone
 
-GitHub > Actions > iOS build > Run workflow, under "Use workflow from" the branch `godot-port`: it builds
+In GitHub → Actions → iOS build → Run workflow, choose the branch containing the exact revision under test.
+Check the commit on the run before using its artifacts. The workflow builds
 `SUPERVILLAINED-ios-unsigned.ipa` (sideload it with your Apple ID: Sideloadly or AltStore) and a simulator app (README,
 iPhone / iPad). The app is **SUPERVILLAINED: CRUSADER** (`com.zampano.supervillained`): upright, full screen, no status
 bar, the screen kept on, the logo on white at launch. QUIT shows the goodbye card (iOS apps do not close themselves).

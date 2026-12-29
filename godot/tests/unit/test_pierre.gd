@@ -1336,6 +1336,27 @@ func test_7_2_the_stand_holds_for_18_seconds_without_a_rout_and_the_word_is_clea
 	_end(r)
 
 
+func test_7_2_the_banner_clock_pauses_away_from_the_parapet_and_resumes_on_return() -> void:
+	var r: Run = _begin()
+	var scene: LogScene = _scene(r, 2, _knight_state())
+	var hold: WalkStep = _to_walk(r, HOLD, 20000, [])
+	var at: SvProjection.Vec2 = scene.marker("1")
+	_put(r, at.x, at.y, 30)
+	var held: float = hold.w.time
+	check(held > 0.4, "the stand has started")
+	_put(r, 8.5, 21.5, 1100)
+	check(_walk(scene) == hold, "a full 18 seconds on the road cannot win the stand")
+	check_near(hold.w.time, held, "time already defended is kept")
+	check_eq(hold.w.objective, "BACK TO THE BANNER. HOLD PAUSED.", "the pause is visible")
+	var pointer: Dictionary = (hold._def["pointer"] as Callable).call(scene, hold.w)
+	var target: SvProjection.Vec2 = pointer["at"]
+	check_near(JsMath.hypot(target.x - at.x, target.y - at.y), 0.0, "the arrow points back to the banner")
+	_put(r, at.x, at.y, 6)
+	check(hold.w.time > held, "the clock resumes at the banner")
+	check_eq(hold.w.objective, "", "the shield order is restored")
+	_end(r)
+
+
 func test_7_2_the_treats_lie_beside_the_banners_road_and_through_the_tents_and_one_is_eaten_with_the_word_in_his_mouth_label() -> void:
 	var r: Run = _begin()
 	var scene: LogScene = _scene(r, 2, _knight_state())
@@ -1600,27 +1621,26 @@ func test_7_2_the_road_back_burns_and_the_way_is_by_the_tents() -> void:
 	_end(r)
 
 
-## DECISIONS.md, "The fire never closes on him": he may stand on the road's last rows as the stand by the banner ends.
+## Start the next walk on the tile under test. The banner must be defended at the parapet before moving him here.
+func _start_road(r: Run, x: float, y: float) -> WalkStep:
+	check(_drive(r, func() -> bool: return _has_shown(r.scene, MARSHAL), 20000, []), "the stand is won")
+	_put(r, x, y, 0)
+	return _to_walk(r, CARRY, 6000, [])
+
+
+## DECISIONS.md, "The fire never closes on him": cover even a start on the road's last rows.
 func test_7_2_the_road_lit_under_him_throws_him_clear_and_so_after_a_knock_down() -> void:
 	for y: float in [21.3, 21.9, 22.1, 22.7]:
 		var r: Run = _begin()
 		var scene: LogScene = _scene(r, 2, _knight_state())
-		var hold: WalkStep = _to_walk(r, HOLD, 20000, [])
-		var n: int = 0
-		while _walk(scene) == hold and n < 3000:
-			scene.player.set_grid_position(8.5, y)
-			_stand(r)
-			_step(r)
-			n += 1
-		scene.pilot = r.pilot_on
-		var carry: WalkStep = _to_walk(r, CARRY, 6000, [])
+		var carry: WalkStep = _start_road(r, 8.5, y)
 		check(floori(scene.player.gy) == floori(y), "y %.1f: the way back begins where he stands" % y)
 		var map: GameMap = scene.world.map
 		var alight: Callable = func() -> bool: return carry._fire.has(map.index(floori(scene.player.gx), floori(scene.player.gy)))
 		_step(r)
 		_step(r)
 		check(alight.call(), "y %.1f: the road burns under him" % y)
-		n = 0
+		var n: int = 0
 		while n < 240 and alight.call():
 			_step(r)
 			n += 1
@@ -1646,22 +1666,14 @@ func test_7_2_who_stands_in_a_rock_s_corner_as_the_road_is_lit_gets_out_too() ->
 	for c: Array in [[4.07, 22.07, 0.0, -1.0, 20], [11.93, 22.07, 1.0, 0.0, 23]]:
 		var r: Run = _begin()
 		var scene: LogScene = _scene(r, 2, _knight_state())
-		var hold: WalkStep = _to_walk(r, HOLD, 20000, [])
-		var n: int = 0
-		while _walk(scene) == hold and n < 3000:
-			scene.player.set_grid_position(c[0], c[1])
-			_stand(r)
-			_step(r)
-			n += 1
-		scene.pilot = r.pilot_on
-		var carry: WalkStep = _to_walk(r, CARRY, 6000, [])
+		var carry: WalkStep = _start_road(r, c[0], c[1])
 		_step(r)
 		_step(r)
 		var map: GameMap = scene.world.map
 		var p: Zampano = scene.player
 		check(floori(p.gx) == floori(c[0]) and floori(p.gy) == 22 and not map.is_walkable(floori(p.gx), 22), "in the rock's tile (%.2f, %.2f)" % [p.gx, p.gy])
 		check(carry._fire.has(map.index(floori(p.gx), 21)), "and the road burns")
-		n = 0
+		var n: int = 0
 		while n < 300 and p.gy >= 21.0 and p.gy < 23.0:
 			_steer(r, p.gx + float(c[2]) * 4.0, p.gy + float(c[3]) * 4.0, 1.0)
 			_step(r)

@@ -452,6 +452,7 @@ func _replay(name_of: String) -> void:
 		for e: Array in fx["events"]:
 			if int(e[0]) == step:
 				_apply_event(scene, e, entries, ran)
+		var notices_bottom: float = scene.notices_bottom
 		scene.update(DT)
 		scene.render(1, DT)
 		var pl: Zampano = scene.player
@@ -466,7 +467,7 @@ func _replay(name_of: String) -> void:
 			if failures.size() > before:
 				first_diff = step
 		if step % 30 == 0:
-			next_sample = _sample(scene, samples, next_sample, step, entries)
+			next_sample = _sample(scene, samples, next_sample, step, entries, notices_bottom)
 	check_eq(next_sample, samples.size(), "every sample compared")
 	# (The dump's log is written after its exit: the running step's stop is the last line.)
 	scene.exit()
@@ -478,11 +479,19 @@ func _replay(name_of: String) -> void:
 
 
 ## The sample of `step` against the fixture's next one; returns the index of the one after.
-func _sample(scene: StoryScene, samples: Array, k: int, step: int, entries: Array) -> int:
+func _sample(scene: StoryScene, samples: Array, k: int, step: int, entries: Array, notices_bottom: float = 0.0) -> int:
 	if k >= samples.size():
 		failures.append("%s: no sample left for step %d" % [current, step])
 		return k
 	var want: Dictionary = samples[k]
+	# The TS reserved a fixed 76 px above speech. In portrait a taller stack
+	# now pushes down the top edge only. The bottom and the popup positions in
+	# these replays still match the old frames.
+	if notices_bottom > 76.0 and want["keepIn"] != null:
+		var extra: float = notices_bottom - 76.0
+		want = want.duplicate(true)
+		want["keepIn"][1] += extra
+		want["keepIn"][3] -= extra
 	var actors: Array = []
 	for a: Actor in scene.actors.values():
 		actors.append([a.label, a.animator.key if a.animator != null else null, a.gx, a.gy,

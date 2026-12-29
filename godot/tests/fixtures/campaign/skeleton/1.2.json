@@ -37,7 +37,7 @@
 {"t":33,"f":"say","a":["confusione","CLARI WROTE THE BOOK. NOBODY GAVE HIM PERMISSION.",{}]},
 {"t":34,"f":"ask","a":["voice","WHAT DOES HE SEE?",[{"label":"(STAND UP STRAIGHT. SMALL, AND A KNIGHT.)","effects":{"supervillained":3,"sentiment":2},"then":["<ref:32>"]},{"label":"(LOOK AWAY. TOO SMALL FOR ALL THAT.)","then":["<ref:33>"]}]]},
 {"t":35,"f":"fx","a":[{"shard":"SELF-RESPECT: A POOR KNIGHT IS STILL A KNIGHT"}]},
-{"t":36,"f":"prof","a":["AND HONOUR. FLANDERS TURNED BACK. SHAME BROUGHT HIM ROUND AGAIN."]},
+{"t":36,"f":"prof","a":["AND HONOUR. THE COUNT OF FLANDERS TURNED BACK. SHAME BROUGHT HIM ROUND AGAIN."]},
 {"t":37,"f":"say","a":["professor","A SAILOR DREAMS OF ROPES. A COMMUTER DREAMS OF TRAINS.",{}]},
 {"t":38,"f":"say","a":["zampano","AND A DOG DREAMS LECTURES.",{"remembered":true}]},
 {"t":39,"f":"call","a":["<fn>"]},

@@ -6,12 +6,10 @@
 {"t":2,"f":"call","a":["<fn>"]},
 {"t":3,"f":"fx","a":[{"item":"THE WONDERS BOOK"}]},
 {"t":4,"f":"card","a":["WONDERS BOOK","LOOK TO RECORD A MARVEL.",{"color":"#ffe23a","seconds":"d:400199999999999a"}]},
-{"t":5,"f":"walk","a":[{"objective":"LOOK AT THE SHIPS.","action":"LOOK","pickups":[{"at":"1","kind":"marvel","label":"THE HORSE TRANSPORTS","text":"UISSIERS. HORSES WALK IN THE SIDE DOOR. KNIGHTS WILL RIDE OUT.","effects":{"marvel":"THE HORSE TRANSPORTS","sentiment":3}},{"at":"2","kind":"marvel","label":"THE GALLEYS","text":"LONG, LOW AND ALL OARS","effects":{"marvel":"THE GALLEYS","sentiment":3}},{"at":"3","kind":"marvel","label":"THE GREAT SHIPS","text":"TALLER THAN THE CHURCH AT HOME","effects":{"marvel":"THE GREAT SHIPS","sentiment":3}}],"onAction":"<fn:onAction>","onPerform":"<fn:onPerform>","onUpdate":"<fn:onUpdate>","onPickup":"<fn:onPickup>","doneWhen":"<fn:doneWhen>"}]},
-{"t":6,"f":"objective","a":[""]},
-{"t":7,"f":"say","a":["sbrimbrulon","NOW TURN AROUND. COUNT THE EMPTY BERTHS.",{}]},
-{"t":8,"f":"walk","a":[{"objective":"COUNT THE EMPTY BERTHS.","pickups":[{"at":"4","kind":"spot","label":"AN EMPTY BERTH"},{"at":"5","kind":"spot","label":"ANOTHER EMPTY BERTH"},{"at":"6","kind":"spot","label":"EMPTY, EMPTY, EMPTY"}]}]},
-{"t":9,"f":"objective","a":[""]},
-{"t":10,"f":"card","a":["THE SHIPS WERE ALL HERE","TOO FEW MEN CAME TO PAY.",{"color":"#ff9a1f","seconds":"d:4004cccccccccccd"}]},
-{"t":11,"f":"fx","a":[{"remembered":"THERE WERE SHIPS, AND THEY WERE TALLER THAN THE CHURCH."}]},
-{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>","<ref:8>","<ref:9>","<ref:10>","<ref:11>"]}
+{"t":5,"f":"walk","a":[{"objective":"LOOK AT THE SHIPS.","action":"LOOK","pickups":[{"at":"1","kind":"marvel","label":"THE HORSE TRANSPORTS","text":"UISSIERS. HORSES WALK IN THE SIDE DOOR. KNIGHTS WILL RIDE OUT.","effects":{"marvel":"THE HORSE TRANSPORTS","sentiment":3}},{"at":"2","kind":"marvel","label":"THE GALLEYS","text":"LONG, LOW AND ALL OARS","effects":{"marvel":"THE GALLEYS","sentiment":3}},{"at":"3","kind":"marvel","label":"THE GREAT SHIPS","text":"TALLER THAN THE CHURCH AT HOME","effects":{"marvel":"THE GREAT SHIPS","sentiment":3}}],"onAction":"<fn:onAction>","onPerform":"<fn:onPerform>","onUpdate":"<fn:onUpdate>"}]},
+{"t":6,"f":"say","a":["sbrimbrulon","NOW TURN AROUND. COUNT THE EMPTY BERTHS.",{}]},
+{"t":7,"f":"walk","a":[{"objective":"COUNT THE EMPTY BERTHS.","pickups":[{"at":"4","kind":"spot","label":"AN EMPTY BERTH"},{"at":"5","kind":"spot","label":"ANOTHER EMPTY BERTH"},{"at":"6","kind":"spot","label":"EMPTY, EMPTY, EMPTY"}]}]},
+{"t":8,"f":"card","a":["THE SHIPS WERE ALL HERE","TOO FEW MEN CAME TO PAY.",{"color":"#ff9a1f","seconds":"d:4004cccccccccccd"}]},
+{"t":9,"f":"fx","a":[{"remembered":"THERE WERE SHIPS, AND THEY WERE TALLER THAN THE CHURCH."}]},
+{"script":["<ref:0>","<ref:1>","<ref:2>","<ref:3>","<ref:4>","<ref:5>","<ref:6>","<ref:7>","<ref:8>","<ref:9>"]}
 ]}

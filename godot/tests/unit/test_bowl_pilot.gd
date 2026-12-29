@@ -395,6 +395,56 @@ func test_a_bark_before_the_fright_is_only_a_bark() -> void:
 	_end(r)
 
 
+func test_a_held_stick_cannot_outrun_the_prank_or_skip_the_hedge() -> void:
+	var r: Run = _begin()
+	var scene: LogScene = _scene13(r)
+	for k: int in 420:
+		_steer(r, 21.5, 3.5, 1.0)
+		_step(r)
+		if _phase(scene) == "fright":
+			break
+	check_eq(_phase(scene), "fright", "straight on from the gate reaches the prank")
+	check(scene.player.gx < Home.LAWN_RIM.x, "he is still on the near side of the water")
+	check_eq(_count(scene.said, "YOU KNOW THE TOLL."), 1, "the demand once")
+	r.game.input.trigger("bark")
+	for k: int in 75:
+		_steer(r, 21.5, 3.5, 1.0)
+		r.game.input.override.run = true
+		_step(r)
+	check(scene.player.gx < 18.0, "an immediate bark and sprint cannot pass Jack before the CLONG")
+	_stand(r)
+	check(_until(r, func() -> bool:
+		var w: WalkStep = _walk(scene)
+		return w != null and w._def["objective"] == "REACH SANTINA'S GATE.", 240), "the detour starts")
+	var walk: WalkStep = _walk(scene)
+	if walk != null and walk._def.has("pointer"):
+		var pointer: Callable = walk._def["pointer"]
+		var at: SvProjection.Vec2 = pointer.call(scene, walk.w)["at"]
+		check_near(at.x, scene.marker("6").x, "pointer shows the hedge gap first")
+		check(at.y > scene.marker("6").y, "the target lies just past its checkpoint")
+		check(_go(r, 12.5, 3.5), "back to the turn")
+		check(_go(r, 12.5, 7.8), "through the gap")
+		check(pointer.call(scene, walk.w) == null, "the ordinary goal takes over beyond it")
+	else:
+		check(false, "the detour has a pointer")
+	_end(r)
+
+
+func test_backing_out_of_the_demand_delays_the_scare_until_he_returns() -> void:
+	var r: Run = _begin()
+	var scene: LogScene = _scene13(r)
+	check(_go(r, 12.7, 3.5), "approach")
+	check(_until(r, func() -> bool: return _count(scene.said, "YOU KNOW THE TOLL.") == 1, 180), "the paw comes down")
+	check(_go(r, 9.0, 3.5), "back away")
+	for k: int in 120:
+		_step(r)
+	check_eq(_phase(scene), "cover", "the gang waits by the water")
+	check_eq(_played(r, "hit"), 0, "no shove behind his back")
+	_into_fright_continue(r)
+	check_eq(_count(scene.said, "YOU KNOW THE TOLL."), 1, "no repeated demand on his return")
+	_end(r)
+
+
 func _into_fright_continue(r: Run) -> void:
 	for k: int in 900:
 		_steer(r, 12.7, 3.5)

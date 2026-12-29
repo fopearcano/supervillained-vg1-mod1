@@ -99,11 +99,13 @@ const RENAMED: Dictionary = {
 	"LOOK AT ALEAUME'S SLEEVE, OR GO TO THE GATE": "LOOK AT ALEAUME'S SLEEVE OR GO TO THE GATE.",
 	"FILL THE WONDERS BOOK": "LOOK AT THE CHURCH AND THE HIPPODROME.",
 	"WAIT FOR A LULL AND CALL THE PILGRIMS TO THEIR OATH, OR STAND SILENT": "CALL THEM TO THEIR OATH IN A LULL OR STAND SILENT.",
+	"IT TAKES ALL HE HAS LEFT": "HE FINDS HIS VOICE ANYWAY",
+	"STILL WARM FROM LAST NIGHT": "DROPPED AS THEY FLED. STILL WARM.",
 	"THE LAMP IS LYING IN THE STREET. PICK IT UP": "PICK UP THE LAMP.",
 	"GO BY THE PLACES YOU VISITED": "REVISIT THE PEDESTAL AND COLUMN.",
 	"GATHER WHAT LIES IN THE ASHES": "GATHER TREASURE IN THE ASHES.",
 	"GO TO THE COMMON PILE": "GO TO THE COMMON PILE.",
-	"IT WILL END UP IN SOMEBODY ELSE'S HOUSE. BUT NOT BY US.": "IT WILL END UP IN SOMEBODY ELSE'S HOUSE. NOT BY US.",
+	"IT WILL END UP IN SOMEBODY ELSE'S HOUSE. BUT NOT BY US.": "THE PILE GETS HER LAMP. WHAT DOES SHE GET?",
 	"THAT AFTERNOON THE COUNT OF SAINT-POL HANGS A KNIGHT WHO KEPT THINGS BACK, WITH HIS SHIELD AT HIS NECK": "SAINT-POL HANGS A KNIGHT WHO KEPT SOMETHING BACK.",
 	"(UNDER THE CLOAK, THE LAMP IS VERY HEAVY.)": "(THE LAMP IS VERY HEAVY.)",
 	"(FROM THE DECK OF A SHIP, WAVING) EVERYONE PAYS, SIGNOR VILLANO. SOME OF THEM PAY ME.": "(FROM THE DECK OF A SHIP, WAVING) EVERYONE PAYS, SIGNOR VILLANO. SOME PAY ME.",
@@ -128,18 +130,18 @@ const ADDED_SAYS: Array[String] = ["FLANDERS FIRST!", "VISITORS NOW, MAN. DO NOT
 const AXE_MEN: Array[String] = ["b0", "b1", "b2", "a0", "a1", "a2", "a3", "a4"]
 const ADDED_ACTORS: Dictionary = {"7.6-stick": AXE_MEN, "7.6-hold": AXE_MEN, "7.6-ran": AXE_MEN,
 	"7.4-visit": ["woman", "baker"], "7.5-lead": ["mob1", "mob2", "defender"], "7.9-declared": ["woman"], "7.9-kept": ["woman"]}
-## What the walks keep in their data that the TS did not (the card held back by `Ch4.hold_last_card`, 7.4's warning, the pilgrims' cry).
-const ADDED_DATA: Array[String] = ["cardQueued", "warned", "mobCry", "taunted"]
+## What the walks keep in their data that the TS did not (7.4's warning, the pilgrims' cry).
+const ADDED_DATA: Array[String] = ["warned", "mobCry", "taunted"]
 ## The draws of the global stream those actors cost (each actor placed draws once: its idle phase), by case.
 const ADDED_DRAWS: Dictionary = {"7.6-stick": 8.0, "7.6-hold": 8.0, "7.6-ran": 8.0, "7.4-visit": 2.0, "7.5-lead": 3.0, "7.9-declared": 1.0, "7.9-kept": 1.0}
 ## SV-Bowl prompt 11 (7.9): Niketas's gate drawn in the lamp's street (the threshold of 7.4, 7.5 and 7.8), by case (prop kinds).
 const ADDED_PROPS: Dictionary = {"7.9-declared": ["exitLandmark"], "7.9-kept": ["exitLandmark"]}
-## - "7.9-declared" and "7.9-kept" (SV-Bowl prompt 11) stop where the lamp is picked up: its card is now held (`Ch4.hold_last_card`: STILL
+## - "7.9-declared" and "7.9-kept" (SV-Bowl prompt 11) stop where the lamp is picked up: its card is now held (STILL
 ##   WARM FROM LAST NIGHT was cut off by the walk's own end), so the walk no longer ends in the update of its pickup and the later ops meet
 ##   another step; test_lamp.gd holds the lamp's card, the carry, both answers and their effects, the hanged knight and the burned quarter.
 ## - "7.6-stick" stops where the walk out begins (op 10): it is another walk now, past the axe-men; test_courtyard.gd holds it, and the hint on it.
 const STOP_AT: Dictionary = {"7.6-stick": 10, "7.9-declared": 4, "7.9-kept": 2}
-## - "7.5-chests" (prompt 09): the last chest's card is held (`Ch4.hold_last_card`: the empty chest's apology was cut off when it came last), so
+## - "7.5-chests" (prompt 09): the last chest's card is held (the empty chest's apology was cut off when it came last), so
 ##   the walk no longer ends in the update of its last pickup and the case's later ops meet another step; test_courtyard.gd holds the three
 ##   chests, their cards, the empty chest heard last, the carry and the Doge.
 ## - "7.3-charge", "7.3-legs", "7.3-envoys" and "7.3-line" (2026-12-24, "The line bends round the water"): the TS rode straight up the plain,
@@ -662,6 +664,12 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 			_:
 				failures.append("%s: unknown op %s" % [current, what])
 		var want: Dictionary = _expand(records[k], last)
+		# The fixture calls the timeout hook directly (op 5) and then updates the completed walk (op 6).
+		# The TS repeated Niketas's line on that update. Keep the original call and its one live popup.
+		if name_of == "7.8-silent" and k >= 6:
+			want["popups"] = ["LOOT!", "YOU SWORE AN OATH! LET HER GO!"]
+			if k == 6:
+				want["says"] = []
 		if name_of.begins_with("7.3"):
 			want = want.duplicate()
 			want["actors"] = (want["actors"] as Array).filter(func(a: Array) -> bool: return not RESTAGED.has(a[0]))
@@ -807,7 +815,7 @@ func test_7_8_the_oath_called() -> void:
 	_run("7.8-called")
 
 
-## 7.8: the call with 4 Sentiment: IT TAKES ALL HE HAS LEFT.
+## 7.8: a call with 4 Sentiment is still heard and costs nothing.
 func test_7_8_the_call_without_the_sentiment() -> void:
 	_run("7.8-poor")
 

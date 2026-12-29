@@ -79,8 +79,6 @@ const RENAMED: Dictionary = {
 	"THERE WERE A LOT OF THEM, AND THEY WERE SHOUTING. AND WE WENT ON. AT A WALK.": "THEY WERE SHOUTING. WE WENT ON. AT A WALK.",
 }
 const ADDED_PROPS: Dictionary = {"8.4-gate": ["bowl"], "8.4-told": ["bowl"], "8.4-untold": ["bowl"], "8.4-other-values": ["bowl"]}
-## What 8.2's walk round the study keeps in its data that the TS did not: the last card held (`Ch4.hold_last_card`, 2026-12-28).
-const ADDED_DATA: Array[String] = ["cardQueued"]
 const STOP_AT: Dictionary = {"8.4-told": 5, "8.4-untold": 3, "8.4-other-values": 3}
 const RETIRED: Array[String] = ["8.3-flinch", "8.3-drink", "8.4-way"]
 
@@ -448,14 +446,8 @@ static func _expected(v: Variant) -> Variant:
 	return v
 
 
-## The live record without what the rewrite put on the stage that the TS did not (ADDED_PROPS), nor in a walk's data
-## (ADDED_DATA).
+## The live record without the additional props (ADDED_PROPS).
 static func _without_additions(rec: Dictionary, name_of: String) -> Dictionary:
-	if rec["walk"] is Array:
-		var data: Dictionary = ((rec["walk"] as Array)[1] as Dictionary).duplicate()
-		for k: String in ADDED_DATA:
-			data.erase(k)
-		(rec["walk"] as Array)[1] = data
 	var props: Array = []
 	for e: Variant in rec["props"]:
 		if not (ADDED_PROPS.get(name_of, []) as Array).has((e as Array)[0]):
@@ -512,6 +504,12 @@ func _case(c: Dictionary, fx: Dictionary) -> void:
 			"update":
 				for s: int in int(op[1]):
 					scene.update(DT)
+				# This trace forces the walk complete on the chair leg. The TS dismissed
+				# its card on the same tick. Read it first, then compare the same resume.
+				if name_of == "8.2-knocks" and k == 3:
+					var chair: CardSteps.CardStep = scene.current as CardSteps.CardStep
+					check(chair != null and chair._small == "THE CHAIR LEG. HE HAS CHEWED IT.", "chair leg before the knock")
+					scene.debug_skip()
 			"at":
 				scene.player.set_grid_position(float(op[1]), float(op[2]))
 			"mark":

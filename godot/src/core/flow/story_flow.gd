@@ -108,12 +108,12 @@ func has_progress() -> bool:
 
 ## Where Continue goes ("LEVEL 3: 3.2 THE PRICE OF PASSAGE"), or null when all is done.
 func next_label() -> Variant:
-	var st: Dictionary = CampaignSave.load_campaign()
-	for ch: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
-		for sub: CampaignTypes.SubLevelDef in ch.sub_levels:
-			if not CampaignRules.is_complete(st, sub.id):
-				return "LEVEL %d: %s %s" % [ch.number, sub.id, sub.title.to_upper()]
-	return null
+	var pending: Variant = Progression.next_unfinished(CampaignSave.load_campaign(), Chapters.CHAPTERS)
+	if pending == null:
+		return null
+	var ch: CampaignTypes.ChapterDef = pending["chapter"]
+	var sub: CampaignTypes.SubLevelDef = pending["sub"]
+	return "LEVEL %d: %s %s" % [ch.number, sub.id, sub.title.to_upper()]
 
 
 ## New game: a fresh campaign from the Green Zone walk.
@@ -121,7 +121,7 @@ func new_game() -> void:
 	_replaying = false
 	state = CampaignSave.reset_campaign()
 	var ch: CampaignTypes.ChapterDef = Chapters.CHAPTERS[0]
-	_show_sub(ch, ch.sub_levels[0], true)
+	_show_sub(ch, ch.sub_levels[0])
 
 
 ## Continue: the next unfinished sub-level (the level select once everything is done).
@@ -130,10 +130,7 @@ func continue_game() -> void:
 	state = CampaignSave.load_campaign()
 	if _show_notice(continue_game):
 		return
-	if next_label() == null:
-		open_menu()
-		return
-	_continue_story()
+	_continue_story(true)
 
 
 ## A save from before a rewrite (core/state/campaign_save.gd: migrateV1, the Fourth Crusade dream;
@@ -193,30 +190,30 @@ func _back_to_title_now() -> void:
 	_back_to_title.call()
 
 
-## Level 1 is always open; a later level opens when the previous one is complete.
+## A migrated save can contain a finished chapter after an unfinished one. Never let
+## chapter select jump over that gap and reach the ending ahead of CONTINUE.
 func unlocked(ch: CampaignTypes.ChapterDef) -> bool:
-	if ch.number == 1:
-		return true
-	var prev: CampaignTypes.ChapterDef = null
+	var expected: int = 1
 	for c: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
-		if c.number == ch.number - 1:
-			prev = c
-			break
-	if prev == null:
-		return false
-	for s: CampaignTypes.SubLevelDef in prev.sub_levels:
-		if not CampaignRules.is_complete(state, s.id):
+		if c.number != expected:
 			return false
-	return true
-
-
-func _continue_story() -> void:
-	for ch: CampaignTypes.ChapterDef in Chapters.CHAPTERS:
-		for sub: CampaignTypes.SubLevelDef in ch.sub_levels:
+		if c.number == ch.number:
+			return true
+		for sub: CampaignTypes.SubLevelDef in c.sub_levels:
 			if not CampaignRules.is_complete(state, sub.id):
-				_show_sub(ch, sub, ch.sub_levels[0] == sub)
-				return
-	_show_ending()
+				return false
+		expected += 1
+	return false
+
+
+func _continue_story(from_title: bool = false) -> void:
+	var pending: Variant = Progression.next_unfinished(state, Chapters.CHAPTERS)
+	if pending != null:
+		_show_sub(pending["chapter"], pending["sub"])
+	elif from_title:
+		open_menu()
+	else:
+		_show_ending()
 
 
 ## The level's sub-level list (replays and the next scene).
@@ -228,12 +225,12 @@ func _open_chapter(ch: CampaignTypes.ChapterDef) -> void:
 		"play": func(sub: CampaignTypes.SubLevelDef) -> void:
 			_glitch(func() -> void:
 				_replaying = CampaignRules.is_complete(state, sub.id)
-				_show_sub(ch, sub, not _replaying and ch.sub_levels[0] == sub)),
+				_show_sub(ch, sub)),
 		"back": func() -> void: _glitch(open_menu),
 	}))
 
 
-func _show_sub(ch: CampaignTypes.ChapterDef, sub: CampaignTypes.SubLevelDef, with_chapter_card: bool) -> void:
+func _show_sub(ch: CampaignTypes.ChapterDef, sub: CampaignTypes.SubLevelDef) -> void:
 	if autopilot != null:
 		start_sub(ch, sub)
 		return
@@ -243,7 +240,7 @@ func _show_sub(ch: CampaignTypes.ChapterDef, sub: CampaignTypes.SubLevelDef, wit
 	# The Green Zone walk (1.0): one page, the level and what the walk is. A level entered fresh at its first scene: one
 	# card, the level's opening over the scene's cue (SV-Bowl prompt 13; the TS showed the level's card, then a glitch,
 	# then the scene's), on the level card's ground; otherwise the scene's card alone.
-	var with_chapter: bool = with_chapter_card and sub.green_zone == 0
+	var with_chapter: bool = not _replaying and sub == ch.sub_levels[0] and sub.green_zone == 0
 	var card: Array = StoryCards.sub_level_card(ch, sub, _replaying, with_chapter)
 	var ground: int = 0x140a24 if sub.green_zone != 0 or with_chapter else 0x0a0a14
 	game.scenes.replace_all(StoryCardScene.new(game, ground, card, start))
@@ -303,11 +300,11 @@ func _finish_sub(ch: CampaignTypes.ChapterDef, sub: CampaignTypes.SubLevelDef, o
 	var next: Variant = Progression.next_unfinished(state, Chapters.CHAPTERS, sub.id)
 	if next != null and (next as Dictionary)["chapter"] == ch:
 		var next_sub: CampaignTypes.SubLevelDef = (next as Dictionary)["sub"]
-		_glitch(func() -> void: _show_sub(ch, next_sub, false))
+		_glitch(func() -> void: _show_sub(ch, next_sub))
 		return
 	var go_on: Callable = func() -> void:
 		if next != null:
-			_show_sub((next as Dictionary)["chapter"], (next as Dictionary)["sub"], true)
+			_show_sub((next as Dictionary)["chapter"], (next as Dictionary)["sub"])
 		else:
 			_show_ending()
 	if autopilot != null:

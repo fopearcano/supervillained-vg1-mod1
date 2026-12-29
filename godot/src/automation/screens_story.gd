@@ -599,6 +599,71 @@ func scenario_columns() -> bool:
 	return true
 
 
+## The same lane before and after the dream. Capture the playable approaches on their
+## actual cues so a change of walking speed cannot silently move a shot to the next beat.
+func scenario_bowl() -> bool:
+	if not _open("?story=1.3&auto=1"):
+		return false
+	var morning: StoryScene = _scene()
+	var approach: WalkStep = morning.current as WalkStep
+	if approach == null:
+		return r.fail("1.3: expected the walk to the water")
+	wait(500)
+	if not await shot("c1-bowl-drink"):
+		return false
+	if not until(func() -> bool: return approach.w.data.has("covered"), 8000, "the first toll"):
+		return false
+	wait(300)
+	if not await shot("c1-bowl-toll"):
+		return false
+	if not until(func() -> bool: return approach.w.data.has("clonged"), 5000, "Watson moves the bowl"):
+		return false
+	wait(150)
+	if not await shot("c1-bowl-clong"):
+		return false
+	close_page()
+
+	if not _open("?story=8.3&auto=1"):
+		return false
+	var home: StoryScene = _scene()
+	var lane: WalkStep = home.current as WalkStep
+	if lane == null:
+		return r.fail("8.3: expected the walk back to the water")
+	if not until(func() -> bool: return lane.w.data.has("demandT"), 15000, "the second toll"):
+		return false
+	wait(300)
+	if not await shot("c8-bowl-toll"):
+		return false
+	if not until(func() -> bool: return home.player.state == "eat", 15000, "Zampano drinks"):
+		return false
+	wait(350)
+	if not await shot("c8-bowl-drink"):
+		return false
+	wait(int(Ch8.DRINK_TIME * 1000))
+	if not await shot("c8-bowl-open"):
+		return false
+	close_page()
+
+	# Only the long errand is skipped. PUSH, the unanswered question and the next
+	# dog's walk to the rim all play at their usual speed on the reloaded stage.
+	if not _open("?story=8.4&auto=1"):
+		return false
+	var gate: StoryScene = _scene()
+	if not until(func() -> bool: return gate.current is WalkStep, 10000, "the long way round"):
+		return false
+	gate.debug_skip()
+	var drinking: Callable = func() -> bool:
+		var dog: Actor = gate.actors.get("dog")
+		return dog != null and dog._emote_anim == "eat" and dog._emote_left > 0
+	if not until(drinking, 30000, "a second dog drinks at the gate"):
+		return false
+	wait(450)
+	if not await shot("c8-bowl-next"):
+		return false
+	close_page()
+	return true
+
+
 ## 2.2's vow, one place after the other (the autopilot on the way, the stick in the ring): the tents as Fulk speaks (c2-vow-tents), heard there
 ## (c2-vow-heard), the joust in his pause, the ring lit (c2-vow-joust), before Fulk (c2-vow-fulk) and the crowd turned (c2-vow-crowd).
 func scenario_vow() -> bool:
@@ -631,7 +696,7 @@ func scenario_vow() -> bool:
 		if str(shots[n][2]) != "":
 			scene.pilot = null
 			scene.game.input.override = SvInput.Override.new(0.0, 0.0)
-			wait(1500 if n == 0 else 700)
+			wait(1500 if n == 0 else 1400)
 			if not await shot(str(shots[n][2])):
 				return false
 			scene.pilot = pilot

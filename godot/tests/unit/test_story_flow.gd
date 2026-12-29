@@ -744,6 +744,35 @@ func test_continue_with_everything_done_opens_the_menu() -> void:
 	_end(game)
 
 
+func test_a_migration_gap_keeps_the_menu_title_couch_and_next_card_in_story_order() -> void:
+	var game: Game = _begin(_eight_levels())
+	var story: StoryFlow = _flow.story
+	var chapters: Array[CampaignTypes.ChapterDef] = Chapters.CHAPTERS
+	_save(["2.1"])
+	story.open_menu()
+	check(not story.unlocked(chapters[2]), "a completed level 2 cannot bypass a gap in level 1")
+	check_eq(story.next_label(), "LEVEL 1: 1.1 SCENE 1")
+	check_eq(Progression.progress_summary(story.state, chapters)["next"]["id"], "1.1")
+	_end(game)
+
+	game = _begin(_two_levels())
+	story = _flow.story
+	var two: CampaignTypes.ChapterDef = Chapters.CHAPTERS[1]
+	_save(["1.1", "2.1"])
+	story.continue_game()
+	_tap_card(game)
+	_to_midpoint(game)
+	_skip_to_end(game, _story_on(game))
+	_through_snap(game)
+	_tap_card(game)
+	_to_midpoint(game)
+	_check_card(game, 0x0a0a14, StoryCards.sub_level_card(two, two.sub_levels[1], false),
+		"2.1 is already complete, so 2.2 opens without repeating the chapter introduction")
+	check_eq(story.next_label(), "LEVEL 2: 2.2 ITS SECOND")
+	check_eq(Progression.progress_summary(story.state, Chapters.CHAPTERS)["next"]["id"], "2.2")
+	_end(game)
+
+
 func test_continue_goes_to_the_next_unfinished_with_its_level_card_when_it_is_the_levels_first() -> void:
 	var game: Game = _begin(StoryChaptersFixture.chapters())
 	var story: StoryFlow = _flow.story
@@ -863,7 +892,7 @@ func test_after_8_4_the_last_drink_stays_on_the_frozen_gate_under_the_logo_then_
 			% [oath, _kind_on(game)])
 		if scene.actors.has("dog"):
 			var dog: Actor = scene.actor("dog")
-			check(JsMath.hypot(dog.gx - Ch8.SIP_AT.x, dog.gy - Ch8.SIP_AT.y) < 0.25, oath + ": the dog still at the rim")
+			check(JsMath.hypot(dog.gx - Home.sip_at().x, dog.gy - Home.sip_at().y) < 0.25, oath + ": the dog still at the rim")
 			var v: Depth.Rect = scene.world.camera.view_rect()
 			for who: Array in [["the dog", dog.gx, dog.gy], ["Zampano", scene.player.gx, scene.player.gy],
 					["Santina", scene.actor("santina").gx, scene.actor("santina").gy]]:

@@ -963,7 +963,7 @@ func test_2_2_cards_lines_and_the_one_voice_that_is_left() -> void:
 		"zampano: CAN I COME?", "marshal: YOU CAN PAY, LATER. EVERYONE WILL PAY, LATER.", "fulk: GOD COUNTS EVERY DENIER. SO WILL THE VENETIANS."],
 		"the lines")
 	check_eq(asks, ["NAME, AND WHOSE MAN YOU ARE."], "the one question, the clerk's")
-	check_eq(waits, 1, "one wait: the line about the counts has its time")
+	check_eq(waits, 3, "the pilgrims turn to him, make room and then attend to the counts")
 	var src: String = FileAccess.get_file_as_string("res://src/content/campaign/chapters/ch2.gd")
 	check_eq(src.count("S.say(\"zampano\", \"THERE WAS A LIST"), 0, "the list memory is not a line any more")
 	check_eq(src.count("\"THERE WAS A LIST, AND I WAS AT THE BOTTOM OF IT.\""), 1, "the quoted memory, once")
@@ -993,7 +993,7 @@ func test_2_2_the_vow_binds_the_counts_turn_and_the_clerk_asks_on_both_answers()
 		check_eq(scene.noticed.count("A VOW. HE HAS SAID IT ALOUD."), 1, "%s: the vow's binding notice, once, at the third" % label)
 		check(counts_at > 0 and seen_ask_at > counts_at + 90, "%s: the question comes %d steps after the counts' line (>= 1.6 s)" % [label, seen_ask_at - counts_at])
 		check_eq(bool((scene.state["flags"] as Dictionary).get("vow", false)), true, "%s: the vow flag" % label)
-		check(((scene.state["unlocked"] as Dictionary).get("sermon", false)) if scene.state.has("unlocked") else true, "%s: the sermon" % label)
+		check((scene.state["abilities"] as Array).has("sermon"), "%s: the sermon" % label)
 		var sent: float = float(m["sentiment"]) - float(before["sentiment"])
 		var sup: float = float(m["supervillained"]) - float(before["supervillained"])
 		if pick == 0:
@@ -1131,11 +1131,33 @@ func test_2_2_the_three_places_in_turn_who_turns_and_what_is_said() -> void:
 		check(scene.current is WalkStep, "the walk goes on")
 	check_eq(labels, ["THE TENTS", "THE JOUST", "FULK"], "the places, in turn")
 	check_eq(scene.noticed.count("A VOW. HE HAS SAID IT ALOUD."), 1, "before Fulk it binds")
+	var ring: SvProjection.Vec2 = Ch2.VOW_PLACES[2]["at"]
+	var centre: SvProjection.Vec2 = SvProjection.grid_to_screen(ring.x, ring.y)
+	for k: int in 6:
+		var pilgrim: Actor = scene.actor("c%d" % k)
+		check_eq(pilgrim.behavior.get("face"), "player", "pilgrim %d first looks at him" % k)
+		var feet: SvProjection.Vec2 = SvProjection.grid_to_screen(pilgrim.gx, pilgrim.gy)
+		check(feet.y < centre.y - 36.0 or absf(feet.x - centre.x) > 40.0,
+			"pilgrim %d leaves the dog visible at the centre of the ring" % k)
+	check(_drive(r, func() -> bool: return scene.actor("c0").behavior["kind"] == "goto", 60), "the aisle opens")
+	check_eq(_count(scene.said, "THE LITTLE ONE TOO?"), 2, "the last answer waits for the shout to finish")
+	var places: Array[SvProjection.Vec2] = []
 	for k: int in 6:
 		var c: Actor = scene.actor("c%d" % k)
 		var b: Dictionary = c.behavior
 		check_eq(b["kind"], "goto", "pilgrim %d makes room" % k)
-		check_near((b["to"] as SvProjection.Vec2).y, c.gy, "pilgrim %d steps aside" % k)
+		var at: SvProjection.Vec2 = b["to"]
+		places.append(at)
+		check_near(at.y, c.gy, "pilgrim %d steps aside" % k)
+		check(not scene.world.map.circle_blocked(at.x, at.y, Actor.CAST_RADIUS), "pilgrim %d can stand there" % k)
+	check(_drive(r, func() -> bool: return scene.actors.has("count1"), 90), "the counts arrive")
+	check_eq(_count(scene.said, "THE LITTLE ONE TOO?"), 3, "the last answer is heard as the pilgrims part")
+	for k: int in 6:
+		var c: Actor = scene.actor("c%d" % k)
+		check(absf(c.gx - places[k].x) <= 0.15, "pilgrim %d has stepped aside" % k)
+		var dx: float = 8.5 - c.gx
+		var dy: float = 5.5 - c.gy
+		check_near(c.facing.x * dx + c.facing.y * dy, JsMath.hypot(dx, dy), "pilgrim %d faces the counts" % k)
 	check(_walk(scene) == null, "and the walk is over")
 	_end(r)
 
@@ -1452,7 +1474,7 @@ func test_2_3_cards_lines_and_the_order_on_the_follow() -> void:
 		"SBRIMBRULON / PIERRE D'AMIENS, YOUR LORD",
 		"SWORD AND SHIELD / SWIPE UP OVER BUTTONS TO STRIKE (U). SWIPE DOWN TO SHIELD (HOLD I). SMALL BUTTON OR Q SWITCHES ACTION.",
 		"RED RING / SHIELD AS IT FILLS. STRIKE WHEN HE STAGGERS. HE PARRIES AN EARLY BLOW."], "five cards: two names, three lessons")
-	check_eq(says, ["confusione: BROTHER. FETCH YOUR SWORD, BELT AND SHIELD.", "zampano: WOOF. (DEEPER.)",
+	check_eq(says, ["confusione: BROTHER, I BORROWED A SWORD, A BELT AND A SHIELD. FETCH!", "zampano: WOOF. (DEEPER.)",
 		"confusione: IT IS THE HELMET. IT ECHOES.", "sbrimbrulon: TRY SOMETHING THAT HITS BACK. MY SQUIRES HAVE STICKS.",
 		"zampano: TO THE CRUSADE!", "confusione: THE HOLY VOYAGE, BROTHER. WE ARE PILGRIMS.",
 		"sbrimbrulon: THE SHIPS WILL COST MORE THAN BREAD."], "the lines: Jack's and Pierre's orders are in motion")
@@ -1558,7 +1580,7 @@ func test_2_3_the_kit_in_any_order_unlocks_the_knight_once_and_the_sword_waits()
 
 
 ## The card of the last of the three is heard too, whichever it is: the walk's own end cut it off in the update that
-## started it (Ch4.hold_last_card holds the end one update).
+## started it.
 func test_2_3_the_card_of_the_last_of_the_three_arms_is_heard_too() -> void:
 	const CARDS: Dictionary = {"2": "A SWORD / BLUNT. HE HOLDS IT LIKE A BONE.", "3": "A SWORD BELT / TWO SIZES TOO BIG. CLINK.",
 		"4": "A SHIELD / STILL WET."}
@@ -1627,7 +1649,7 @@ func test_2_3_the_whole_scene_plays_through_and_stores_the_mail_once() -> void:
 	check(_drive(r, func() -> bool: return _finished(r), 60000, []), "the scene finishes")
 	check_eq(_remembered(scene).count(MAIL_LINE), 1, "the mail memory kept once")
 	check_near(_meter(scene, "supervillained") - float(before["supervillained"]), 8.0, "only the knight's +8 moved Supervillained")
-	for t: String in ["BROTHER. FETCH YOUR SWORD, BELT AND SHIELD.", "TRY SOMETHING THAT HITS BACK", "THE HOLY VOYAGE, BROTHER", "THE SHIPS WILL COST MORE THAN BREAD."]:
+	for t: String in ["BROTHER, I BORROWED A SWORD, A BELT AND A SHIELD. FETCH!", "TRY SOMETHING THAT HITS BACK", "THE HOLY VOYAGE, BROTHER", "THE SHIPS WILL COST MORE THAN BREAD."]:
 		check(_has_shown(scene, t), t)
 	check(_said_texts(scene).has("THEY SAY THE VENETIANS HAVE BUILT A WHOLE FLEET FOR US."), "Pierre repeats the rumour on the follow")
 	_metric("2.3 whole", r, "(treats eaten %d)" % _eaten(scene))
