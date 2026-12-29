@@ -390,7 +390,7 @@ describe('readTiledMap: errors name the file', () => {
 
   it('names the map and the tileset when a tileset cannot be read', () => {
     const map = write('lost.tmj', smallJson({ data: [0, 0] }, { tilesets: [{ firstgid: 1, source: 'nowhere/lost.tsj' }] }));
-    expect(() => readTiledMap(map)).toThrow(/lost\.tmj: tileset "nowhere\/lost\.tsj": .*nowhere\/lost\.tsj: cannot read the tileset/);
+    expect(() => readTiledMap(map)).toThrow(/lost\.tmj: tileset "nowhere\/lost\.tsj": .*nowhere[\\/]lost\.tsj: cannot read the tileset/);
     write('broken.tsx', '<tileset name="b" tilewidth="32" tileheight="32">\n<image source="b.png">\n</tileset>');
     const xml = write('broken.tmx', smallXml('<data encoding="csv">0,0</data>').replace('<layer', '<tileset firstgid="1" source="broken.tsx"/><layer'));
     expect(() => readTiledMap(xml)).toThrow(/broken\.tmx: tileset "broken\.tsx": .*broken\.tsx: XML line 3: mismatched closing tag/);

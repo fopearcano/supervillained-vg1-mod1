@@ -184,9 +184,10 @@ static func hypot_n(values: PackedFloat64Array) -> float:
 ## magnitude (where printf, and Godot's String.num, round ties to even); "-" when x < 0 (so -0.4 gives "-0", -0 gives
 ## "0"); "NaN"; |x| >= 1e21 gives JsNumber.to_str(x). An n outside 0..100 (JS throws a RangeError) logs an error and
 ## gives "".
-## Up to 31 decimals, without big integers: a tie at n decimals is found as |x| * 2^(n+1) (exact: a power of two) being
-## an odd integer, and |x|'s exact decimal then has n + 1 decimals, the last a 5; String.num writes at most 32
-## decimals (and zeros after them), so past 31 the text is |x|'s exact decimal from its bits (`_exact_fixed`).
+## On Windows String.num can round 0.995 to "1.00" and drop low digits of integers above 2^53.
+## The usual game values need just one multiply. Up through 10^22 the scale is exact, and below
+## 2^52 each half-integer is representable. Rounding the product cannot cross that boundary.
+## A product landing exactly on it could have rounded there from either side, so use the bits.
 static func to_fixed(x: float, n: int) -> String:
 	if n < 0 or n > 100:
 		push_error("JsMath.to_fixed: %d digits (JS throws a RangeError outside 0..100)" % n)
@@ -196,24 +197,26 @@ static func to_fixed(x: float, n: int) -> String:
 	if absf(x) >= 1e21:
 		return JsNumber.to_str(x)
 	var ax: float = absf(x)
-	var text: String
-	if n > 31:
-		text = _exact_fixed(ax, n)
-	else:
-		var y: float = ax * float(1 << (n + 1))
-		if y == floorf(y) and fmod(y, 2.0) == 1.0:
-			# |x|'s exact decimal, n + 1 decimals ending in 5: drop the 5 and raise the digit before it.
-			var exact: String = String.num(ax, n + 1)
-			text = _raise_last(exact.substr(0, exact.length() - (2 if n == 0 else 1)))
-		else:
-			text = _pad(String.num(ax, n), n)
-	return "-" + text if x < 0.0 else text
+	var minus: String = "-" if x < 0.0 else ""
+	if n <= 22:
+		var scaled: float = ax * JsNumber._pow10[n]
+		if scaled < float(1 << 52):
+			var lower: float = floorf(scaled)
+			var part: float = scaled - lower
+			if part != 0.5:
+				var digits: String = str(int(lower) + (1 if part > 0.5 else 0))
+				if n == 0:
+					return minus + digits
+				digits = digits.pad_zeros(n + 1)
+				return minus + digits.insert(digits.length() - n, ".")
+	return minus + _exact_fixed(ax, n)
 
-## toFixed past 31 decimals, for 0 <= ax < 1e21: ax = M * 2^-k has the exact decimal M * 5^k / 10^k, M * 5^k worked out
-## as a big integer in base 10^9 (the low limb first); then cut at n decimals, raised when the next digit is 5 or more
-## (an exact tie to the larger magnitude, as JS).
+## ax = M * 2^-k. For positive k, build M * 5^k and put the point k digits from the end.
+## For nonpositive k, build the integer M * 2^(-k). Both use base 10^9, low limb first.
 static func _exact_fixed(ax: float, n: int) -> String:
 	const BASE: int = 1000000000
+	if ax == 0.0:
+		return _pad("0", n)
 	var raw: int = JsNumber.raw(ax)
 	var biased: int = (raw >> 52) & 0x7FF
 	var mant: int = raw & 0xFFFFFFFFFFFFF
@@ -221,18 +224,16 @@ static func _exact_fixed(ax: float, n: int) -> String:
 	if biased > 0:
 		mant |= 0x10000000000000
 		k = 1075 - biased
-	if k <= 0:
-		# An integer: printf writes it exactly.
-		return String.num(ax, 0) + "." + "0".repeat(n)
 	@warning_ignore("integer_division")
 	var limbs: PackedInt64Array = PackedInt64Array([mant % BASE, mant / BASE])
-	var left: int = k
+	var left: int = absi(k)
+	var factor: int = 5 if k > 0 else 2
 	while left > 0:
 		# 5^13 < 2^31: a limb times it, plus the carry, stays below 2^61.
 		var step: int = mini(left, 13)
 		var f: int = 1
 		for i: int in step:
-			f *= 5
+			f *= factor
 		var carry: int = 0
 		for i: int in limbs.size():
 			var v: int = limbs[i] * f + carry
@@ -247,6 +248,8 @@ static func _exact_fixed(ax: float, n: int) -> String:
 	var digits: String = ""
 	for i: int in range(limbs.size() - 1, -1, -1):
 		digits += str(limbs[i]).pad_zeros(9)
+	if k <= 0:
+		return _pad(digits.lstrip("0"), n)
 	if digits.length() < k + 1:
 		digits = "0".repeat(k + 1 - digits.length()) + digits
 	var whole: String = digits.substr(0, digits.length() - k).lstrip("0")
@@ -255,17 +258,12 @@ static func _exact_fixed(ax: float, n: int) -> String:
 		whole = "0"
 	if n >= k:
 		return whole + "." + frac + "0".repeat(n - k)
-	var kept: String = whole + "." + frac.substr(0, n)
+	var kept: String = whole if n == 0 else whole + "." + frac.substr(0, n)
 	return _raise_last(kept) if frac[n] >= "5" else kept
 
-## String.num's text with its decimals padded with zeros to n (it keeps one zero after the point at most).
+## An integer with exactly n decimal places.
 static func _pad(s: String, n: int) -> String:
-	if n == 0:
-		return s
-	var dot: int = s.find(".")
-	if dot < 0:
-		return s + "." + "0".repeat(n)
-	return s + "0".repeat(n - (s.length() - dot - 1))
+	return s if n == 0 else s + "." + "0".repeat(n)
 
 ## The decimal text with its last digit raised by one (carried through nines; "9.9" gives "10.0").
 static func _raise_last(s: String) -> String:
@@ -285,10 +283,29 @@ static func _raise_last(s: String) -> String:
 
 # --- Wrapped: the platform's maths --------------------------------------------------------------------------------
 
+## Some Windows builds lose the quadrant for very large angles. Once binary64 no
+## longer resolves individual radians, use tan's argument reduction. Taking the
+## reciprocal in the outer quadrants keeps the square bounded even near a pole.
+static func _half_angle(x: float, cosine: bool) -> float:
+	var t: float = tan(x * 0.5)
+	var outer: bool = absf(t) > 1.0
+	if outer:
+		t = 1.0 / t
+	var square: float = t * t
+	if cosine:
+		return (square - 1.0 if outer else 1.0 - square) / (1.0 + square)
+	return 2.0 * t / (1.0 + square)
+
 static func sin(x: float) -> float:
+	# At the end of a half turn Windows also loses low bits in sin(PI - epsilon).
+	# The pad animation uses that residual as its resting rotation.
+	if absf(absf(x) - PI) < 1e-8 or (absf(x) >= JsNumber.TWO53 and is_finite(x)):
+		return _half_angle(x, false)
 	return sin(x)
 
 static func cos(x: float) -> float:
+	if absf(x) >= JsNumber.TWO53 and is_finite(x):
+		return _half_angle(x, true)
 	return cos(x)
 
 static func tan(x: float) -> float:

@@ -35,6 +35,15 @@ const BOUNDARY_FLIPS: Dictionary[String, Array] = {
 	"sticky": [],
 }
 
+## Measured on Godot 4.8 Windows x86-64. The grid edges agree with Chromium here.
+## Three vectors sitting on the SE hysteresis boundary flip in two test bands.
+## _sticky_margin still checks the error against 1e-12 for each individual vector.
+const WINDOWS_BOUNDARY_FLIPS: Dictionary[String, Array] = {
+	"dir_screen": [],
+	"dir_grid": [],
+	"sticky": ["1505/1/SE", "1505/3/SE", "1666/1/SE", "1666/3/SE", "1986/1/SE", "1986/3/SE"],
+}
+
 ## The sector edges on the stick: N|NE at 50.4 degrees, NE|E at 11.7 (ground-plane sectors).
 var nne: float = JsMath.atan(JsMath.tan(67.5 * DEG) / 2.0) / DEG
 var nee: float = JsMath.atan(JsMath.tan(22.5 * DEG) / 2.0) / DEG
@@ -238,7 +247,8 @@ static func _sticky_margin(dgx: float, dgy: float, current: String, band: float,
 
 ## The flips seen equal the ones listed in BOUNDARY_FLIPS.
 func _check_listed(table: String, flips: Array) -> void:
-	check_eq(flips, BOUNDARY_FLIPS[table], "boundary flips of %s (list them in BOUNDARY_FLIPS with the reason)" % table)
+	var expected: Dictionary = WINDOWS_BOUNDARY_FLIPS if OS.has_feature("windows") else BOUNDARY_FLIPS
+	check_eq(flips, expected[table], "boundary flips of %s (list them in BOUNDARY_FLIPS with the reason)" % table)
 
 func test_fixture_grid() -> void:
 	for c: Array in _rows("grid"):

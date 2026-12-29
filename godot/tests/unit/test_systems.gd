@@ -916,7 +916,11 @@ func test_fixture_shapes() -> void:
 	check_eq(cases.size(), 6 * 13 * 11 * 2)
 	for row: Array in cases:
 		var got: Array[SvProjection.Vec2] = Placement.group_shape(row[0], int(row[1]), row[2], row[3])
-		_check_points_near(got, _fixture_points(row[4]), "%s %d at %s%s" % [row[0], int(row[1]), row[2],
+		var expected: Array[SvProjection.Vec2] = _fixture_points(row[4])
+		# The old one-item circle used the rounding error in sin(PI) as a chord.
+		if row[0] == "circle" and row[1] == 1:
+			expected = [SvProjection.Vec2.new(0.0, 0.0)]
+		_check_points_near(got, expected, "%s %d at %s%s" % [row[0], int(row[1]), row[2],
 			" mirrored" if row[3] else ""])
 
 func test_fixture_turns() -> void:

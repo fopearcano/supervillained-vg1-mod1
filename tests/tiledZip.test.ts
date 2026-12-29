@@ -10,6 +10,10 @@ const text = (s: string): Uint8Array => new TextEncoder().encode(s);
 const str = (b: Uint8Array): string => new TextDecoder().decode(b);
 const fixture = (lines: string[]): Buffer => Buffer.from(lines.join(''), 'base64');
 
+// Windows directory junctions exercise the same lstat checks without requiring Developer Mode.
+const linkDirectory = (target: string, path: string) =>
+  symlinkSync(target, path, process.platform === 'win32' ? 'junction' : 'dir');
+
 /** Info-ZIP 3.0 (`zip -r -z`, Linux): a folder entry, stored and deflated files, UT/ux extra fields,
  * a UTF-8 name without the UTF-8 flag, and an archive comment ("SV fixture"). */
 const INFOZIP = fixture([
@@ -530,10 +534,11 @@ describe('extractZip', () => {
     const outside = join(tmp, 'outside');
     mkdirSync(dest);
     mkdirSync(outside);
-    symlinkSync(outside, join(dest, 'link'));
+    linkDirectory(outside, join(dest, 'link'));
     expect(() => extractZip([{ name: 'link/x.txt', data: text('x') }], dest)).toThrow('symbolic link');
     expect(existsSync(join(outside, 'x.txt'))).toBe(false);
-    symlinkSync(join(outside, 'target.txt'), join(dest, 'file.txt'));
+    if (process.platform === 'win32') linkDirectory(outside, join(dest, 'file.txt'));
+    else symlinkSync(join(outside, 'target.txt'), join(dest, 'file.txt'));
     expect(() => extractZip([{ name: 'file.txt', data: text('x') }], dest)).toThrow('symbolic link');
     expect(existsSync(join(outside, 'target.txt'))).toBe(false);
   });
@@ -560,7 +565,7 @@ describe('extractZip', () => {
     // On disk: a link on the way, a folder where the file goes; both found before ok.txt is written.
     mkdirSync(join(tmp, 'outside'));
     mkdirSync(join(dest, 'sub'), { recursive: true });
-    symlinkSync(join(tmp, 'outside'), join(dest, 'link'));
+    linkDirectory(join(tmp, 'outside'), join(dest, 'link'));
     expect(() => extractZip([ok, { name: 'link/deep/x.txt', data: text('x') }], dest)).toThrow('symbolic link');
     expect(() => extractZip([ok, { name: 'sub', data: text('x') }], dest)).toThrow('is not a file');
     expect(existsSync(join(dest, 'ok.txt'))).toBe(false);

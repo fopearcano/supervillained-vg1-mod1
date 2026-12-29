@@ -55,6 +55,12 @@ static func group_shape(shape: String, n: int, angle: float, mirror: bool = fals
 				out.append(_turn(r * JsMath.cos(a) - r, r * JsMath.sin(a), cos_a, sin_a))
 			return out
 		"circle":
+			# A lone treat has no chord. Dividing by sin(PI) would put it trillions
+			# of tiles outside the map, at a different distance on each platform.
+			if n <= 1:
+				if n == 1:
+					out.append(SvProjection.Vec2.new(0.0, 0.0))
+				return out
 			var r: float = s / (2.0 * JsMath.sin(PI / n))
 			for k: int in n:
 				out.append(_turn(r * JsMath.cos((2.0 * PI * k) / n), r * JsMath.sin((2.0 * PI * k) / n), cos_a, sin_a))

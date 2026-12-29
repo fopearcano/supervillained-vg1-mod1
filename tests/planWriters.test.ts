@@ -30,9 +30,10 @@ interface Run { code: number | null; out: string; err: string }
 function run(cmd: string, args: string[]): Run {
   const r = spawnSync(cmd, args, { cwd: REPO, encoding: 'utf8', maxBuffer: 64 << 20 });
   if (r.error) throw r.error;
-  return { code: r.status, out: r.stdout, err: r.stderr };
+  // Compare CLI output independent of host newlines. File comparisons below stay byte-exact.
+  return { code: r.status, out: r.stdout.replaceAll('\r\n', '\n'), err: r.stderr.replaceAll('\r\n', '\n') };
 }
-const py = (...args: string[]): Run => run('python3', ['-I', ...args]);
+const py = (...args: string[]): Run => run(process.platform === 'win32' ? 'python' : 'python3', ['-I', '-X', 'utf8', ...args]);
 const node = (...args: string[]): Run => run(process.execPath, args);
 const last = (s: string): string => s.trimEnd().split('\n').at(-1) ?? '';
 const bytes = (root: string, rel: string): Buffer => readFileSync(join(root, rel));

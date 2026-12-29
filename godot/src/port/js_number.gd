@@ -57,9 +57,9 @@ static func to_str(x: float) -> String:
 ## An integer below 1e21 as JS writes it: its digits below 2^53; above, the fewest significant digits (up to 16) that
 ## read back to it, padded with zeros (2^60 is "1152921504606847000"), else its 17 digits.
 static func _integer_text(ax: float) -> String:
-	var exact: String = String.num(ax, 0)
 	if ax < TWO53:
-		return exact
+		return str(int(ax))
+	var exact: String = JsMath._exact_fixed(ax, 0)
 	# Up to 16 digits a head is below 2^53 (or one carry above), so the fast path reads it back exactly.
 	for k: int in range(1, mini(17, exact.length())):
 		var head: String = _round_head(exact, k)
@@ -99,18 +99,18 @@ static func _round_head(digits: String, k: int) -> String:
 ## The text of x with 17 significant digits (trailing zeros dropped), which identifies x.
 static func _digits17(ax: float) -> String:
 	if ax >= 1.0:
-		var whole: int = String.num(floorf(ax), 0).length()
-		if whole >= 17:
-			var exact: String = String.num(ax, 0)
+		if ax >= 1e16:
+			var exact: String = JsMath._exact_fixed(ax, 0)
 			return _round_head(exact, 17) + "0".repeat(exact.length() - 17)
-		return String.num(ax, 17 - whole)
+		var whole: int = str(int(ax)).length()
+		return JsMath._exact_fixed(ax, 17 - whole).rstrip("0").trim_suffix(".")
 	# Below 1: the zeros after the point do not count.
 	var zeros: int = 0
 	var y: float = ax
 	while y < 0.1 and zeros < 400:
 		y *= 10.0
 		zeros += 1
-	return String.num(ax, mini(17 + zeros, 32))
+	return JsMath._exact_fixed(ax, mini(17 + zeros, 32)).rstrip("0").trim_suffix(".")
 
 ## How many significant digits a decimal text has (leading zeros apart; trailing zeros after the point count).
 static func _significant(t: String) -> int:
