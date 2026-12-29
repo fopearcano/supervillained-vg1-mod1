@@ -14,7 +14,7 @@ p('1.1', 'neighborhood', 'A bucket on his head', 'From the sandpit to the ivy ga
   'One short line across the top of the park. The benches, the lower path and the yard to the south are never needed.',
   'start him at the bottom of the park, so the bucket has a few more bends to slip on.')
 p('1.2', 'study', 'What a knight is made of: the study', 'Four small exercises under the desk: follow, cross the dark corner, race Confusione, look in the glass.',
-  'All four happen in the first room. The second room, with its rug, table and shelves, is never entered.',
+  'All four happen in the first room. The second room, with its rug, table and shelves, is never entered. If he is left behind and loses sight of his father, an arrow now points to where he waits.',
   'put the dark corner in the second room, where he has not been yet.')
 p('1.2', 'neighborhood', 'What a knight is made of: the lane', 'The last lesson: get past Jack, then through the gate to the bowl.',
   'Two seconds of walking in a straight line. Jack stands in the only gap, so there is one thing to do.',
@@ -36,13 +36,13 @@ p('2.2', 'tourney', 'Names on a list: the tournament field', 'Gather 16 alms out
   'The alms sit in the corners and on the lists, so the route is a lap of the ring with one dangerous crossing. It is one of the clearer layouts in the game.',
   'let the cutpurses carry alms from one corner to another, so the lap is not always the same.', crowdA='Cutpurse', crowdC='Cutpurse')
 p('2.3', 'road', 'A coat of mail too big: the road', 'Five steps in a row: bark Jack off, fetch the arms, charge, spar with three squires, follow Pierre.',
-  'Five different things to do in 21 seconds, all on the left half. The field on the right is empty.',
+  'Five different things to do in 21 seconds, all on the left half. The field on the right is empty. On the last step, an arrow now points back to Pierre if he falls behind and loses sight of him.',
   '', pilgrim='Jack’s lad', knight='Squire')
 p('2.3', 'farms', 'A coat of mail too big: the farms', 'Gather 40 loaves and water skins out of 44 across the farms and the stream.',
   'The longest single walk in the game: 138 seconds and 530 tiles. Loaves and dogs are spread evenly, so the middle repeats itself.',
   'fewer things to collect, grouped by farm, with a different problem at each: dogs at one, Jack’s lane at another, the stream to cross.', pilgrim='Jack’s lad')
 p('3.1', 'venice', 'Look at those ships', 'Follow Pierre from the shipyard behind the Basilica to the quay, look at the ships, then count the empty berths.',
-  'A long scenic loop through the whole city. Nobody gets in the way at any point, and for the first half the only task is to keep up.',
+  'A long scenic loop through the whole city. Nobody gets in the way at any point, and for the first half the only task is to keep up. Pierre has always waited for him; now, when he waits out of sight, an arrow points back to him, or his name shows above the house that hides him.',
   'a crowd on one of the bridges, so he loses sight of Pierre and has to find him again.')
 p('3.2', 'lido', 'The price of passage', 'The bowl goes round twice: six tents, then the whole island, then the lords’ plate, and back to the marshal.',
   'Five steps and three passes over the same ground. The middle one is the real walk, with 26 fares, boatmen, dogs and the toll.',
@@ -50,7 +50,7 @@ p('3.2', 'lido', 'The price of passage', 'The bowl goes round twice: six tents, 
 p('3.3', 'stMarks', 'The art of weeping', 'Take the marshal’s place at the front, kneel, and weep when the church falls quiet.',
   'He moves five tiles; the scene is about listening for the quiet. Moving more would not help it. I would leave the map as it is.')
 p('3.4', 'lido', 'Nobody leaves the Lido', 'Carry the boats’ food, follow the bread seller unseen past a guard, listen to the council, and get back.',
-  'This time only the shore side of the island is used, about half. The stretch behind the bread seller is the only sneaking walk with a guard in the game, and it has one guard.',
+  'This time only the shore side of the island is used, about half. The stretch behind the bread seller is the only sneaking walk with a guard in the game, and it has one guard. The seller waits for him, and an arrow now points the way when they lose sight of each other.',
   'send the bread seller through the camp on the right, with a second guard whose beat crosses the first.')
 p('4.1', 'sailingQuays', 'Veni Creator: the quays', 'Load 22 stores out of 26: biscuit in the west, water in the south, rope in the east.',
   'Three districts joined by a few bridges, with Jack in the middle. The bridges make the route a real choice.',
@@ -87,7 +87,7 @@ p('7.1', 'city', 'Looking both ways', 'Look at three sights of Constantinople al
   'It used to happen in one corner. Now he lands at the far end of the quay and crosses the edge of the city to see it. Four of our own men stand along the way, busy, and none of them has looked up. Each has a word as he passes. If he LOOKs beside one, the man turns to the city and says what he sees: the yellow labels are those lines. The Venetian looks up by himself at the great walls. At the city of roofs it turns round: people come out on the walls and roofs, the yellow dots, and watch him wherever he goes. None of it scores, and nothing chases him. All four men stand on his way, so the bot takes the same time whether it stops to LOOK or not. I would leave it as it is until someone has played it.',
   cook='A cook')
 p('7.2', 'field', 'The Doge’s banner', 'Follow the Doge’s banner ashore while the towers shoot, hold beside it, then carry word to the camp by way of the tents.',
-  'The way up and the way back are two different walks now. Red rings are where bolts fell in this run. Yellow circles are the banner’s cover at each volley: nothing falls there, so the treats beside the road mean stepping out between two volleys. Then the straight road burns, and he comes back through the camp on the right. The bot keeps to its edge; the arrow in the game leads between the tents. If the flames close in on him, they now throw him toward the nearest clear ground that still leads to the camp, so he can always get out. I would leave it as it is until someone has played it.', fire='Road that burns')
+  'The way up and the way back are two different walks now. Red rings are where bolts fell in this run. Yellow circles are the banner’s cover at each volley: nothing falls there, so the treats beside the road mean stepping out between two volleys. If he falls behind and loses sight of the Doge, an arrow now points back to him. Then the straight road burns, and he comes back through the camp on the right. The bot keeps to its edge; the arrow in the game leads between the tents. If the flames close in on him, they now throw him toward the nearest clear ground that still leads to the camp, so he can always get out. I would leave it as it is until someone has played it.', fire='Road that burns')
 p('7.3', 'plain', 'Stay beside Pierre', 'Ride level with Pierre at the pace he calls, round two pools, up to the great canal.',
   'Keeping level now means steering as well as matching his pace. The line swings left round the first pool and right round the second, and Pierre changes the pace on the bends. In the game a yellow ring at his right shoulder marks your place, and it turns blue while you are level. Someone who only pushes straight ahead breaks the line two or three times; that only puts them back beside Pierre. I would leave it as it is until someone has played it.', santinaKnight='Lady on the walls', knight='Knight')
 p('7.4', 'city', 'A city to visit', 'Four sights in any order: the palace, the Hercules, the carved column and Niketas’s courtyard. There is a fifth for whoever follows the smell of bread.',
@@ -115,9 +115,9 @@ p('8.2', 'study', 'What he can tell', 'Look round the study, tell the day, choos
 p('8.3', 'neighborhood', 'The vanguard of the lawn', 'Walk straight to the bowl and drink. Bagnaskiz steps aside.',
   'Twelve tiles in a straight line. It answers 1.3, where the same line was blocked, so its shortness is the point. I would leave it as it is.')
 p('8.4', 'longWayRound', 'At Santina’s gate, again', 'The long way round with the ball in his mouth: eat 27 treats out of 34, and bark off strays and cats. Then he pushes the ball through her gate, back on the lawn.',
-  'A 485-tile lap in 125 seconds round the pond and through the gardens. It is the last walk of the game, and it plays much like the farms and the winter camp.',
+  'A 485-tile lap in 126 seconds round the pond and through the gardens. It is the last walk of the game, and it plays much like the farms and the winter camp.',
   'bring back one thing from each dream level along the way, so the last lap feels like an ending.')
 json.dump({'plans': P,
  'verdict': 'Constantinople has the most ground left, then the plain of 7.3 and Jerusalem in 2.1. In those, new things to do would need no new map. Thirteen maps are already passed near on 90% or more; there, what is missing is change along the way, not space. 1.0 is left out because the bot does not play it.',
- 'method': json.load(open(HERE + '/page/plans.json'))['method'].replace('one run of the whole story.', 'one run of the whole story in version 2.1.4, on 26 December 2026.').replace('hardly reads, so a person takes longer.', 'hardly reads, so a person takes longer. 2.1, 7.4 and 7.8 were played both ways; the diagram shows 2.1 by the road, 7.4 without the bread and 7.8 straight to the two sights.')}, open(sys.argv[1], 'w'), ensure_ascii=False, indent=0)
+ 'method': json.load(open(HERE + '/page/plans.json'))['method'].replace('one run of the whole story.', 'one run of the whole story in version 2.1.7, of 28 December 2026.').replace('hardly reads, so a person takes longer.', 'hardly reads, so a person takes longer. 2.1, 7.4 and 7.8 were played both ways; the diagram shows 2.1 by the road, 7.4 without the bread and 7.8 straight to the two sights.')}, open(sys.argv[1], 'w'), ensure_ascii=False, indent=0)
 print(len(P))
