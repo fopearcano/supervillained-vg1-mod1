@@ -1,0 +1,68 @@
+name: iOS TestFlight 190
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sv-ios-190
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    if: github.repository == 'fopearcano/supervillained-vg1-mod1' && github.actor == 'fopearcano' && github.ref == 'refs/heads/codex/testflight-190'
+    environment: sv-testflight-190-8fa1b461
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Require authorized commit
+        env:
+          EXPECTED: ${{ secrets.SV190_COMMIT }}
+        run: |
+          set -euo pipefail
+          test -n "$EXPECTED" && test "$EXPECTED" = "$GITHUB_SHA" || exit 1
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            ci
+      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548
+        with:
+          python-version: '3.12'
+      - name: Check toolchain and pinned export templates
+        run: bash ci/tools.sh
+      - name: Verify and unpack the isolated campaign
+        env:
+          INPUT_URL: ${{ secrets.SV190_URL }}
+          INPUT_KEY: ${{ secrets.SV190_STAGE }}
+        run: |
+          set -euo pipefail
+          umask 077
+          dest="$RUNNER_TEMP/ci190"
+          curl -LfsS --retry 3 --proto '=https' "$INPUT_URL" -o "$dest/pack.bin" 2>/dev/null || { echo "Private input unavailable"; exit 1; }
+          unset INPUT_URL
+          echo "8fa1b4614f8b0d5bbf8ed2efcc2a4205d5a64b2d93a1ecbff930334718d97c77  $dest/pack.bin" | shasum -a 256 -c -
+          xcrun swift ci/unpack.swift "$dest"
+          unset INPUT_KEY
+          ditto -x -k "$dest/campaign.zip" "$dest/stage"
+          test -f "$dest/stage/source/godot/project.godot"
+      - name: Sign, archive, export and verify iOS 2.1.7 (190)
+        env:
+          SV_PROFILE: ${{ secrets.SV190_PROFILE }}
+          SV_P12: ${{ secrets.SV190_P12 }}
+          SV_CERT_PASSWORD: ${{ secrets.SV190_PASSWORD }}
+        run: bash ci/sign.sh
+      - name: Upload the verified external-capable IPA to App Store Connect
+        env:
+          ASC_KID: ${{ secrets.SV190_KID }}
+          ASC_ISS: ${{ secrets.SV190_ISSUER }}
+          ASC_P8: ${{ secrets.SV190_API }}
+        run: bash ci/upload.sh
+      - name: Remove temporary inputs and products
+        if: always()
+        run: |
+          set -euo pipefail
+          test -n "$RUNNER_TEMP"
+          rm -rf -- "${RUNNER_TEMP:?}/ci190"
