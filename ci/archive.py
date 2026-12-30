@@ -176,7 +176,10 @@ def inspect_pack(pack, manifest):
 
 
 def read_plist(path):
-    return plistlib.loads(path.read_bytes())
+    try:
+        return plistlib.loads(path.read_bytes())
+    except plistlib.InvalidFileException:
+        return plistlib.loads(run(["plutil", "-convert", "xml1", "-o", "-", path], binary=True))
 
 
 def check_privacy(path):
@@ -231,10 +234,15 @@ def verify_app(app, expected, cert, pack_hash):
     check(embedded["UUID"] == expected["UUID"] and cert in
           {hashlib.sha1(c).hexdigest().upper() for c in embedded["DeveloperCertificates"]},
           "embedded provisioning profile mismatch")
-    signed = plistlib.loads(run(["codesign", "-d", "--entitlements", "-", app], binary=True))
+    progress("Reading the code signature entitlements in XML")
+    blob = run(["codesign", "--display", "--entitlements", "-", "--xml", app], binary=True)
+    parsed = subprocess.run(["plutil", "-convert", "xml1", "-o", "-", "-"], input=blob, capture_output=True)
+    check(parsed.returncode == 0, "could not decode the signed entitlements as a property list")
+    signed = plistlib.loads(parsed.stdout)
     check(signed.get("application-identifier") == embedded["Entitlements"]["application-identifier"]
           and signed.get("com.apple.developer.team-identifier") == TEAM and signed.get("get-task-allow", False) is False
           and signed.get("beta-reports-active") is True, "signed entitlements mismatch or beta reports not active")
+    progress("Checking embedded property lists and Mach-O metadata")
     for p in app.rglob("*.plist"):
         read_plist(p)
     check_privacy(app / "PrivacyInfo.xcprivacy")
@@ -330,6 +338,7 @@ def main():
               "schemeRepaired": repaired, "archiveVerified": True, "exportMethod": "app-store-connect",
               "internalOnly": False, "uploaded": False, **signed}
     (out / "verification.json").write_text(json.dumps(report, indent=2) + "\n")
+    print("Validated build: " + json.dumps({k:report[k] for k in ("build","version","sdk","platform","xcode","signatureVerified","profileMatches","arm64Verified","internalOnly","pack")},separators=(",",":")),flush=True)
     print("Verified SUPERVILLAINED: CRUSADER 2.1.7 (190) for iOS. No upload.", flush=True)
 
 
